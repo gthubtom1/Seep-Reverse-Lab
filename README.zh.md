@@ -155,6 +155,7 @@ Agent 自主完成：
 - 🌐 **链路层合规转译中继与自动重试**：纯标准库实现的本地中继，支持流式拒答自动重试级联（`S1 评审清单` → `S2 架构走查` → `S3 英文重塑`），100% 保留目标参数不漂移，84 项单元测试全绿
 - ⚡ **DeepSeek Harness (DSH) 接入**：`python setup/dsh-plugin-setup.py` 装一个几十 KB 的插件包并写入工作台路径 —— MCP（`toolCallTimeoutMs` 900 秒，DSH 默认 60 秒会掐断长任务）加上按目录发现的全部技能由插件在运行时自己挂，仓库搬家只改这一处；`lab：` 闸门也升级为**插件内代码实现**（会话级、默认关、聊到 APK 不算激活）；另带**设置面板**（设置 → Seep Lab），能看运行状态、直接改路径、列出注册表工具的四态清单。校验：`python setup/verify-dsh.py`（6 组 24 项 100 分）
 - 🛠️ **领域输入处理与可观测日志**：Lab 内保留敏感词专业化替换、领域前缀和快捷口令，按任务选择适用分类；原始要求可追溯。共用运行时见 [领域迁移与使用](Tool/docs/DOMAIN-MIGRATION.md)。既有 L1 日志（`l1-log.flag`）与 provider 配置独立保留。
+- 🧰 **本机工具清单**：说“增加工具，扫描 `D:\Tools`”或“更新工具，看看 `C:\Apps\Reverse`”，按给定目录增量维护当前智能体根的 `tools.json`。记录工具入口、CLI/headless/MCP/GUI 控制方式及依据，后续开发按需查清单；跨电脑重新指定目录即可。Seep MCP 适用时优先，其他已连接 MCP 按需使用，不接管开关。详见 [local-tools](Tool/skill/local-tools/SKILL.md)。
 - 🔌 **离线预置全量内置**：所有工具链物理打包（251 MB），部署后零外网依赖
 - 🪟 **Windows PE 深水区引擎（`exe-reverse`）**：41 篇带门禁的参考文档 + **16 个零依赖 Python 引擎** —— `peutil`（RVA↔偏移、导入导出/TLS/重定位、微软校验和、逐节熵）、`pe_triage`、`pepatch`（等长补丁 + 校验和重算 + **写盘后逐字节回读**）、`aob_scan`（unique/ambiguous/pervasive 裁决）、`pe_diff`、`hwprobe`、`trace_reduce`（可选 SMT 证明）、`fold`。覆盖保护壳、虚拟化/控制流平坦化、.NET、Unity IL2CPP、打包 Python、内核驱动、硬件追踪与 Hypervisor 观测
 

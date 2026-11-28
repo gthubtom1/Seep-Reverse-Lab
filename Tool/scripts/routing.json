@@ -552,7 +552,7 @@
       "skill": "local-tools/SKILL.md",
       "keywords": [
         {
-          "must": "工具.*(装在哪|在哪里|路径|登记|库存)|本机.*工具|装了哪些.*工具|local.?tools|tool.?inventory"
+          "must": "工具.*(装在哪|在哪里|路径|登记|库存|清单)|(?:增加|添加|更新|扫描)[^\\n]{0,12}工具|工具[^\\n]{0,12}(?:增加|添加|更新|登记|盘点)|本机.*工具|装了哪些.*工具|local.?tools|tool.?inventory"
         }
       ]
     },

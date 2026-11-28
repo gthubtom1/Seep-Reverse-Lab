@@ -38,6 +38,19 @@ param(
     [string]$Add = '',
     [Parameter(ParameterSetName = 'Manage')]
     [string]$Path = '',
+    [ValidateScript({ -not [string]::IsNullOrWhiteSpace($_) })]
+    [string]$AgentDir = '',
+    [Parameter(ParameterSetName = 'Manage')]
+    [ValidateSet('cli', 'headless', 'mcp', 'gui', 'unknown')]
+    [string]$Control,
+    [Parameter(ParameterSetName = 'Manage')]
+    [ValidateSet('unverified', 'declared', 'documented', 'help_checked')]
+    [string]$ControlStatus,
+    [Parameter(ParameterSetName = 'Manage')]
+    [string]$ControlEvidence,
+    [Parameter(ParameterSetName = 'Manage')]
+    [AllowEmptyString()]
+    [string]$Notes,
     [Parameter(ParameterSetName = 'Manage')]
     [switch]$List,
     [Parameter(ParameterSetName = 'Manage')]
@@ -66,9 +79,11 @@ $OnWindows = [Environment]::OSVersion.Platform -eq [PlatformID]::Win32NT
 $ProfileHome = if ($OnWindows -and $env:USERPROFILE) { $env:USERPROFILE }
                elseif (-not $OnWindows -and $env:HOME) { $env:HOME }
                else { $HOME }
-$AgentDir = if ($env:SEEP_AGENT_DIR) { $env:SEEP_AGENT_DIR }
-            elseif ($env:PI_CODING_AGENT_DIR) { $env:PI_CODING_AGENT_DIR }
-            else { Join-Path (Join-Path $ProfileHome '.pi') 'agent' }
+if (-not $AgentDir) {
+    $AgentDir = if ($env:SEEP_AGENT_DIR) { $env:SEEP_AGENT_DIR }
+                elseif ($env:PI_CODING_AGENT_DIR) { $env:PI_CODING_AGENT_DIR }
+                else { Join-Path (Join-Path $ProfileHome '.pi') 'agent' }
+}
 if ($AgentDir -eq '~') {
     $AgentDir = $ProfileHome
 } elseif ($AgentDir.StartsWith('~/') -or ($OnWindows -and $AgentDir.StartsWith('~\'))) {
@@ -171,6 +186,42 @@ function Get-ToolEntries($table) {
     return @($table.tools.PSObject.Properties)
 }
 
+# 只补内存中的平铺字段。读取旧库存不写盘，不访问 root/also 或本地说明。
+# Hint 仅供新登记/入口切换使用；文件名只是未验证线索，扩展名不代表控制方式。
+function Initialize-Control($Entry, [switch]$Reset, [switch]$Hint) {
+    $mode = 'unknown'
+    $evidence = 'not_assessed'
+    if ($Hint) {
+        $base = [IO.Path]::GetFileNameWithoutExtension($Entry.path)
+        $mode = if ($base -match '(?i)(?:^|[-_.])headless(?:$|[-_.])|^analyzeHeadless$') { 'headless' }
+                elseif ($base -match '(?i)(?:^|[-_.])cli(?:$|[-_.])') { 'cli' }
+                elseif ($base -match '(?i)(?:^|[-_.])mcp(?:$|[-_.])') { 'mcp' }
+                elseif ($base -match '(?i)(?:^|[-_.])gui(?:$|[-_.])') { 'gui' }
+                else { 'unknown' }
+        if ($mode -ne 'unknown') { $evidence = "entry_name_candidate: $base" }
+    }
+    foreach ($field in @{'control' = $mode; 'controlEvidence' = $evidence; 'controlStatus' = 'unverified'}.GetEnumerator()) {
+        if ($Reset -or -not $Entry.PSObject.Properties[$field.Key]) {
+            $Entry | Add-Member -NotePropertyName $field.Key -NotePropertyValue $field.Value -Force
+        }
+    }
+    # root 是主入口的所在目录；仅做字符串解析，不检查目录或候选路径。
+    try {
+        if ($Entry.path -is [string] -and [IO.Path]::IsPathRooted($Entry.path)) {
+            $Entry | Add-Member -NotePropertyName 'root' -NotePropertyValue ([IO.Path]::GetDirectoryName($Entry.path)) -Force
+        }
+    } catch { }
+    if (-not $Entry.PSObject.Properties['root']) {
+        $Entry | Add-Member -NotePropertyName 'root' -NotePropertyValue $null
+    }
+}
+
+function Show-Control($Entry) {
+    Write-Host ("              root: {0}" -f $Entry.root)
+    Write-Host ("              control: {0}; controlStatus: {1}; controlEvidence: {2}" -f $Entry.control, $Entry.controlStatus, $Entry.controlEvidence)
+    if ($Entry.PSObject.Properties['notes']) { Write-Host ("              notes: {0}" -f $Entry.notes) }
+}
+
 # 手动逐层枚举，在进入依赖目录前剪枝；不沿符号链接或 junction 越出扫描树。
 function Get-ScanFiles([string]$RootPath) {
     $pending = New-Object System.Collections.Stack
@@ -256,11 +307,13 @@ function Invoke-Scan([string[]]$roots, $table) {
                     lastSeen  = (Get-Date).ToString('s')
                     also      = @()
                 }) -Force
+                Initialize-Control $table.tools.PSObject.Properties[$id].Value -Hint
                 $added++
             }
             else {
                 $entry = $existing.Value
                 if ($entry.path -eq $f.FullName) {
+                    Initialize-Control $entry -Hint
                     $entry | Add-Member -NotePropertyName 'lastSeen' -NotePropertyValue ((Get-Date).ToString('s')) -Force
                     $entry | Add-Member -NotePropertyName 'state' -NotePropertyValue 'ok' -Force
                     $updated++
@@ -274,6 +327,7 @@ function Invoke-Scan([string[]]$roots, $table) {
                         $entry | Add-Member -NotePropertyName 'root' -NotePropertyValue (Split-Path -Parent $f.FullName) -Force
                         $entry | Add-Member -NotePropertyName 'scanRoot' -NotePropertyValue $resolved -Force
                         $entry | Add-Member -NotePropertyName 'ext' -NotePropertyValue $f.Extension.ToLowerInvariant() -Force
+                        Initialize-Control $entry -Reset -Hint
                         $entry | Add-Member -NotePropertyName 'state' -NotePropertyValue 'ok' -Force
                         $entry | Add-Member -NotePropertyName 'also' -NotePropertyValue @($also | Select-Object -Unique) -Force
                         $entry | Add-Member -NotePropertyName 'lastSeen' -NotePropertyValue ((Get-Date).ToString('s')) -Force
@@ -333,6 +387,7 @@ function Show-Table($table) {
         $mark = if ($e.state -eq 'ok') { '[PRESENT]' } else { '[MISSING]' }
         $color = if ($e.state -eq 'ok') { 'Green' } else { 'Yellow' }
         Write-Host ("  {0} {1,-22} {2}" -f $mark, $p.Name, $e.path) -ForegroundColor $color
+        Show-Control $e
         $also = @($e.also)
         if ($also.Count -gt 0) {
             foreach ($a in $also) { Write-Host ("              also: {0}" -f $a) -ForegroundColor DarkGray }
@@ -407,6 +462,10 @@ function Find-ToolByName([string]$Name) {
         path      = $null
         reason    = 'name_not_registered'
         inventory = $ToolsJson
+        root      = $null
+        control   = 'unknown'
+        controlEvidence = 'not_assessed'
+        controlStatus = 'unverified'
     }
     try {
         $table = Read-ToolsTable -ForLookup
@@ -419,6 +478,12 @@ function Find-ToolByName([string]$Name) {
     }
     $entry = $table.tools.PSObject.Properties[$Name]
     if (-not $entry) { return $result }
+    Initialize-Control $entry.Value
+    foreach ($field in @('root', 'control', 'controlEvidence', 'controlStatus', 'notes')) {
+        if ($entry.Value.PSObject.Properties[$field]) {
+            $result | Add-Member -NotePropertyName $field -NotePropertyValue $entry.Value.$field -Force
+        }
+    }
     $result.path = $entry.Value.path
     $result.reason = Get-StoredPathStatus $result.path
     $result.status = switch ($result.reason) {
@@ -436,12 +501,23 @@ if ($PSCmdlet.ParameterSetName -eq 'Lookup') {
     else {
         Write-Host ('[{0}] {1} ({2})' -f $result.status, $result.name, $result.reason)
         if ($null -ne $result.path) { Write-Host "  路径: $($result.path)" }
+        Show-Control $result
         Write-Info "表位置: $ToolsJson"
     }
     exit 0
 }
 if (-not $Json) { Write-Host "`n  === Seep 本机工具速查表 ===" -ForegroundColor Cyan }
 Write-Info "表位置: $ToolsJson"
+
+# 元数据只随显式 Add 写入。先验证参数，避免组合扫描时产生部分操作。
+$hasMetadata = @('Control', 'ControlStatus', 'ControlEvidence', 'Notes' | Where-Object { $PSBoundParameters.ContainsKey($_) }).Count -gt 0
+if ($hasMetadata -and [string]::IsNullOrWhiteSpace($Add)) { throw 'Control metadata requires -Add and -Path.' }
+if (($PSBoundParameters.ContainsKey('ControlStatus') -or $PSBoundParameters.ContainsKey('ControlEvidence')) -and -not $Control) {
+    throw '-ControlStatus / -ControlEvidence requires -Control.'
+}
+if ($ControlStatus -in @('documented', 'help_checked') -and [string]::IsNullOrWhiteSpace($ControlEvidence)) {
+    throw 'documented / help_checked requires non-empty -ControlEvidence.'
+}
 
 $table = Read-ToolsTable
 Write-Info ("当前已登记 {0} 项" -f (Get-ToolEntries $table).Count)
@@ -472,7 +548,10 @@ if (-not [string]::IsNullOrWhiteSpace($Add)) {
             $existing = $table.tools.PSObject.Properties[$id]
             $now = (Get-Date).ToString('s')
             if ($existing) {
+                $pathChanged = $existing.Value.path -ne $resolved
                 $existing.Value | Add-Member -NotePropertyName 'path' -NotePropertyValue $resolved -Force
+                $existing.Value | Add-Member -NotePropertyName 'ext' -NotePropertyValue ([IO.Path]::GetExtension($resolved).ToLowerInvariant()) -Force
+                Initialize-Control $existing.Value -Reset:$pathChanged -Hint
                 $existing.Value | Add-Member -NotePropertyName 'state' -NotePropertyValue 'ok' -Force
                 $existing.Value | Add-Member -NotePropertyName 'lastSeen' -NotePropertyValue $now -Force
                 Write-Ok "已更新 $Add -> $resolved"
@@ -490,6 +569,18 @@ if (-not [string]::IsNullOrWhiteSpace($Add)) {
                 }) -Force
                 Write-Ok "已登记 $Add -> $resolved"
             }
+            $entry = $table.tools.PSObject.Properties[$id].Value
+            Initialize-Control $entry -Hint
+            if ($Control) {
+                $entry | Add-Member -NotePropertyName 'control' -NotePropertyValue $Control.ToLowerInvariant() -Force
+                $status = if ($ControlStatus) { $ControlStatus.ToLowerInvariant() } else { 'declared' }
+                $basis = if (-not [string]::IsNullOrWhiteSpace($ControlEvidence)) { $ControlEvidence } else { 'manual_declaration' }
+                $entry | Add-Member -NotePropertyName 'controlStatus' -NotePropertyValue $status -Force
+                $entry | Add-Member -NotePropertyName 'controlEvidence' -NotePropertyValue $basis -Force
+            }
+            if ($PSBoundParameters.ContainsKey('Notes')) {
+                $entry | Add-Member -NotePropertyName 'notes' -NotePropertyValue $Notes -Force
+            }
         }
     }
 }
@@ -500,6 +591,8 @@ if ($Prune) {
     Write-Ok ("失效检查：路径存在 {0}，失效 {1}（未验证启动）" -f $stat.alive, $stat.missing)
 }
 
+# 旧格式按需补默认值；List/Json 仅在内存中补充，管理操作才保存。
+foreach ($item in (Get-ToolEntries $table)) { Initialize-Control $item.Value }
 if ($didSomething) { Save-ToolsTable $table }
 
 if ($Json) {

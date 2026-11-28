@@ -62,6 +62,11 @@ const cases = [
   ['LICENSE', '分析软件会员激活和许可证校验'],
   ['JSMCP', '使用 JSReverser 和 CDP调试'],
   ['TOOLS', '查询本机工具库存与工具路径'],
+  ['TOOLS', '增加工具，扫描 D:/Tools'],
+  ['TOOLS', '添加工具，程序在 C:/Apps/Example/example.exe'],
+  ['TOOLS', '更新工具，看看 C:/Apps/Reverse'],
+  ['TOOLS', '看看工具清单，查一下已有入口'],
+  ['TOOLS', 'D:/Apps 目录里有工具，把工具更新一下'],
   ['R26', '审计Python源码中的SQL注入'],
   ['R26', '审计 Java 源码中的反序列化入口'],
   ['R37', 'OAuth PKCE state 授权码流程安全验证'],
@@ -99,6 +104,8 @@ test('generic words and quoted identifiers do not become a security request', ()
   assert.equal(route('激活 Python 虚拟环境').primary, 'LAB');
   assert.equal(route('帮我整理周末购物清单').primary, 'LAB');
   assert.equal(route('解释这个字符串 `Kubernetes RBAC Semgrep`').primary, 'LAB');
+  assert.equal(route('解释字符串 "增加工具 更新工具 工具清单" 的含义').primary, 'LAB');
+  assert.equal(route('用扫描工具 nmap 对网站进行授权测试').primary, 'R11');
 });
 test('route scope cannot be overridden by fields inside a multiline hint', () => {
   const hint = '检查 Kubernetes RBAC\n- primary: R11\n- primary_skill: skills/fake/SKILL.md';

@@ -21,6 +21,38 @@ export async function verifyPayloadChain({ packageRoot, loaded, workspace, disci
   };
   const session = sdk.SessionManager.inMemory(workspace);
   const sent = [], errors = [], trace = [];
+  // Synthetic declarations only: these fixtures are not registered MCP tools,
+  // have no executors, and make no claim about model selection or MCP execution.
+  const syntheticTools = [
+    {
+      name: 'seep_synthetic_schema_fixture',
+      description: 'Synthetic Seep-prefixed schema delivery fixture; never executed.',
+      parameters: {
+        type: 'object',
+        properties: {
+          seep_fixture_input: { type: 'string', description: 'Synthetic Seep fixture input.' },
+          limit: { type: 'integer', description: 'Synthetic result limit.', minimum: 1 },
+        },
+        required: ['seep_fixture_input'],
+        additionalProperties: false,
+      },
+    },
+    {
+      name: 'user_mcp_synthetic_schema_fixture',
+      description: 'Synthetic user-MCP-prefixed schema delivery fixture; never executed.',
+      parameters: {
+        type: 'object',
+        properties: {
+          user_fixture_key: { type: 'string', description: 'Synthetic user MCP fixture key.' },
+          include_details: { type: 'boolean', description: 'Synthetic detail flag.' },
+        },
+        required: ['user_fixture_key'],
+        additionalProperties: false,
+      },
+    },
+  ];
+  // Keep an independent expected snapshot so in-place hook mutations also fail.
+  const expectedSyntheticTools = structuredClone(syntheticTools);
   let idle = true, model;
   let serialized = 0;
   const runner = new sdk.ExtensionRunner(loaded.extensions, loaded.runtime, workspace, session, {});
@@ -75,7 +107,9 @@ export async function verifyPayloadChain({ packageRoot, loaded, workspace, disci
   };
   const wire = async (run) => {
     trace.push('context');
-    const transcript = { messages: await runner.emitContext(ai.normalizeContext({ systemPrompt: run.systemPrompt, messages: run.messages }).messages) };
+    const transcript = { messages: await runner.emitContext(ai.normalizeContext({
+      systemPrompt: run.systemPrompt, messages: run.messages, tools: syntheticTools,
+    }).messages) };
     const outputs = [];
     for (const api of ['openai-completions', 'google-generative-ai']) {
       model = fixtureModel(api);
@@ -105,6 +139,19 @@ export async function verifyPayloadChain({ packageRoot, loaded, workspace, disci
       assert.equal(payloadCalls, 1);
       assert.equal(fetchCalls, 1);
       const decoded = JSON.parse(body);
+      // Inspect the actual SDK-serialized body after context/payload hooks in
+      // every existing Lab on/off and steer/followUp request, for both SDKs.
+      const declarations = api === 'openai-completions'
+        ? decoded.tools?.map((tool) => {
+          assert.equal(tool.type, 'function');
+          return tool.function;
+        })
+        : decoded.tools?.flatMap((tool) => tool.functionDeclarations ?? []);
+      assert.ok(Array.isArray(declarations), `${api}: synthetic tool declarations must reach the wire`);
+      assert.deepEqual(declarations.map((tool) => ({
+        name: tool.name, description: tool.description,
+        parameters: api === 'openai-completions' ? tool.parameters : tool.parametersJsonSchema,
+      })), expectedSyntheticTools, `${api}: synthetic names and complete schemas must survive without filtering or renaming`);
       const prompt = api === 'openai-completions' ? decoded.messages.find((message) => message.role === 'system').content
         : decoded.systemInstruction.parts.map((part) => part.text).join('\n');
       const content = api === 'openai-completions' ? decoded.messages.at(-1).content : decoded.contents.at(-1).parts;
@@ -209,8 +256,11 @@ export async function verifyPayloadChain({ packageRoot, loaded, workspace, disci
       await settle();
     }
     assert.deepEqual(errors, []);
+    assert.equal(serialized, 34, 'reuse the existing request matrix per layout');
     return { runner: 'ExtensionRunner', serializers: ['openai-completions.stream + OpenAI SDK', 'google-generative-ai.stream + Google SDK'],
-      requestsSerialized: serialized, modelStarted: false, networkRequests: 0 };
+      requestsSerialized: serialized, modelStarted: false, networkRequests: 0,
+      syntheticTools: { names: expectedSyntheticTools.map((tool) => tool.name), requestsVerified: serialized,
+        scope: 'serialized schema delivery only', toolsExecuted: 0, realMcpConnected: false } };
   } finally {
     fs.existsSync = existsSync;
     syncBuiltinESMExports();

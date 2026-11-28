@@ -156,7 +156,9 @@ metadata:
 | **加固对抗** | `defense-in-depth` + **`windows-deep`** | `apkseep`（anti-tamper） | — | — |
 | **模块开发/逆向** | — | `apkseep`（LSPosed / KernelSU） | — | — |
 
-### 可调度的全部资源
+### 本工作台配套资源
+
+以下用于选路，不是宿主工具全集；用户已连接并由宿主暴露的其他 MCP 按任务需要选用。
 
 | 类别 | 资源 | 调用方式 | 用途 |
 | :--- | :--- | :--- | :--- |
@@ -175,6 +177,7 @@ metadata:
 | **知识库** | reverselab | `Tool/mcp/Tool/reverselab/kb/` | 攻防方法论（数量由实际目录统计） |
 | | seep KB | `seep_kb_search` / `_read` / `_checklist` / `_payloads` | 在线检索 |
 | **工具资产** | aotopsy | `Tool/aotopsy/` | Flutter AOT 分析 |
+| **本机清单** | local-tools | 当前智能体根目录 `tools.json`；技能 `local-tools/SKILL.md` | 用户自装工具的目录、入口和 CLI/headless/MCP/GUI 控制方式；按需查询 |
 
 ### 跨平台共通项（本节逆向路线判型后适用）
 
@@ -189,7 +192,7 @@ metadata:
 
 1. **领域先行**：确认已有范围 → 领域判型 → 领域所需平台/输入 → 专业技能；客户端许可门只用于许可任务；
 2. **子 Skill 加载后其纪律同样生效**：apkseep 的 G1-G4 门、ida-reverse 的唤醒规约，与本文件同等强制；
-3. **MCP 优先于手动**：有 `seep_*` / `mcp_ida_*` 工具就用工具，不手搓命令；
+3. **优先复用适用工具**：适用的 `seep_*` / IDA MCP 优先；用户自装且宿主已暴露的其他 MCP 按任务需要调用，使用实际名称与 schema，不把本表当白名单。补充本机工具先查 `tools.json`，优先其合适的 CLI/headless 入口；
 4. **知识库优先于从零手写**：先 `seep_kb_search` 查方法论与现成代码。
 
 ---

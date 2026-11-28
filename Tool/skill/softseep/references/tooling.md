@@ -2,6 +2,7 @@
 
 > 来源：softseep 主控 §七 | 加载时机：需要找现成脚本 / 工程模板时
 
+用户自装工具先按需查当前智能体根目录的 `tools.json`；需要增加、更新或核对控制方式时读取 [local-tools](../../local-tools/SKILL.md)。Pi 默认使用 `~/.pi/agent`，DSH/自定义 profile 显式指定实际根。按清单的绝对入口使用合适的 CLI/headless；用户已连接的其他 MCP 也按宿主实际工具名和 schema 使用，以下资料不是工具白名单。
 
 1. **多进程代理 DLL 完整工程模板**：`项目B/localize/src/version_proxy.c` 与 `version.def`
 2. **单进程代理 DLL + 显示层伪造完整工程**：`项目C/poc/proxy_version.cpp`、`version.def`、`build_zig.bat`
