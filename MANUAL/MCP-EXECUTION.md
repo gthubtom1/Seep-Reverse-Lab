@@ -18,6 +18,8 @@ Windows 与 Bash 都通过 `setup/mcp-merge.py` 读取同一 `Tool/mcp/mcp.json.
 
 默认 Seep `timeout: 120`，单位为秒：原生 Pi 直接读取，pi-mcp-extension 会转换为毫秒。配合每 10 秒有效进度通知，任务不再受默认 30 秒静默窗口限制。不是把所有任务最多运行时间限制为 120 秒。
 
+已有的 js-reverse、Playwright 和其他第三方服务条目原样保留，仅缺失时补默认条目。
+
 更新保留用户显式的 `timeout`、`requestTimeoutMs`、额外环境变量和字段。用户若同时设置两种字段，原生 Pi 使用 timeout，替换扩展优先 requestTimeoutMs。安装验收检查两种实现的有效预算都大于进度间隔；过短或无效的自定义值保留并明确报错，不静默覆盖。
 
 DSH 不假设具备相同的进度续期机制；插件和两个配置生成器把 Seep 调用预算同步到 3960000 毫秒（66 分钟），留在服务端 65 分钟硬上限之外。js-reverse 等其他服务的既有策略不擅自修改。

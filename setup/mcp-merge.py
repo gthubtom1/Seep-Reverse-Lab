@@ -17,7 +17,7 @@ playwright token 会被直接抹掉，而 `setup/update.sh` 头部还写着
 | 条目                | 行为                                                   |
 |---------------------|--------------------------------------------------------|
 | `seep`              | 总是 upsert（路径与解释器必须指向当前工作台）           |
-| `js-reverse`        | 总是 upsert（工作台托管，固定 npx 调用）                |
+| `js-reverse`        | 仅当不存在时新增；已有连接、超时、暴露设置全部保留       |
 | `playwright`        | **仅当不存在时**新增；已存在则保留（不覆盖用户 token）   |
 | `ida`               | 仅在传入 `--ida-root` 时 upsert；否则已存在则保留、不新增 |
 | 其它任何用户条目    | **一律原样保留**                                        |
@@ -47,10 +47,10 @@ import time
 
 DEFAULT_TARGET = os.path.join(os.path.expanduser("~"), ".pi", "agent", "mcp.json")
 
-# 工作台托管的条目：这两个总是由脚本决定内容，用户不应手改
-MANAGED_ALWAYS = ("seep", "js-reverse")
-# 仅在缺失时补的条目（存在即视为用户资产）
-ADD_IF_ABSENT = ("playwright",)
+# Seep 更新解释器/脚本与启动默认值，保留用户超时及环境覆盖。
+MANAGED_ALWAYS = ("seep",)
+# 第三方服务仅在缺失时补默认值，已有条目视为用户资产。
+ADD_IF_ABSENT = ("playwright", "js-reverse")
 
 
 # ---------------------------------------------------------------------------

@@ -75,6 +75,7 @@ def main() -> int:
     seed = {
         "mcpServers": {
             "x64dbg": {"command": "x64dbg-mcp"},
+            "js-reverse": {"command": "custom-js", "exposure": "direct", "timeout": 480},
             "seep": {"command": "old-python", "lifecycle": "lazy", "exposure": "hidden"},
             "playwright": {
                 "command": "npx",
@@ -104,6 +105,8 @@ def main() -> int:
     merged = load(target)
     servers = merged.get("mcpServers", {})
 
+    check(servers.get('js-reverse') == seed['mcpServers']['js-reverse'],
+          "第三方 js-reverse 已有连接/暴露/超时配置完全保留")
     check("x64dbg" in servers, "语义1: 用户自定义条目被保留",
           str(sorted(servers)))
     check(servers.get("playwright", {}).get("env", {}).get(
