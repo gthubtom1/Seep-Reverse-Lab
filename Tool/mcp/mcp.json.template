@@ -4,7 +4,9 @@
       "command": "<SEEP_PYTHON>",
       "args": ["<SEEP_ROOT>/Tool/mcp/seep_mcp_server.py"],
       "env": {"PYTHONIOENCODING": "utf-8"},
-      "transport": "stdio"
+      "transport": "stdio",
+      "lifecycle": "eager",
+      "exposure": "direct"
     },
     "js-reverse": {
       "command": "npx",

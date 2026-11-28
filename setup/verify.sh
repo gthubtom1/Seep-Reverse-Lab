@@ -259,6 +259,12 @@ echo -e "\n${WHITE}[5/10] 🔌 MCP 服务引擎与物理内置工具箱 (Native 
 SEEP_TOOL_COUNT=$(grep -c '^def seep_' "$TOOL_DIR/mcp/seep_mcp_server.py" 2>/dev/null || echo 0)
 check_item "MCP" "核心服务端脚本 (seep_mcp_server.py 语法自洽，$SEEP_TOOL_COUNT 个工具定义)" test_python_syntax
 
+test_core_mcp() {
+    [ -n "$PY_BIN" ] || return 1
+    py_run "$SCRIPT_DIR/probe-mcp.py" --config "$AGENT_DIR/mcp.json" --only seep --require-eager --timeout 30
+}
+check_item "MCP" "核心 seep 自动启动、有效暴露与真实握手" test_core_mcp
+
 # 语法合法 ≠ 能在 stdio 下工作：subprocess 派生点若漏了 stdin=DEVNULL，
 # 子进程会继承 MCP 自己的 JSON-RPC 管道，工具会挂死到客户端超时（issue #13）。
 # 冒烟脚本的 --quick 层零依赖、毫秒级，能直接点出行号。

@@ -14,6 +14,7 @@
 import assert from 'node:assert';
 import { randomUUID } from 'node:crypto';
 import { installLabGate, classify } from '../lib/lab-gate.js';
+import normalizer from '../../../Tool/prompts/runtime/task-normalizer.cjs';
 
 const DISCIPLINE = '# 作战纪律\n\nG-Auth 授权门 …\n反退缩十条 …\n';
 
@@ -190,7 +191,7 @@ await (async () => {
     const decision = { kind: 'enter', messages };
     const actual = await handler({ agent, messages }, async () => decision);
     const actualText = actual.messages[0].content[0].text;
-    ok(`retain original task: ${text}`, actualText === text || actualText.includes(`\n[Seep Lab task-normalizer:v1]\n${text}\n`));
+    ok(`retain original task: ${text}`, normalizer.originalTask(actualText) === text);
     ok(`avoid blanket CWE assignment: ${text}`, !actualText.includes('CWE-602'));
   }
 })();

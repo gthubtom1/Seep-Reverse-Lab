@@ -36,7 +36,7 @@ class InstallerPreservationTests(unittest.TestCase):
         self.agent = self.base / 'isolated agent'
         (self.root / 'setup').mkdir(parents=True)
         for name in ['install-pi.ps1', 'install.sh', 'verify-domain-deployment.py',
-                     'mcp-merge.py', 'generate-configs.py', 'tool-registry.json']:
+                     'mcp-merge.py', 'probe-mcp.py', 'generate-configs.py', 'tool-registry.json']:
             shutil.copy2(ROOT / 'setup' / name, self.root / 'setup' / name)
         shutil.copytree(ROOT / 'Tool/prompts', self.root / 'Tool/prompts')
         catalog = {'schema': 1, 'domains': [{'id': 'R26', 'name': 'source-code-audit',
@@ -46,7 +46,18 @@ class InstallerPreservationTests(unittest.TestCase):
         put(self.root / 'Tool/skill/source-code-audit/SKILL.md',
             '---\nname: source-code-audit\ndescription: isolated fixture\n---\nnew source\n')
         put(self.root / 'Tool/skill/source-code-audit/references/execution.md', 'new reference\n')
-        put(self.root / 'Tool/mcp/seep_mcp_server.py', '# offline fixture; never started\n')
+        put(self.root / 'Tool/mcp/seep_mcp_server.py', '''import json, sys
+for line in sys.stdin:
+    request = json.loads(line)
+    if request.get('method') == 'initialize':
+        result = {'protocolVersion': '2024-11-05', 'capabilities': {},
+                  'serverInfo': {'name': 'offline-fixture', 'version': '1'}}
+    elif request.get('method') == 'tools/list':
+        result = {'tools': [{'name': 'fixture_tool'}]}
+    else:
+        continue
+    print(json.dumps({'jsonrpc': '2.0', 'id': request['id'], 'result': result}), flush=True)
+''')
         shutil.copy2(ROOT / 'Tool/mcp/mcp.json.template', self.root / 'Tool/mcp/mcp.json.template')
         for module in ['js-reverse-mcp', 'playwright-mcp']:
             (self.root / 'Tool/mcp/Tool/safe' / module / 'node_modules').mkdir(parents=True)

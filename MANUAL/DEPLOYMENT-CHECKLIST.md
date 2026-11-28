@@ -52,7 +52,7 @@ MCP 配置文件所在位置：
 
 | # | 服务标识 | 驱动命令 / 核心脚本 | 预期暴露出工具数 | 连通性测试命令 | 缺失/未配时的表现与降级路径 |
 |---|---|---|---|---|---|
-| **M1** | **`seep`** ⭐自研核心 | `python <SEEP_ROOT>/Tool/mcp/seep_mcp_server.py` | **38 项** | `python Tool/mcp/test_seep_mcp.py` 语法解析与测试通过 | 🔴 **阻断项**。若缺失无法调用 R2/JADX/Apktool/KB。修复：运行 `powershell setup\install.ps1` |
+| **M1** | **`seep`** ⭐自研核心 | `python <SEEP_ROOT>/Tool/mcp/seep_mcp_server.py` | **38 项** | 源码测试通过；`probe-mcp.py --only seep --require-eager` 握手与有效暴露通过；Pi 集成冒烟确认激活和调用 | 🔴 **阻断项**。若缺失无法调用 R2/JADX/Apktool/KB。修复：运行 `powershell setup\install.ps1` |
 | **M2** | **`ida`** 外部商业 | `<IDA_PYTHON> .../ida_pro_mcp/server.py` | ~243 项 | 探测 `127.0.0.1:13337` 端口或 IDA 进程 | 🟡 **可选降级**。未装或无授权时自动降级为内置 Radare2 无头分析套件，主干链路 100% 可用。指引详见 `MANUAL/IDA-PRO.md` |
 | **M3** | **`js-reverse`** | `npx -y js-reverse-mcp` | 12 项 | `npx -y js-reverse-mcp --version` | 🟡 **按需组件**。未安装 Node 时仅 Web 逆向受限，原生二进制不受影响。修复：安装 Node.js 18+ |
 | **M4** | **`playwright`** | `npx -y @playwright/mcp` | 18 项 | 依赖 `PLAYWRIGHT_MCP_EXTENSION_TOKEN` | 🟡 **按需组件**。未配 Token 时无头浏览器受限，原生逆向不受影响。 |
@@ -66,7 +66,7 @@ MCP 配置文件所在位置：
 | **P1** | **纪律源 `Tool/prompts/SYSTEM.md`** | 安装为 `~/.pi/agent/seep-system.md` | 包含 `Lab Mode Protocol` 与多领域调度协议 | 只在 Lab 中按需注入，不安装为全局 SYSTEM.md |
 | **P2** | **`AGENTS.md`** | `~/.pi/agent/AGENTS.md`<br>项目根 `AGENTS.md` | 跨 Agent 中性底座（部署/更新/卸载 + 非 lab 禁令） | 作战纪律已移出本文件，只在 `lab：` 后注入 |
 | **P4** | **`security-audit-interceptor.ts`** | `~/.pi/agent/extensions/` | Lab 状态机、共用 runtime 导入与输入处理事件 | Pi 宿主适配；原词表仍供既有中继提取器读取 |
-| **P6** | **`task-normalizer.cjs` + `domain-catalog.json`** | Pi：`~/.pi/agent/runtime/`；DSH：仓库 `Tool/prompts/runtime/` | 领域路由、专业术语替换、领域前缀、快捷口令与原始任务追溯 | 两宿主共用行为；逐文件摘要比较 |
+| **P6** | **`task-normalizer.cjs` + `domain-catalog.json`** | Pi：`~/.pi/agent/runtime/`；DSH：仓库 `Tool/prompts/runtime/` | 内部领域路由、简短状态与主要类目、显式快捷口令及原文保留 | 两宿主共用行为；逐文件摘要比较 |
 | **P5** | **`seep-system.md`** | `~/.pi/agent/seep-system.md` | 扩展在输入 `lab：` 后按需注入；未激活时不出现 | 作战模式提示词（**会话级内存开关，不写磁盘 flag**） |
 
 ---
@@ -204,6 +204,6 @@ MCP 配置文件所在位置：
 > 解析链 + 环境变量覆盖 + 四态，保证同一套脚本在任意机器上给出正确结论。
 
 #### 4. 🚀 总结与开工建议
-- **系统评估**：核心组件与 10 个 Skill 100% 部署成功，工作台处于 **[READY / 完备就绪]** 状态；
+- **系统评估**：核心组件与动态发现的全部 Skill 部署核验通过，工作台处于 **[READY / 完备就绪]** 状态；
 - **操作指令**：请退出并重启当前终端与 Agent 会话，在对话框中输入 **`lab：`** 开启白盒测试！
 ```

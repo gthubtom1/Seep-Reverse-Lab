@@ -221,6 +221,8 @@ $seepEntry = [PSCustomObject]@{
         PYTHONIOENCODING = "utf-8"
     }
     transport = "stdio"
+    lifecycle = "eager"
+    exposure  = "direct"
 }
 $existingConfig.mcpServers | Add-Member -NotePropertyName 'seep' -NotePropertyValue $seepEntry -Force
 
@@ -309,4 +311,7 @@ if (-not $SkipPackages) {
 # 源清单在检查前后必须稳定，全部技能与 runtime 必须逐文件一致。
 & $deploymentPython $deploymentCheck --root $Root --agent-dir $AgentDir --record-install
 if ($LASTEXITCODE -ne 0) { Write-Warn '宿主部署核验失败，请在源迁移完成后重试。'; exit 1 }
+& $deploymentPython (Join-Path $PSScriptRoot 'probe-mcp.py') --config $dstMcp --only seep --require-eager --timeout 30
+if ($LASTEXITCODE -ne 0) { Write-Warn '核心 MCP 配置或握手失败，部署未通过。'; exit 1 }
+Write-Info '完全重启 Pi 后执行 /mcp seep，确认 ready 且 active 工具数大于 0；独立握手不代表当前会话已激活工具。'
 exit 0

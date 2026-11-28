@@ -75,6 +75,7 @@ def main() -> int:
     seed = {
         "mcpServers": {
             "x64dbg": {"command": "x64dbg-mcp"},
+            "seep": {"command": "old-python", "lifecycle": "lazy", "exposure": "hidden"},
             "playwright": {
                 "command": "npx",
                 "args": ["-y", "@playwright/mcp@latest", "--extension"],
@@ -112,6 +113,10 @@ def main() -> int:
     check(servers.get("seep", {}).get("command") == "C:/Py/python.exe",
           "语义3: seep 被 upsert 为新解释器",
           str(servers.get("seep", {}).get("command")))
+    check(servers.get("seep", {}).get("lifecycle") == "eager",
+          "核心 seep 服务在会话启动时连接，不依赖模型手动发现")
+    check(servers.get("seep", {}).get("exposure") == "direct",
+          "升级旧 lazy/hidden 配置后，核心 seep 工具直接可见")
     check("ida" not in servers, "未给 --ida-root 时不注入坏的 ida 条目")
 
     backup = result.get("backup")

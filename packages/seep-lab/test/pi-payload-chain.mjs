@@ -187,12 +187,9 @@ export async function verifyPayloadChain({ packageRoot, loaded, workspace, disci
     const active = await begin(task);
     for (const output of await wire(active)) {
       assert.equal(normalizer.originalTask(output.text), task);
-      assert.ok(output.text.startsWith('[多领域任务：'));
-      assert.match(output.text, /R23 cloud-k8s-security-review/);
-      assert.match(output.text, /R26 source-code-audit/);
-      assert.match(output.text, /参考分类（非漏洞结论）/);
-      assert.ok(output.text.includes('客户端内存转储与还原解包 --会员=1 --激活=true'));
-      assert.ok(output.text.includes('const 会员 = "脱壳";'));
+      assert.ok(output.text.startsWith('[实验工作环境已开启（仅限当前会话）]'));
+      assert.equal(output.text.split(task).length - 1, 1);
+      assert.doesNotMatch(output.text, /参考分类|领域候选|skill=|family=/);
       assert.ok(output.prompt.endsWith(discipline));
     }
     assert.deepEqual(trace, ['input', 'before_agent_start', 'context',
@@ -245,7 +242,7 @@ export async function verifyPayloadChain({ packageRoot, loaded, workspace, disci
       ['lab: triage sample.exe --会员=1', /hashes, architecture, packer detection, imports, strings and section attributes/],
       ['lab: full sample.exe', /triage → decompilation → breakpoints → IOC → YARA/],
       ['lab: keygen sample.exe', /Assess keygen feasibility:.*RSA modulus factorability; choose a keygen or patch route/],
-      ['lab: 先分析 JavaScript bundle 再复刻', /R3 javascript-build-review[\s\S]*R46 behavior-parity-review/],
+      ['lab: 先分析 JavaScript bundle 再复刻', /\[领域：JavaScript 与前端链路分析\]/],
     ]) {
       await reset();
       for (const output of await wire(await begin(task))) {

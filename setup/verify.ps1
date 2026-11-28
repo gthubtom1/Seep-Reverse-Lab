@@ -330,6 +330,12 @@ Write-Host "`n[5/10] 🔌 MCP 服务引擎与物理内置工具箱 (Native Tools
 
 # 解析一次，后续所有需要跑 Python 的检查点统一复用（含第 3 节的 DSH 检查）
 
+Test-CheckItem "MCP" "Pi 核心服务自动启动配置与真实握手" {
+    if (-not $script:VerifyPython) { return $false }
+    & $script:VerifyPython (Join-Path $ScriptDir 'probe-mcp.py') --config (Join-Path $AgentDir 'mcp.json') --only seep --require-eager --timeout 30 | Out-Host
+    return ($LASTEXITCODE -eq 0)
+} "重跑 setup\install-pi.ps1；重启 Pi 后在 /mcp seep 确认 ready 和已激活工具" "eager + direct + initialize/tools/list 成功；宿主激活状态需在新会话复核" "$AgentDir\mcp.json"
+
 # 工具数以源码为准动态统计，避免版本迭代后断言过时导致「体检假红」
 $seepServerPath = Join-Path $ToolDir 'mcp\seep_mcp_server.py'
 $seepToolCount = if (Test-Path $seepServerPath) {

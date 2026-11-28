@@ -201,7 +201,7 @@ README.md             说明
 ```bash
 node packages/seep-lab/test/lab-gate.test.mjs      # 39 项单测
 python setup/verify-dsh.py                              # 100 / 100
-powershell -File setup/verify.ps1                       # 64 项
+powershell -File setup/verify.ps1                       # 按实际检查结果
 python setup/pack-plugin.py --check                     # 版本三处一致
 ```
 

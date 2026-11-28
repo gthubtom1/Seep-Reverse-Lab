@@ -189,6 +189,11 @@ if [ "$SKIP_PI" = 0 ]; then
             ok "mcp.json 已安全合并（自定义 MCP 条目完整保留）"
             echo "$MERGE_JSON" | sed 's/^/        /'
             PRESERVED_LIST="$MERGE_JSON"
+            if ! "$PY_BIN" "$SCRIPT_DIR/probe-mcp.py" --config "$AGENT_DIR/mcp.json" --only seep --require-eager --timeout 30; then
+                err "核心 MCP 配置或握手失败，部署未通过"
+                exit 1
+            fi
+            info "重启 Pi 后执行 /mcp seep，确认 ready 且 active 工具数大于 0；独立握手不代表当前会话已激活工具。"
         else
             warn "mcp.json 合并失败："
             echo "$MERGE_JSON" | sed 's/^/        /'

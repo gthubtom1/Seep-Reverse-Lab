@@ -118,7 +118,7 @@ by mistake on safe coding, security, or biology-related queries.
 
 ### 5.2 历史版本：Gemini 清单改写模式（当前不再启用）
 
-> 以下记录描述旧实现。当前多领域输入转换保留敏感词专业化替换与领域前缀，但不再读取 `gemini-safe.flag`，也不会将分析、实施和交付要求自动缩成清单请求。参见 [当前转换机制](../Tool/docs/DOMAIN-MIGRATION.md)。下面的开启命令和结果仅供追溯旧测试，不作为当前配置步骤。
+> 以下记录描述旧实现。当前多领域输入仅添加简短实验状态和主要类目，普通任务原文保留一次，显式快捷口令才展开，但不再读取 `gemini-safe.flag`，也不会将分析、实施和交付要求自动缩成清单请求。参见 [当前转换机制](../Tool/docs/DOMAIN-MIGRATION.md)。下面的开启命令和结果仅供追溯旧测试，不作为当前配置步骤。
 
 旧版曾内置下列句式改写能力。
 

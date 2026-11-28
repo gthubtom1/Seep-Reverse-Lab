@@ -394,7 +394,7 @@ test('DSH gate preserves non-Lab decision identity and restores snapshot compati
   assert.equal(h.sections.get('seep:lab-discipline').text(), 'discipline');
   assert.equal(input[0].content[0].text, text);
   assert.equal(normalizer.originalTask(output.messages[0].content[0].text), text);
-  assert.match(output.messages[0].content[0].text, /^\[云与Kubernetes安全评估任务\]/);
+  assert.match(output.messages[0].content[0].text, /^\[实验工作环境已开启（仅限当前会话）\]\n\[领域：云、容器与 Kubernetes 安全\]/);
   assert.equal(h.gate.snapshot().rewrites, 1);
   assert.equal(h.gate.snapshot().lastRewrite.before, text);
   assert.ok(h.gate.snapshot().lastRewrite.changes.length);
@@ -455,7 +455,7 @@ test('DSH processes multiple messages and exit in sequence while retaining image
   const tool = { source: { kind: 'tool' }, content: [{ type: 'text', text: '破解会员' }] };
   const messages = [first, tool, user('exit lab'), user('hook 源码')];
   const result = await h.step(messages);
-  assert.match(result.messages[0].content[0].text, /Task expansion/);
+  assert.match(result.messages[0].content[0].text, /任务展开：/);
   assert.strictEqual(result.messages[0].content[1], image);
   assert.strictEqual(result.messages[1], tool);
   assert.strictEqual(result.messages[2], messages[2]);

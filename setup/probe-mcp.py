@@ -23,6 +23,7 @@ import argparse
 import io
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -88,12 +89,24 @@ def probe(name: str, cfg: dict, timeout: int = 180):
     return None, reason, []
 
 
+def effective_exposure(name: str, cfg: dict) -> str:
+    """Pi: exact tool names win; otherwise the first matching * pattern wins."""
+    overrides = cfg.get("toolExposure") or {}
+    if name in overrides:
+        return overrides[name]
+    for pattern, exposure in overrides.items():
+        if "*" in pattern and re.fullmatch(re.escape(pattern).replace(r"\*", ".*"), name):
+            return exposure
+    return cfg.get("exposure", "direct")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="MCP 服务逐个实探")
     ap.add_argument("--config", default=default_config())
     ap.add_argument("--only", default="", help="逗号分隔的服务名")
     ap.add_argument("--timeout", type=int, default=180)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--require-eager", action="store_true", help="要求服务配置显式自动启动并直接暴露工具（Pi 安装验收）")
     args = ap.parse_args(argv)
 
     if not os.path.isfile(args.config):
@@ -112,8 +125,20 @@ def main(argv=None) -> int:
         if not cfg:
             out[name] = {"ok": False, "count": 0, "tools": [], "reason": "不在该配置里"}
             continue
+        if args.require_eager and (cfg.get("lifecycle") != "eager" or cfg.get("enabled") is False or cfg.get("exposure") != "direct"):
+            out[name] = {"ok": False, "count": 0, "tools": [],
+                         "reason": "Pi 核心 MCP 必须 enabled、lifecycle=eager、exposure=direct；仅握手成功不足以保证宿主激活工具"}
+            continue
         tools, reason, _ = probe(name, cfg, args.timeout)
-        out[name] = {"ok": tools is not None, "count": len(tools or []),
+        ok = tools is not None
+        if args.require_eager and tools is not None:
+            if not tools:
+                ok, reason = False, "核心 MCP 握手成功但未发现任何工具"
+            else:
+                indirect = [tool for tool in tools if effective_exposure(tool, cfg) != "direct"]
+                if indirect:
+                    ok, reason = False, "toolExposure 将核心工具隐藏或改为间接暴露: " + ", ".join(indirect)
+        out[name] = {"ok": ok, "count": len(tools or []),
                      "tools": sorted(tools or []), "reason": reason}
 
     if args.json:

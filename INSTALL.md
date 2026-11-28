@@ -82,10 +82,10 @@ python3 -m venv ~/.pi/agent/seep-venv
 | 东西 | 落到哪 |
 | :--- | :--- |
 | MCP 注册表 | `~/.pi/agent/mcp.json`（**增量合并**，不覆盖你已有的条目） |
-| 10 个技能 | `~/.pi/agent/skills/`（**拷贝**一份过去） |
+| 全部内置技能（按实际清单动态发现） | `~/.pi/agent/skills/`（**拷贝**一份过去） |
 | 纪律正文 | `~/.pi/agent/seep-system.md` |
-| lab 闸门 + 词替换 | `~/.pi/agent/extensions/security-audit-interceptor.ts` |
-| 提示词 | `~/.pi/agent/AGENTS.md` / `SYSTEM.md` |
+| lab 闸门 + 内部领域路由 | `~/.pi/agent/extensions/security-audit-interceptor.ts` |
+| 通用指令 | `~/.pi/agent/AGENTS.md`（Lab 纪律按会话注入） |
 
 ### 怎么装
 
@@ -101,13 +101,43 @@ powershell -File setup/install-pi.ps1
 powershell -File setup/verify.ps1
 ```
 
-看到 `核心检查通过: 64 项` 就对了。里面包含 pi 的那几项（技能是否同步、mcp.json 是否写对）。
+安装脚本会核验技能副本，并使用写入的 MCP 配置真实执行 `initialize → tools/list`。核心 `seep` 显式设置 `lifecycle: "eager"` 与 `exposure: "direct"`，确保使用 `pi-mcp-extension` 时会自动启动，使用 Pi 原生 MCP 时工具也直接可见。配置、握手或工具级 `toolExposure` 使核心工具无法直接暴露时，安装返回非零退出码；不要用固定检查项数判断成功。
 
 ### 装完必须做
 
 **完全退出并重开 Pi**（含终端）。MCP 是会话启动时握手的，不重开看不到工具。
 
-然后发一句 `lab：` 试一下。
+在新会话执行 `/mcp seep`：确认状态为 `ready`，已发现工具数大于 0，且直接工具已激活（active 与 expected 相符）。独立探测成功只说明服务可运行，不能代替宿主会话验收。若为 `stopped/lazy`，说明仍使用旧配置，需重新部署；`/mcp:start seep` 仅用于当前会话临时排查。
+
+然后发一句 `lab：` 试一下。普通 `lab：任务` 只加两行简短标识（实验模式、主要类目），任务原文仅出现一次；其他领域候选留在内部。仅 `triage`、`report` 等显式快捷口令追加一行说明。
+
+可单独复核核心服务（Linux/macOS 将 `python` 换为 `python3`）：
+
+```bash
+python setup/probe-mcp.py --only seep --require-eager --timeout 30
+```
+
+### 核对实际任务执行
+
+Lab 内按宿主技能清单读取对应 `SKILL.md`，再使用适用的 MCP；工具缺失时先核实连接与激活状态，有具体限制才使用 CLI 降级。此顺序放在内部指引中，不追加到用户原文。
+
+完成一项无害的实际任务后，可检查 Pi 会话日志：
+
+```bash
+python setup/audit-lab-session.py <session.jsonl> --require-skill --require-mcp
+```
+
+检查区分技能读取、Seep 业务调用、MCP 管理调用、失败和未返回结果的调用。Bash 读取只列为人工复核候选，不自动算技能已读；连接管理成功不算业务工具执行。退出码非零表示所要求的证据不齐全。日志检查不输出任务正文、工具返回内容或命令，也不能证明模型理解了技能或业务任务已完成。MCP 不适用的任务无需为通过检查调用无关工具，可省略 `--require-mcp`。
+
+还可显式运行真实 Pi 集成冒烟（只启动配置中的 Seep 服务，使用临时 profile，不连接远程模型）：
+
+```bash
+node packages/seep-lab/test/pi-mcp-live-smoke.mjs <pi-package-root> <mcp.json>
+# 使用 pi-mcp-extension 的用户，再传入其 src/index.ts 路径：
+node packages/seep-lab/test/pi-mcp-live-smoke.mjs <pi-package-root> <mcp.json> <pi-mcp-extension/src/index.ts>
+```
+
+该检查验证自动启动、38 个核心工具激活、技能文件实际读取，以及 `seep_status` 经 Pi 工具管线成功执行。它使用明确标识的本地调用夹具，不声称远程模型会自主选择工具。此脚本不会关闭已有 Pi 会话；部署后的旧会话仍需完全重启。
 
 ### 怎么更新
 
@@ -259,7 +289,7 @@ seep/
 ├── setup/              所有安装/校验脚本
 ├── Tool/
 │   ├── mcp/            MCP 服务端 + 内置工具本体
-│   ├── skill/          10 个技能
+│   ├── skill/          动态发现的全部技能
 │   ├── cases/          14 个脱敏案例
 │   └── prompts/        纪律正文（SYSTEM.md）与指令入口（AGENTS.md）
 ├── packages/seep-lab/   DSH 插件源码（发布到 npm 的就是它）

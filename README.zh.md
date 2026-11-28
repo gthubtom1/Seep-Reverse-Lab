@@ -154,7 +154,7 @@ Agent 自主完成：
 - 💎 **14 大工业级脱敏范式**：单进程离线 → 多进程 IPC → VM 集中判定 → .NET 算号 → 弱模 RSA 旁路 → Java 动态插桩 → .NET VM 逆向，全覆盖（项目 A ~ 项目 N）
 - 🌐 **链路层合规转译中继与自动重试**：纯标准库实现的本地中继，支持流式拒答自动重试级联（`S1 评审清单` → `S2 架构走查` → `S3 英文重塑`），100% 保留目标参数不漂移，84 项单元测试全绿
 - ⚡ **DeepSeek Harness (DSH) 接入**：`python setup/dsh-plugin-setup.py` 装一个几十 KB 的插件包并写入工作台路径 —— MCP（`toolCallTimeoutMs` 900 秒，DSH 默认 60 秒会掐断长任务）加上按目录发现的全部技能由插件在运行时自己挂，仓库搬家只改这一处；`lab：` 闸门也升级为**插件内代码实现**（会话级、默认关、聊到 APK 不算激活）；另带**设置面板**（设置 → Seep Lab），能看运行状态、直接改路径、列出注册表工具的四态清单。校验：`python setup/verify-dsh.py`（6 组 24 项 100 分）
-- 🛠️ **领域输入处理与可观测日志**：Lab 内保留敏感词专业化替换、领域前缀和快捷口令，按任务选择适用分类；原始要求可追溯。共用运行时见 [领域迁移与使用](Tool/docs/DOMAIN-MIGRATION.md)。既有 L1 日志（`l1-log.flag`）与 provider 配置独立保留。
+- 🛠️ **领域输入处理与可观测日志**：Lab 输入仅显示实验模式与主要类目，原文保留一次；领域候选留在内部，显式快捷口令才追加展开说明。共用运行时见 [领域迁移与使用](Tool/docs/DOMAIN-MIGRATION.md)。既有 L1 日志（`l1-log.flag`）与 provider 配置独立保留。
 - 🧰 **本机工具清单**：说“增加工具，扫描 `D:\Tools`”或“更新工具，看看 `C:\Apps\Reverse`”，按给定目录增量维护当前智能体根的 `tools.json`。记录工具入口、CLI/headless/MCP/GUI 控制方式及依据，后续开发按需查清单；跨电脑重新指定目录即可。Seep MCP 适用时优先，其他已连接 MCP 按需使用，不接管开关。详见 [local-tools](Tool/skill/local-tools/SKILL.md)。
 - 🔌 **离线预置全量内置**：所有工具链物理打包（251 MB），部署后零外网依赖
 - 🪟 **Windows PE 深水区引擎（`exe-reverse`）**：41 篇带门禁的参考文档 + **16 个零依赖 Python 引擎** —— `peutil`（RVA↔偏移、导入导出/TLS/重定位、微软校验和、逐节熵）、`pe_triage`、`pepatch`（等长补丁 + 校验和重算 + **写盘后逐字节回读**）、`aob_scan`（unique/ambiguous/pervasive 裁决）、`pe_diff`、`hwprobe`、`trace_reduce`（可选 SMT 证明）、`fold`。覆盖保护壳、虚拟化/控制流平坦化、.NET、Unity IL2CPP、打包 Python、内核驱动、硬件追踪与 Hypervisor 观测
@@ -189,7 +189,7 @@ Seep\ (881 MB，其中 657 MB 是离线工具链)
 │   └── README.md / LICENSE
 │
 ├── Tool\
-│   ├── skill\                     ← 10 个逆向技能（5 主 + 5 安全）
+│   ├── skill\                     ← 动态发现的全部内置领域技能
 │   │   ├── softseep\              ← ⭐ 总控调度器（判型 + 路由 + 按需加载）
 │   │   ├── exe-reverse\           ← Windows PE 深水区
 │   │   ├── apkseep\               ← Android 全链路逆向
@@ -238,7 +238,7 @@ Seep\ (881 MB，其中 657 MB 是离线工具链)
 │   ├── install.ps1 / install.sh   ← 总入口（内部按 Agent 分发）
 │   ├── install-pi.ps1             ← Pi 专用：写 mcp.json + 拷技能
 │   ├── dsh-plugin-setup.py        ← DSH 专用：装插件包 + 写路径（--from-npm 可选）
-│   ├── verify.ps1 / verify.sh     ← 仓库基准自检（64 项）
+│   ├── verify.ps1 / verify.sh     ← 仓库基准自检（按实际检查结果）
 │   ├── verify-dsh.py              ← DSH 深度自检（25 项 / 102 分）
 │   ├── pack-plugin.py             ← 打 npm 包（只产出 tgz + sha256，绝不发布）
 │   ├── update.ps1 / update.sh     ← 幂等更新
@@ -475,7 +475,7 @@ powershell -ExecutionPolicy Bypass -File ./setup/uninstall.ps1          # 再执
 - **隔离范围是会话**：状态存在扩展进程内存（`isLabSessionActive`），由 `session_start` 复位；
   其他终端窗口完全不受影响，进程退出即销毁，不会残留
 - 全局 `AGENTS.md` 明文禁止非 lab 会话加载逆向技能或调用 `seep_*` 工具，日常编码/运维保持纯净
-- 激活后追加领域工作规范，启用敏感词专业化替换、领域任务前缀和快捷口令；保留真实动作、参数和交付要求。
+- 激活后按会话追加工作规范；普通任务只加实验模式和主要类目，原文保留一次，显式快捷口令才展开。
 - 日常闲聊在 Lab Mode 外原样透传，零干扰
 
 ### 领域技能入口

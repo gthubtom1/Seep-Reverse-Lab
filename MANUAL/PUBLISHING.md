@@ -50,7 +50,7 @@ seep-lab-0.x.y.tgz      约 100 KB
 ├── cordis.patch.yml      告诉 DSH「把我插进加载链」
 ├── lib/index.js          宿主侧：挂 MCP、挂技能、lab 闸门、面板接口
 ├── lib/lab-gate.js       lab 开关（不依赖 DSH，可单测）
-├── lib/lab-rewrite.js    敏感词替换与合规前缀
+├── lib/lab-rewrite.js    共用领域路由与简洁输入
 ├── lib/client.js         浏览器侧面板
 ├── README.md             安装与配置说明
 └── test/lab-gate.test.mjs
@@ -144,7 +144,7 @@ dsh plugin --profile web add "file:<仓库>/packages/seep-lab"
 # 1. 全绿才往下走
 node packages/seep-lab/test/lab-gate.test.mjs     # 单测
 python setup/verify-dsh.py                             # DSH 完整度 100 分
-powershell -File setup/verify.ps1                      # 仓库基准 64 项
+powershell -File setup/verify.ps1                      # 仓库基准（以实际结果为准）
 
 # 2. 隐私扫描（绝不能把本机路径、真实姓名带出去）
 #   规则内置在 setup/verify.ps1 第 10 组（脱敏与隐私走查），含本机路径/真名/私人域名
