@@ -191,7 +191,7 @@ if [ "$SKIP_PI" = 0 ]; then
             ok "mcp.json 已安全合并（自定义 MCP 条目完整保留）"
             echo "$MERGE_JSON" | sed 's/^/        /'
             PRESERVED_LIST="$MERGE_JSON"
-            if ! "$PY_BIN" "$SCRIPT_DIR/probe-mcp.py" --config "$AGENT_DIR/mcp.json" --only seep --require-eager --timeout 30; then
+            if ! "$PY_BIN" "$SCRIPT_DIR/probe-mcp.py" --config "$AGENT_DIR/mcp.json" --only seep --require-eager --require-execution-policy --timeout 30; then
                 err "核心 MCP 配置或握手失败，部署未通过"
                 exit 1
             fi
@@ -394,6 +394,8 @@ if [ "$SKIP_PI" = 0 ]; then
     if ! "$PY_BIN" "$SCRIPT_DIR/verify-domain-deployment.py" --root "$ROOT" --agent-dir "$AGENT_DIR" --record-install; then
         err "Pi 宿主部署核验失败；源文件变更中时请待迁移完成后重试"
         FAILED+=("pi-deployment")
+    elif ! "$PY_BIN" "$TOOL_DIR/mcp/test_execution_lifecycle.py"; then
+        FAILED+=("mcp-execution-lifecycle")
     elif [ "$SKIP_HOST_UI" = 0 ]; then
         "$PY_BIN" "$SCRIPT_DIR/pi-web-display.py" --auto --apply
     fi

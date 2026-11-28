@@ -86,7 +86,7 @@ $dshYaml = @"
         env:
           PYTHONIOENCODING: utf-8
         cwd: '$NormalizedRoot'
-        toolCallTimeoutMs: 900000
+        toolCallTimeoutMs: 3960000
         failOnStartupError: false
 
     - id: seep-js-reverse-mcp

@@ -184,76 +184,11 @@ if (Test-Path $srcExt) {
 
 # ---------------------------------------------------------------- 4. 增量安全合并 mcp.json (UTF-8 No BOM, 无覆盖隐患)
 $dstMcp = Join-Path $AgentDir 'mcp.json'
-$existingConfig = [PSCustomObject]@{ mcpServers = [PSCustomObject]@{} }
-
-if (Test-Path $dstMcp) {
-    try {
-        $rawMcp = [System.IO.File]::ReadAllText($dstMcp, (New-Object System.Text.UTF8Encoding($false, $true)))
-        # 注意：不能用 $rawMcp.StartsWith([char]0xFEFF)。
-        # .NET 默认 StartsWith 使用文化敏感比较，而 U+FEFF（BOM）是可忽略字符，
-        # 等价于空字符串，会导致任何字符串都“以 BOM 开头”，从而误删首字符并破坏 JSON。
-        if ($rawMcp.Length -gt 0 -and [int]$rawMcp[0] -eq 0xFEFF) { $rawMcp = $rawMcp.Substring(1) }
-        $existingConfig = $rawMcp | ConvertFrom-Json
-    } catch {
-        Write-Warn '现有 mcp.json 无法读取或解析，保留原文件并停止同步。'
-        exit 1
-    }
-}
-
-if (-not $existingConfig.mcpServers) {
-    $existingConfig | Add-Member -NotePropertyName 'mcpServers' -NotePropertyValue ([PSCustomObject]@{}) -Force
-}
-
-# 挂载核心 seep MCP
-$seepServerPy = "$NormalizedRoot/Tool/mcp/seep_mcp_server.py"
+# Windows and Bash use the same template, defaults and preservation rules.
 $seepPython = Resolve-SeepPython
-if (-not $seepPython) {
-    $seepPython = 'python'
-    Write-Warn '未找到已安装 mcp 库的 Python 解释器，mcp.json 暂写 "python"。'
-    Write-Warn '请先运行: powershell -File setup\install-python.ps1，然后重跑本脚本。'
-}
-else {
-    Write-Ok "seep MCP 解释器: $seepPython"
-}
-$seepEntry = [PSCustomObject]@{
-    command = $seepPython
-    args    = @($seepServerPy)
-    env     = [PSCustomObject]@{
-        PYTHONIOENCODING = "utf-8"
-    }
-    transport = "stdio"
-    lifecycle = "eager"
-    exposure  = "direct"
-}
-$existingConfig.mcpServers | Add-Member -NotePropertyName 'seep' -NotePropertyValue $seepEntry -Force
-
-# 挂载 js-reverse
-$jsReverseEntry = [PSCustomObject]@{
-    command   = "npx"
-    args      = @("-y", "js-reverse-mcp")
-    transport = "stdio"
-    lifecycle = "lazy"
-}
-$existingConfig.mcpServers | Add-Member -NotePropertyName 'js-reverse' -NotePropertyValue $jsReverseEntry -Force
-
-# 挂载 playwright (若不存在才添加模板，不冲掉用户现有 Token)
-if (-not $existingConfig.mcpServers.playwright) {
-    $playwrightEntry = [PSCustomObject]@{
-        command   = "npx"
-        args      = @("-y", "@playwright/mcp@latest", "--extension")
-        env       = [PSCustomObject]@{
-            PLAYWRIGHT_MCP_EXTENSION_TOKEN = "<YOUR_PLAYWRIGHT_TOKEN>"
-        }
-        transport = "stdio"
-        lifecycle = "eager"
-    }
-    $existingConfig.mcpServers | Add-Member -NotePropertyName 'playwright' -NotePropertyValue $playwrightEntry -Force
-}
-
-# 序列化为 UTF-8 No BOM 格式写入
-$finalMcpJson = $existingConfig | ConvertTo-Json -Depth 10
-[System.IO.File]::WriteAllText($dstMcp, $finalMcpJson, (New-Object System.Text.UTF8Encoding $false))
-Write-Ok "mcp.json 已增量合并完成（保护已有第三方配置，UTF-8 无BOM格式）"
+if (-not $seepPython) { Write-Warn '未找到安装 mcp 的 Python，停止部署。'; exit 1 }
+& $deploymentPython (Join-Path $ScriptDir 'mcp-merge.py') --root $Root --target $dstMcp --python $seepPython
+if ($LASTEXITCODE -ne 0) { Write-Warn 'MCP 配置合并失败，停止部署。'; exit 1 }
 
 # ---------------------------------------------------------------- 5. settings.json (增量合并 packages)
 $dstSettings = Join-Path $AgentDir 'settings.json'
@@ -285,8 +220,10 @@ if (-not $SkipPackages) {
 # 源清单在检查前后必须稳定，全部技能与 runtime 必须逐文件一致。
 & $deploymentPython $deploymentCheck --root $Root --agent-dir $AgentDir --record-install
 if ($LASTEXITCODE -ne 0) { Write-Warn '宿主部署核验失败，请在源迁移完成后重试。'; exit 1 }
-& $deploymentPython (Join-Path $PSScriptRoot 'probe-mcp.py') --config $dstMcp --only seep --require-eager --timeout 30
+& $deploymentPython (Join-Path $PSScriptRoot 'probe-mcp.py') --config $dstMcp --only seep --require-eager --require-execution-policy --timeout 30
 if ($LASTEXITCODE -ne 0) { Write-Warn '核心 MCP 配置或握手失败，部署未通过。'; exit 1 }
+& $deploymentPython (Join-Path $ToolDir 'mcp/test_execution_lifecycle.py')
+if ($LASTEXITCODE -ne 0) { Write-Warn 'MCP 执行层回归失败，部署未通过。'; exit 1 }
 if (-not $SkipHostUi) {
     & $deploymentPython (Join-Path $ScriptDir 'pi-web-display.py') --auto --apply | Out-Host
 }

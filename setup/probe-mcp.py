@@ -107,6 +107,7 @@ def main(argv=None) -> int:
     ap.add_argument("--timeout", type=int, default=180)
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--require-eager", action="store_true", help="要求服务配置显式自动启动并直接暴露工具（Pi 安装验收）")
+    ap.add_argument("--require-execution-policy", action="store_true", help="检查原生/扩展两种客户端的显式等待预算大于10秒进度间隔")
     args = ap.parse_args(argv)
 
     if not os.path.isfile(args.config):
@@ -129,6 +130,14 @@ def main(argv=None) -> int:
             out[name] = {"ok": False, "count": 0, "tools": [],
                          "reason": "Pi 核心 MCP 必须 enabled、lifecycle=eager、exposure=direct；仅握手成功不足以保证宿主激活工具"}
             continue
+        if args.require_execution_policy:
+            native = cfg.get("timeout")
+            extension = cfg.get("requestTimeoutMs", native * 1000 if isinstance(native, (int, float)) else None)
+            if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not 10 < v < float("inf")
+                   for v in (native, extension / 1000 if isinstance(extension, (int, float)) else None)):
+                out[name] = {"ok": False, "count": 0, "tools": [],
+                             "reason": "长任务等待策略缺失/无效：timeout(秒)及有效requestTimeoutMs必须大于10秒进度间隔；请重跑安装或检查用户覆盖项"}
+                continue
         tools, reason, _ = probe(name, cfg, args.timeout)
         ok = tools is not None
         if args.require_eager and tools is not None:

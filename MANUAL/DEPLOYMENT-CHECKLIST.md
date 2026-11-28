@@ -207,3 +207,7 @@ MCP 配置文件所在位置：
 - **系统评估**：核心组件与动态发现的全部 Skill 部署核验通过，工作台处于 **[READY / 完备就绪]** 状态；
 - **操作指令**：请退出并重启当前终端与 Agent 会话，在对话框中输入 **`lab：`** 开启白盒测试！
 ```
+
+## MCP 长任务专项
+
+配置握手之外，安装与 verify 必须通过 `test_execution_lifecycle.py`；发布前对两种 Pi 客户端运行 `pi-mcp-live-smoke.mjs --long-tools`，确认 35 秒任务跨越 2 秒静默窗口，且取消/超时后仍可继续调用。详细范围见 [MCP 执行与验收](MCP-EXECUTION.md)。

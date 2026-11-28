@@ -332,7 +332,7 @@ Write-Host "`n[5/10] 🔌 MCP 服务引擎与物理内置工具箱 (Native Tools
 
 Test-CheckItem "MCP" "Pi 核心服务自动启动配置与真实握手" {
     if (-not $script:VerifyPython) { return $false }
-    & $script:VerifyPython (Join-Path $ScriptDir 'probe-mcp.py') --config (Join-Path $AgentDir 'mcp.json') --only seep --require-eager --timeout 30 | Out-Host
+    & $script:VerifyPython (Join-Path $ScriptDir 'probe-mcp.py') --config (Join-Path $AgentDir 'mcp.json') --only seep --require-eager --require-execution-policy --timeout 30 | Out-Host
     return ($LASTEXITCODE -eq 0)
 } "重跑 setup\install-pi.ps1；重启 Pi 后在 /mcp seep 确认 ready 和已激活工具" "eager + direct + initialize/tools/list 成功；宿主激活状态需在新会话复核" "$AgentDir\mcp.json"
 
@@ -371,6 +371,12 @@ Test-CheckItem "MCP" "stdio 子进程不继承 stdin (issue #13 回归防护)" {
         $ErrorActionPreference = $prevEap
     }
 } "subprocess 调用缺少 stdin=DEVNULL，stdio 模式下 seep_pe_* 会挂死（详见 issue #13）" "全部调用点已隔离" "$ToolDir\mcp\test_stdio_smoke.py"
+
+Test-CheckItem "MCP" "全部工具长任务执行层、取消与进程清理" {
+    if (-not $script:VerifyPython) { return $false }
+    & $script:VerifyPython (Join-Path $ToolDir 'mcp/test_execution_lifecycle.py') 2>&1 | Out-Host
+    return ($LASTEXITCODE -eq 0)
+} "统一执行层回归失败；查看 test_execution_lifecycle.py 输出" "进度、硬上限、进程树清理、38工具覆盖" "$ToolDir\mcp"
 
 Test-ManualItem "工具箱" "Jadx 反编译引擎 (jadx-1.5.6 完整就绪)" {
     $j = Join-Path $ToolsDir 'jadx\lib\jadx-1.5.6-all.jar'

@@ -75,6 +75,8 @@ python3 -m venv ~/.pi/agent/seep-venv
 
 ---
 
+MCP 长任务的进度、等待预算、取消清理与跨电脑验收已内置到安装流程；详见 [MCP 执行与验收](MANUAL/MCP-EXECUTION.md)。原生 Pi 与替换扩展都按实际调用链测试，不仅检查端口或工具数量。
+
 ## 路线 A：Pi Agent
 
 ### 装什么

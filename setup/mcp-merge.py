@@ -123,12 +123,19 @@ def merge(existing: dict, template: dict, ida_root: str | None) -> tuple[dict, d
     for name in MANAGED_ALWAYS:
         if name not in tpl_servers:
             continue
-        if name in servers:
-            if servers[name] != tpl_servers[name]:
-                updated.append(name)
-        else:
+        entry = copy.deepcopy(tpl_servers[name])
+        if name == "seep" and isinstance(servers.get(name), dict):
+            previous = servers[name]
+            entry = {**previous, **entry}
+            entry["env"] = {**previous.get("env", {}), **entry.get("env", {})}
+            for key in ("timeout", "requestTimeoutMs"):
+                if key in previous:
+                    entry[key] = previous[key]
+        if name not in servers:
             added.append(name)
-        servers[name] = copy.deepcopy(tpl_servers[name])
+        elif servers[name] != entry:
+            updated.append(name)
+        servers[name] = entry
 
     for name in ADD_IF_ABSENT:
         if name not in tpl_servers:

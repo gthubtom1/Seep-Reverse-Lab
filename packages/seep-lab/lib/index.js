@@ -111,7 +111,7 @@ const REQUIRED_DIRS = ['Tool/mcp', 'Tool/mcp/Tool/safe', 'Tool/skill', 'Tool/pro
 const DISCIPLINE_FILE = 'Tool/prompts/SYSTEM.md';
 
 /** 纯 stdio 服务，jadx 全量反编译、HLS 解密都要几分钟，不能用 DSH 的 60 秒默认值。 */
-const SEEP_TIMEOUT_MS = 900000;
+const SEEP_TIMEOUT_MS = 3960000;
 const JS_REVERSE_TIMEOUT_MS = 600000;
 const PLAYWRIGHT_TIMEOUT_MS = 600000;
 const IDA_TIMEOUT_MS = 600000;

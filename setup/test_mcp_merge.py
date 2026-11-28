@@ -145,6 +145,19 @@ def main() -> int:
     check(r3.get("unchanged") is True, "幂等: 内容一致时不重复写盘",
           str(r3.get("unchanged")))
 
+    check(servers['seep'].get('timeout') == 120, "新部署显式设置120秒等待预算")
+    custom = load(bom_target)
+    custom['mcpServers']['seep'].update({'timeout': 240, 'requestTimeoutMs': 300000,
+                                      'env': {'CUSTOM': 'keep'}, 'description': 'user'})
+    with io.open(bom_target, 'w', encoding='utf-8') as f:
+        json.dump(custom, f)
+    run_merge(tmp, "C:/Py/python.exe", bom_target)
+    retained = load(bom_target)['mcpServers']['seep']
+    check(retained['timeout'] == 240 and retained['requestTimeoutMs'] == 300000,
+          "保留用户显式秒/毫秒超时设置")
+    check(retained['env'].get('CUSTOM') == 'keep' and retained.get('description') == 'user',
+          "保留用户环境和额外字段")
+
     # ---- 7. 损坏 JSON 未加 --force 时应拒绝
     bad = os.path.join(tmp, "agent3", "mcp.json")
     os.makedirs(os.path.dirname(bad), exist_ok=True)

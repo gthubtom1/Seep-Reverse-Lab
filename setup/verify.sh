@@ -261,7 +261,7 @@ check_item "MCP" "核心服务端脚本 (seep_mcp_server.py 语法自洽，$SEEP
 
 test_core_mcp() {
     [ -n "$PY_BIN" ] || return 1
-    py_run "$SCRIPT_DIR/probe-mcp.py" --config "$AGENT_DIR/mcp.json" --only seep --require-eager --timeout 30
+    py_run "$SCRIPT_DIR/probe-mcp.py" --config "$AGENT_DIR/mcp.json" --only seep --require-eager --require-execution-policy --timeout 30
 }
 check_item "MCP" "核心 seep 自动启动、有效暴露与真实握手" test_core_mcp
 
@@ -275,6 +275,11 @@ test_stdio_smoke() {
     py_run "$smoke" --quick >/dev/null 2>&1
 }
 check_item "MCP" "stdio 子进程不继承 stdin (issue #13 回归防护)" test_stdio_smoke
+test_execution_lifecycle() {
+    [ -n "$PY_BIN" ] || return 1
+    py_run "$TOOL_DIR/mcp/test_execution_lifecycle.py"
+}
+check_item "MCP" "全部工具长任务执行层、取消与进程清理" test_execution_lifecycle
 check_optn "工具箱" "Jadx 反编译引擎 (jadx-1.5.6 完整就绪)" "按需安装 Jadx" test -f "$SAFE_DIR/jadx/lib/jadx-1.5.6-all.jar"
 # 注意：不能把 `command -v x &>/dev/null || test -f ...` 直接当参数传给 check_item ——
 # 末尾的 `&>/dev/null` 会把 check_item 自己的汇报行一并吞掉（该行曾经完全不显示）。

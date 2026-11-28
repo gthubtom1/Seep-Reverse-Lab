@@ -16,6 +16,11 @@ import shutil
 import signal
 import zipfile
 import subprocess
+import contextvars
+import functools
+import threading
+import time
+import anyio
 from pathlib import Path
 from typing import Optional, List, Dict, Any, Tuple
 
@@ -163,12 +168,13 @@ def _run_web_script(script_name: str, args: List[str], timeout: int = 600) -> Tu
 
     cmd = [ps, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", script_path, "-Json"] + args
     try:
-        proc = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
-                              errors="replace", timeout=timeout, stdin=subprocess.DEVNULL)
+        proc = _run_process(cmd, timeout=timeout)
     except subprocess.TimeoutExpired:
         return False, f"[ERROR]: 脚本超时 (>{timeout}s): {script_name}", None
 
     raw = (proc.stdout or "") + ("\n" + proc.stderr if proc.stderr else "")
+    if proc.returncode != 0:
+        return False, f"[ERROR code {proc.returncode}]: {raw}", None
     payload = None
     start = raw.find("{")
     end = raw.rfind("}")
@@ -223,28 +229,103 @@ server = MCPServer(
 # ---------------------------------------------------------------------------
 # 辅助函数
 # ---------------------------------------------------------------------------
+# All tools share one execution lifecycle. Progress describes elapsed work, never
+# fabricated completion percentages. A separate hard deadline bounds live tasks.
+PROGRESS_INTERVAL = 10
+TOOL_DEADLINE = 3900
+_execution = contextvars.ContextVar("seep_execution", default=None)
+
+
+def _stop_process(proc):
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/PID", str(proc.pid), "/T", "/F"],
+                       stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                       stderr=subprocess.DEVNULL, timeout=10)
+    else:
+        try:
+            os.killpg(proc.pid, signal.SIGKILL)
+        except ProcessLookupError:
+            pass
+
+
+def _run_process(cmd, cwd=None, timeout=60):
+    state = _execution.get()
+    if state and state[0].is_set():
+        raise RuntimeError("Tool request cancelled")
+    started = time.monotonic()
+    with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, cwd=cwd, text=True,
+                          encoding="utf-8", errors="replace",
+                          start_new_session=(os.name != "nt")) as proc:
+        try:
+            while True:
+                if state and state[0].is_set():
+                    raise RuntimeError("Tool request cancelled")
+                remaining = timeout - (time.monotonic() - started)
+                if remaining <= 0:
+                    raise subprocess.TimeoutExpired(cmd, timeout)
+                try:
+                    out, err = proc.communicate(timeout=min(0.25, remaining))
+                    return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
+                except subprocess.TimeoutExpired:
+                    continue
+        finally:
+            if proc.poll() is None:
+                try:
+                    _stop_process(proc)
+                finally:
+                    if proc.poll() is None:
+                        proc.kill()
+                    proc.communicate()
+
+
+def _tool():
+    def register(fn):
+        @functools.wraps(fn)
+        async def execute(*args, **kwargs):
+            context = server.get_context()
+            stopped = threading.Event()
+            token = _execution.set((stopped,))
+            started = time.monotonic()
+
+            async def progress():
+                while True:
+                    await anyio.sleep(PROGRESS_INTERVAL)
+                    await context.report_progress(
+                        progress=time.monotonic() - started,
+                        message=f"{fn.__name__}: running for {time.monotonic() - started:.1f}s (elapsed time, not percent)")
+
+            try:
+                with anyio.fail_after(TOOL_DEADLINE):
+                    async with anyio.create_task_group() as group:
+                        group.start_soon(progress)
+                        try:
+                            result = await anyio.to_thread.run_sync(
+                                functools.partial(fn, *args, **kwargs), abandon_on_cancel=True)
+                        finally:
+                            stopped.set()
+                            group.cancel_scope.cancel()
+                    if isinstance(result, str) and result.startswith("[ERROR"):
+                        raise RuntimeError(result)
+                    return result
+            except TimeoutError as exc:
+                raise RuntimeError(f"[ERROR]: Tool exceeded hard deadline ({TOOL_DEADLINE}s)") from exc
+            finally:
+                stopped.set()
+                _execution.reset(token)
+        server.tool()(execute)
+        return fn
+    return register
+
+
 def _run_cmd(cmd: List[str], cwd: Optional[str] = None, timeout: int = 60) -> str:
     """运行外部命令并返回标准输出或捕获错误"""
     try:
-        proc = subprocess.run(
-            cmd,
-            # 关键：必须显式 DEVNULL。以 stdio 传输运行时，服务端自己的 stdin 是
-            # 客户端持有的 JSON-RPC 管道；子进程若继承它，Python 子解释器会卡在
-            # 启动阶段（业务代码一行未执行），工具表现为永久挂起。
-            # 详见 issue #13 / Tool/mcp/test_stdio_smoke.py。
-            stdin=subprocess.DEVNULL,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            cwd=cwd,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
-            timeout=timeout
-        )
+        proc = _run_process(cmd, cwd=cwd, timeout=timeout)
         out = (proc.stdout or "").strip()
         err = (proc.stderr or "").strip()
-        if proc.returncode != 0 and not out:
-            return f"[ERROR code {proc.returncode}]: {err}"
+        if proc.returncode != 0:
+            return f"[ERROR code {proc.returncode}]: {out}\n{err}"
         if out and err:
             return f"{out}\n[STDERR]: {err}"
         return out or err or "[Success, no output]"
@@ -320,7 +401,7 @@ except Exception as _exc:  # noqa: BLE001
         }
 
 
-@server.tool()
+@_tool()
 def seep_status(verify: bool = False) -> str:
     """检查 seep 逆向工具链状态、内置组件就绪度及系统环境配置。
 
@@ -423,7 +504,7 @@ def seep_status(verify: bool = False) -> str:
 # ---------------------------------------------------------------------------
 # 2. 二进制逆向分析工具 (Radare2 引擎)
 # ---------------------------------------------------------------------------
-@server.tool()
+@_tool()
 def seep_r2_info(binary_path: str) -> str:
     """提取二进制文件 (PE/ELF/Mach-O) 的关键元信息：架构、位数、大小、大小端、编译器、语言以及关键安全防御机制 (Canary, NX, PIE, RELRO, ASLR)。
 
@@ -438,7 +519,7 @@ def seep_r2_info(binary_path: str) -> str:
     out = _run_cmd([RABIN2_EXE, "-I", os.path.abspath(binary_path)])
     return _clean_r2_output(out)
 
-@server.tool()
+@_tool()
 def seep_r2_cmd(binary_path: str, command: str, analyze: bool = True) -> str:
     """在目标二进制文件上执行任意 radare2 命令。
 
@@ -463,7 +544,7 @@ def seep_r2_cmd(binary_path: str, command: str, analyze: bool = True) -> str:
     out = _run_cmd(cmd_args, timeout=90)
     return _clean_r2_output(out)
 
-@server.tool()
+@_tool()
 def seep_r2_strings(binary_path: str, filter_text: Optional[str] = None, all_sections: bool = False, limit: int = 100) -> str:
     """从二进制文件中提取字符串（包含数据段或全段字符串），支持关键词过滤。
 
@@ -494,7 +575,7 @@ def seep_r2_strings(binary_path: str, filter_text: Optional[str] = None, all_sec
             result.append(f"... [Truncated: showing {limit} of {len(lines)} strings]")
         return "\n".join(result)
 
-@server.tool()
+@_tool()
 def seep_r2_functions(binary_path: str, filter_name: Optional[str] = None, limit: int = 100) -> str:
     """列出二进制文件的函数列表、入口点与导入导出符号。
 
@@ -526,7 +607,7 @@ def seep_r2_functions(binary_path: str, filter_name: Optional[str] = None, limit
             res.append(f"... [Truncated: showing {limit} of {len(clean_lines)} functions]")
         return "\n".join(res)
 
-@server.tool()
+@_tool()
 def seep_r2_disasm(
     binary_path: str,
     target: str = "main",
@@ -602,7 +683,7 @@ def seep_r2_disasm(
 
     return result or "[Disassembly empty or symbol not found]"
 
-@server.tool()
+@_tool()
 def seep_r2_decompile(
     binary_path: str,
     target: str = "main",
@@ -667,7 +748,7 @@ def seep_r2_decompile(
 
     return result or "[Decompile output empty]"
 
-@server.tool()
+@_tool()
 def seep_r2_diff(file_a: str, file_b: str, mode: str = "code") -> str:
     """使用 radiff2 比对两个二进制文件的差异。
 
@@ -688,7 +769,7 @@ def seep_r2_diff(file_a: str, file_b: str, mode: str = "code") -> str:
     out = _run_cmd([RADIFF2_EXE, flag, os.path.abspath(file_a), os.path.abspath(file_b)], timeout=60)
     return _clean_r2_output(out)
 
-@server.tool()
+@_tool()
 def seep_r2_asm(code_or_hex: str, arch: str = "x86", bits: int = 64, disasm: bool = False) -> str:
     """使用 rasm2 进行机器码组装 (汇编) 或逆向反汇编。
 
@@ -763,7 +844,7 @@ def _run_pe_script(script: str, args: List[str], timeout: int = 180) -> str:
     return _cap_output(out)
 
 
-@server.tool()
+@_tool()
 def seep_pe_triage(pe_path: str, json_mode: bool = False, no_strings: bool = False) -> str:
     """对未知 Windows PE (.exe/.dll/.sys) 做一次过体检：身份/架构/子系统、构建证据（时间戳、链接器、Rich 头、PDB、CLR、证书）、
     节区表与逐节熵、校验和比对、导入导出/TLS/资源目录，并输出带阈值与数值的「保护信号」清单。
@@ -785,7 +866,7 @@ def seep_pe_triage(pe_path: str, json_mode: bool = False, no_strings: bool = Fal
     return _run_pe_script("pe_triage.py", args)
 
 
-@server.tool()
+@_tool()
 def seep_pe_aob_scan(pe_path: str, pattern: str, section: Optional[str] = None,
                      context: int = 0, limit: int = 50, across: Optional[str] = None) -> str:
     """在 PE 中定位字节特征码（AOB），并给出**能不能当定位器用**的裁决：
@@ -819,7 +900,7 @@ def seep_pe_aob_scan(pe_path: str, pattern: str, section: Optional[str] = None,
     return _run_pe_script("aob_scan.py", args)
 
 
-@server.tool()
+@_tool()
 def seep_pe_diff(old_build: str, new_build: str, summary_only: bool = False) -> str:
     """对比同一程序的两个构建版本：归一化易变头字段（TimeDateStamp / CheckSum）后按内容哈希差分，
     报告差异区间并映射回 RVA，用于跨版本补丁迁移与「同一份代码为什么行为不同」的判定。
@@ -838,7 +919,7 @@ def seep_pe_diff(old_build: str, new_build: str, summary_only: bool = False) -> 
     return _run_pe_script("pe_diff.py", args)
 
 
-@server.tool()
+@_tool()
 def seep_pe_patch(pe_path: str, out_path: str, at_rva: Optional[str] = None,
                   at_offset: Optional[str] = None, new_bytes: str = "",
                   expect: Optional[str] = None, pattern: Optional[str] = None,
@@ -900,7 +981,7 @@ def seep_pe_patch(pe_path: str, out_path: str, at_rva: Optional[str] = None,
 # ---------------------------------------------------------------------------
 # 4. Android APK 逆向与动态 Hook 生成
 # ---------------------------------------------------------------------------
-@server.tool()
+@_tool()
 def seep_r2_xrefs(
     binary_path: str,
     target: str,
@@ -937,7 +1018,7 @@ def seep_r2_xrefs(
         )
 
     return "\n".join(result_lines)
-@server.tool()
+@_tool()
 def seep_apk_info(apk_path: str) -> str:
     """原生解析 APK 压缩包结构：统计 DEX 文件、Native .so 架构动态库、资源分布，并提取 AndroidManifest.xml 关键字符串（免 Java 环境）。
 
@@ -985,7 +1066,7 @@ def seep_apk_info(apk_path: str) -> str:
     except Exception as e:
         return f"[ERROR]: Failed to parse APK zip: {str(e)}"
 
-@server.tool()
+@_tool()
 def seep_apk_decompile(apk_path: str, output_dir: Optional[str] = None, deobfuscate: bool = True) -> str:
     """使用内置 JADX 反编译器将 APK 或 DEX 文件全量反编译为 Java 源码工程。
 
@@ -1015,7 +1096,7 @@ def seep_apk_decompile(apk_path: str, output_dir: Optional[str] = None, deobfusc
     out = _run_cmd(cmd, timeout=300)
     return f"Decompilation finished.\nOutput directory: {output_dir}\nLog: {out[:500]}..."
 
-@server.tool()
+@_tool()
 def seep_apk_unpack(apk_path: str, output_dir: Optional[str] = None, no_src: bool = False) -> str:
     """使用内置 Apktool 解包 APK 资源文件、清晰明文 AndroidManifest.xml 以及 Smali 汇编代码。
 
@@ -1043,7 +1124,7 @@ def seep_apk_unpack(apk_path: str, output_dir: Optional[str] = None, no_src: boo
     out = _run_cmd(cmd, timeout=300)
     return f"Apktool unpack finished.\nOutput directory: {output_dir}\nLog: {out[:500]}..."
 
-@server.tool()
+@_tool()
 def seep_apk_smali_search(directory: str, pattern: str, case_sensitive: bool = False, limit: int = 50) -> str:
     """在解包后的 Smali 代码或源码目录中进行敏感词/签名/加解密密钥快速排查。
 
@@ -1087,7 +1168,7 @@ def seep_apk_smali_search(directory: str, pattern: str, case_sensitive: bool = F
         res.append(f"... [Truncated: reached limit of {limit} matches]")
     return "\n".join(res)
 
-@server.tool()
+@_tool()
 def seep_apk_gen_hook(
     framework: str = "frida",
     class_name: str = "com.example.app.MainActivity",
@@ -1169,7 +1250,7 @@ Java.perform(function () {{
 # ---------------------------------------------------------------------------
 # 4.5 外部 Android 工具箱桥接 (Frida / objection / frida-dexdump / APKiD / Aotopsy)
 # ---------------------------------------------------------------------------
-@server.tool()
+@_tool()
 def seep_android_toolbox() -> str:
     """检查 Android 外部动态/静态工具箱就绪状态（frida / objection / frida-dexdump / APKiD / Aotopsy / adb）。
 
@@ -1192,7 +1273,7 @@ def seep_android_toolbox() -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False)
 
 
-@server.tool()
+@_tool()
 def seep_apkid_scan(apk_path: str) -> str:
     """用 APKiD 对 APK 做加固/对抗指纹识别：壳商(packer/protector)、反调试、反模拟器、混淆器、资源操纵。
 
@@ -1245,7 +1326,7 @@ def seep_apkid_scan(apk_path: str) -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False)
 
 
-@server.tool()
+@_tool()
 def seep_aotopsy(target_path: str, action: str = "find-libapp", keyword: Optional[str] = None) -> str:
     """Flutter / Dart AOT（libapp.so）静态分析：还原 Dart 函数名、类结构、字符串引用与调用图。
 
@@ -1323,7 +1404,7 @@ def seep_aotopsy(target_path: str, action: str = "find-libapp", keyword: Optiona
 # ---------------------------------------------------------------------------
 # 4.6 外部 Web / 流媒体取证桥接 (HLS / 防盗链 / Spider)
 # ---------------------------------------------------------------------------
-@server.tool()
+@_tool()
 def seep_web_toolbox() -> str:
     """检查 Web / 流媒体取证工具箱就绪状态（ffmpeg / ffprobe / node）。
 
@@ -1362,7 +1443,7 @@ def seep_web_toolbox() -> str:
     return json.dumps(payload, indent=2, ensure_ascii=False)
 
 
-@server.tool()
+@_tool()
 def seep_hls_analyze(
     url: Optional[str] = None,
     playlist_path: Optional[str] = None,
@@ -1448,7 +1529,7 @@ def seep_hls_analyze(
     return json.dumps(summary, indent=2, ensure_ascii=False)
 
 
-@server.tool()
+@_tool()
 def seep_http_replay(
     url: Optional[str] = None,
     curl: Optional[str] = None,
@@ -1528,7 +1609,7 @@ def seep_http_replay(
     return json.dumps(summary, indent=2, ensure_ascii=False)
 
 
-@server.tool()
+@_tool()
 def seep_spider_extract(
     target_path: str,
     out_dir: Optional[str] = None,
@@ -1579,7 +1660,7 @@ def seep_spider_extract(
     return json.dumps(summary, indent=2, ensure_ascii=False)
 
 
-@server.tool()
+@_tool()
 def seep_cms_fingerprint(
     url: str,
     referer: Optional[str] = None,
@@ -1651,7 +1732,7 @@ def seep_cms_fingerprint(
     return json.dumps(summary, indent=2, ensure_ascii=False)
 
 
-@server.tool()
+@_tool()
 def seep_web_pipeline(
     url: str,
     authorized: bool = False,
@@ -1705,7 +1786,7 @@ def seep_web_pipeline(
     return json.dumps(payload, indent=2, ensure_ascii=False)
 
 
-@server.tool()
+@_tool()
 def seep_web_gate(
     action: str,
     case_dir: str,
@@ -1747,7 +1828,7 @@ def seep_web_gate(
     return json.dumps(payload, indent=2, ensure_ascii=False)
 
 
-@server.tool()
+@_tool()
 def seep_web_report(case_dir: str, out_file: Optional[str] = None) -> str:
     """从案件目录生成「Web 源与暴露面安全评估报告」（不重发请求，保证报告与证据一一对应）。
 
@@ -1775,7 +1856,7 @@ def seep_web_report(case_dir: str, out_file: Optional[str] = None) -> str:
 # ---------------------------------------------------------------------------
 # 5. ReverseLab 攻防战术知识库与 CTF Payload 库
 # ---------------------------------------------------------------------------
-@server.tool()
+@_tool()
 def seep_kb_search(query: str, category: Optional[str] = None, limit: int = 10) -> str:
     """在 ReverseLab 183+ 逆向与 Web/PE/CVE 攻防知识库中进行全文搜索，快速定位战术指南。
 
@@ -1828,7 +1909,7 @@ def seep_kb_search(query: str, category: Optional[str] = None, limit: int = 10) 
 
     return json.dumps(top, indent=2, ensure_ascii=False)
 
-@server.tool()
+@_tool()
 def seep_kb_read(article_path: str, max_chars: int = 6000) -> str:
     """读取 ReverseLab 知识库中某篇战术文档或技巧手册的全文内容。
 
@@ -1851,7 +1932,7 @@ def seep_kb_read(article_path: str, max_chars: int = 6000) -> str:
             return text[:max_chars] + f"\n\n... [Truncated: Total {len(text)} characters, showing first {max_chars}]"
         return text
 
-@server.tool()
+@_tool()
 def seep_kb_checklist(checklist_type: str = "web_first_30_min") -> str:
     """获取精炼的 CTF 竞技战术排查清单与工作流。
 
@@ -1875,7 +1956,7 @@ def seep_kb_checklist(checklist_type: str = "web_first_30_min") -> str:
     rel_path = map_dict.get(checklist_type.lower(), "ctf-website/checklists/web-ctf-first-30-min.md")
     return seep_kb_read(rel_path)
 
-@server.tool()
+@_tool()
 def seep_kb_payloads(category: str = "all") -> str:
     """检索 CTF 常用高危漏洞 Exploit 种子与 Payload 集合（含 SQLi, SSTI, Prototype Pollution, JWT, SSRF, Deserialization 等）。
 
@@ -1916,7 +1997,7 @@ def seep_kb_payloads(category: str = "all") -> str:
 # 6. 战术助手与安全评估增强工具 (Task Isolation, Triage, Report & IDA Bridge)
 # ---------------------------------------------------------------------------
 
-@server.tool()
+@_tool()
 def seep_task_init(task_name: str, description: str = "") -> str:
     """
     【工作空间铁律保障】为新任务一键在根目录下初始化独立的任务沙箱工作区。
@@ -1960,7 +2041,7 @@ def seep_task_init(task_name: str, description: str = "") -> str:
         return f"[ERROR] 初始化任务工作区失败: {str(e)}"
 
 
-@server.tool()
+@_tool()
 def seep_auto_triage(target_path: str, task_name: Optional[str] = None) -> str:
     """
     一键全自动靶向侦察 (Auto Triage)：
@@ -2056,7 +2137,7 @@ def seep_auto_triage(target_path: str, task_name: Optional[str] = None) -> str:
     return json.dumps(triage_result, indent=2, ensure_ascii=False)
 
 
-@server.tool()
+@_tool()
 def seep_ida_status() -> str:
     """
     检查本地 IDA Pro 逆向分析服务与 MCP 桥接器是否在线就绪。
@@ -2080,7 +2161,7 @@ def seep_ida_status() -> str:
         }, indent=2, ensure_ascii=False)
 
 
-@server.tool()
+@_tool()
 def seep_gen_security_report(
     task_name: str,
     target_name: str,

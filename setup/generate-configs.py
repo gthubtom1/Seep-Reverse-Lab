@@ -52,7 +52,7 @@ CORDIS_YAML = """# =============================================================
         env:
           PYTHONIOENCODING: utf-8
         cwd: '{root}'
-        toolCallTimeoutMs: 900000
+        toolCallTimeoutMs: 3960000
         failOnStartupError: false
 
     - id: seep-js-reverse-mcp

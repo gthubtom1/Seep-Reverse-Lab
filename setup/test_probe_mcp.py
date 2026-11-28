@@ -15,13 +15,13 @@ spec.loader.exec_module(probe_mcp)
 
 
 class PiAcceptanceTest(unittest.TestCase):
-    def run_check(self, config, tools=None):
+    def run_check(self, config, tools=None, policy=False):
         with tempfile.TemporaryDirectory() as scratch:
             target = Path(scratch) / "mcp.json"
             target.write_text(json.dumps({"mcpServers": {"seep": config}}), encoding="utf-8")
             with patch.object(probe_mcp, "probe", return_value=(["fixture_tool"] if tools is None else tools, "", [])) as handshake:
                 with contextlib.redirect_stdout(io.StringIO()):
-                    status = probe_mcp.main(["--config", str(target), "--only", "seep", "--require-eager", "--json"])
+                    status = probe_mcp.main((["--require-execution-policy"] if policy else []) + ["--config", str(target), "--only", "seep", "--require-eager", "--json"])
                 return status, handshake.call_count
 
     def test_inactive_or_indirect_config_cannot_pass_installation(self):
@@ -49,6 +49,12 @@ class PiAcceptanceTest(unittest.TestCase):
             "toolExposure": {"*": "hidden", "fixture_*": "direct"}}), "hidden")
         self.assertEqual(probe_mcp.effective_exposure("fixture_tool", {
             "exposure": "direct", "toolExposure": {"fixture_?ool": "hidden"}}), "direct")
+
+    def test_long_task_policy_is_explicit_for_both_hosts(self):
+        base = {"lifecycle": "eager", "exposure": "direct"}
+        for extra in [{}, {"timeout": 2}, {"timeout": 120, "requestTimeoutMs": 3000}]:
+            self.assertEqual(self.run_check({**base, **extra}, policy=True), (1, 0))
+        self.assertEqual(self.run_check({**base, "timeout": 120}, policy=True), (0, 1))
 
     def test_empty_tool_list_does_not_pass_core_acceptance(self):
         self.assertEqual(self.run_check({"lifecycle": "eager", "exposure": "direct"}, tools=[]), (1, 1))

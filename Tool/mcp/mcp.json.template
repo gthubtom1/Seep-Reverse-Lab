@@ -2,22 +2,36 @@
   "mcpServers": {
     "seep": {
       "command": "<SEEP_PYTHON>",
-      "args": ["<SEEP_ROOT>/Tool/mcp/seep_mcp_server.py"],
-      "env": {"PYTHONIOENCODING": "utf-8"},
+      "args": [
+        "<SEEP_ROOT>/Tool/mcp/seep_mcp_server.py"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8"
+      },
       "transport": "stdio",
       "lifecycle": "eager",
-      "exposure": "direct"
+      "exposure": "direct",
+      "timeout": 120
     },
     "js-reverse": {
       "command": "npx",
-      "args": ["-y", "js-reverse-mcp"],
+      "args": [
+        "-y",
+        "js-reverse-mcp"
+      ],
       "transport": "stdio",
       "lifecycle": "lazy"
     },
     "playwright": {
       "command": "npx",
-      "args": ["-y", "@playwright/mcp@latest", "--extension"],
-      "env": {"PLAYWRIGHT_MCP_EXTENSION_TOKEN": "<YOUR_PLAYWRIGHT_TOKEN>"},
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--extension"
+      ],
+      "env": {
+        "PLAYWRIGHT_MCP_EXTENSION_TOKEN": "<YOUR_PLAYWRIGHT_TOKEN>"
+      },
       "transport": "stdio",
       "lifecycle": "eager"
     }

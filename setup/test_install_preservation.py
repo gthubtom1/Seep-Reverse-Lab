@@ -58,6 +58,7 @@ for line in sys.stdin:
         continue
     print(json.dumps({'jsonrpc': '2.0', 'id': request['id'], 'result': result}), flush=True)
 ''')
+        put(self.root / 'Tool/mcp/test_execution_lifecycle.py', '# Offline fixture for installer execution gate\n')
         shutil.copy2(ROOT / 'Tool/mcp/mcp.json.template', self.root / 'Tool/mcp/mcp.json.template')
         for module in ['js-reverse-mcp', 'playwright-mcp']:
             (self.root / 'Tool/mcp/Tool/safe' / module / 'node_modules').mkdir(parents=True)
@@ -225,6 +226,26 @@ for line in sys.stdin:
         self.assertEqual(actual, original if existing else {**original, 'packages': defaults})
 
     @unittest.skipUnless(POWERSHELL, 'PowerShell not available')
+    def assert_timeout_overrides_preserved(self, platform):
+        target = self.agent / 'mcp.json'
+        cfg = json.loads(target.read_text(encoding='utf8'))
+        cfg['mcpServers']['seep'] = {'command': 'old', 'timeout': 240,
+            'requestTimeoutMs': 300000, 'env': {'CUSTOM': 'keep'}}
+        put(target, json.dumps(cfg))
+        self.install(platform)
+        result = json.loads(target.read_text(encoding='utf8'))['mcpServers']['seep']
+        self.assertEqual(result['timeout'], 240)
+        self.assertEqual(result['requestTimeoutMs'], 300000)
+        self.assertEqual(result['env']['CUSTOM'], 'keep')
+
+    def test_powershell_timeout_override_preservation(self):
+        if not POWERSHELL: self.skipTest('PowerShell unavailable')
+        self.assert_timeout_overrides_preserved('powershell')
+
+    def test_bash_timeout_override_preservation(self):
+        if not BASH: self.skipTest('Bash unavailable')
+        self.assert_timeout_overrides_preserved('bash')
+
     def test_powershell_fresh_seven_defaults(self):
         self.assert_package_defaults('powershell', existing=False)
 
