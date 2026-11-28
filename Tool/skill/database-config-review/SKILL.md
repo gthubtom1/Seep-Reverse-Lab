@@ -6,6 +6,10 @@ description: "PostgreSQL/MySQL/MSSQL/MongoDB/Redis、TLS、角色、危险功能
 
 # 数据库权限、配置与安全回归
 
+## 与原总控衔接
+
+先由 `softseep` 判型；已完成判型的子任务沿用现有范围，不重复询问。若命中原 Windows、Android、许可或 JS 专业链，先沿用该链的桥接、质量门、工具优先级与回退；本入口补充专业方法，不替代原交付和验证流程。文中 CLI 是可用路线示例，实际执行仍优先使用适用且已暴露的 MCP。
+
 ## 触发与输入
 
 用于：PostgreSQL/MySQL/MSSQL/MongoDB/Redis、TLS、角色、危险功能、审计与备份控制。

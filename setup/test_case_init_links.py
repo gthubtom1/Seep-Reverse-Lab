@@ -39,6 +39,8 @@ class CaseInitLinksTests(unittest.TestCase):
         templates = source[source.index('$scope = @"'):]
         for removed in ("skills/ops/", "append-evidence.ps1", "docs-generator", "field-journal"):
             self.assertNotIn(removed, templates)
+        self.assertIn("- field_journal: true", templates)
+        self.assertIn("notes/field_journal.md", templates)
         refs = re.findall(r"skills/([A-Za-z0-9_./-]+\.(?:md|py))", templates)
         self.assertTrue(refs)
         for ref in refs:

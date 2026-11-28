@@ -47,7 +47,8 @@ import time
 
 DEFAULT_TARGET = os.path.join(os.path.expanduser("~"), ".pi", "agent", "mcp.json")
 
-# Seep 更新解释器/脚本与启动默认值，保留用户超时及环境覆盖。
+# Seep 更新解释器/脚本与启动默认值；保留用户超时和额外环境键。
+# PYTHONIOENCODING=utf-8 为协议输出所需的托管环境值，不由同名旧值覆盖。
 MANAGED_ALWAYS = ("seep",)
 # 第三方服务仅在缺失时补默认值，已有条目视为用户资产。
 ADD_IF_ABSENT = ("playwright", "js-reverse")

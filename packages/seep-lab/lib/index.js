@@ -105,7 +105,7 @@ function readConfig(config = {}) {
 const MIN_REPO_VERSION = '1.14.0';
 
 /** 必需的工具目录（缺了工具就跑不起来）。 */
-const REQUIRED_DIRS = ['Tool/mcp', 'Tool/mcp/Tool/safe', 'Tool/skill', 'Tool/prompts/runtime'];
+const REQUIRED_DIRS = ['Tool/mcp', 'Tool/mcp/Tool/safe', 'Tool/skill'];
 
 /** 作战纪律正文的仓库内位置（和 pi / Claude Code / Codex 共读同一个文件）。 */
 const DISCIPLINE_FILE = 'Tool/prompts/SYSTEM.md';
@@ -302,6 +302,10 @@ export function inspect(config = {}) {
   if (missingDirs.length > 0) {
     lines.push(`仓库不完整，缺少：${missingDirs.join(', ')}`);
     lines.push('这些目录里放的是工具本体，缺了工具会调用失败。建议重新 clone。');
+  }
+
+  if (!existsSync(join(repoRoot, 'Tool/prompts/runtime/task-normalizer.cjs'))) {
+    lines.push('缺少新版 Lab 输入展开资源，保留原文并沿用基本模式开关；原有 MCP 与技能仍可挂载。');
   }
 
   const version = readVersion(repoRoot);

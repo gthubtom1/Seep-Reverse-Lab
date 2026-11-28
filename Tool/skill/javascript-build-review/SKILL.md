@@ -6,9 +6,15 @@ description: 恢复前端 bundle、SourceMap、签名与加密链、JS VM/WASM �
 
 # JavaScript / WASM 逆向与本地复现
 
+## 与原总控衔接
+
+先由 `softseep` 判型；已完成判型的子任务沿用现有范围，不重复询问。若命中原 Windows、Android、许可或 JS 专业链，先沿用该链的桥接、质量门、工具优先级与回退；本入口补充专业方法，不替代原交付和验证流程。文中 CLI 是可用路线示例，实际执行仍优先使用适用且已暴露的 MCP。
+
+浏览器动态签名链按宿主发现路径读取 `mcp-js-reverse-playbook/SKILL.md`（仓库源为 `Tool/skill/safe-skills/mcp-js-reverse-playbook/SKILL.md`）；本入口补充离线 bundle、WASM 与本地复现。
+
 ## 触发与入口
 
-恢复前端 bundle、SourceMap、签名与加密链、JS VM/WASM 以及浏览器依赖，并实现可验证的本地算法。 从 softseep 的领域分派进入，也可直接按本入口处理领域子任务；复用当前样本身份、任务范围与已有记录。
+恢复前端 bundle、SourceMap、签名与加密链、JS VM/WASM 以及浏览器依赖，并实现可验证的本地算法。 从 softseep 的领域分派进入；在总控已完成判型后按本入口处理领域子任务，复用当前样本身份、任务范围与已有记录。
 
 ## 必需输入
 

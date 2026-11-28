@@ -38,12 +38,12 @@ export function messageText(message) {
 }
 
 /** 仅识别用户消息开头的真正口令；多消息按发送顺序，以最后一次切换为准。 */
-export function classify(messages) {
+export function classify(messages, parser = { parseCommand, isInjectedContext }) {
   let verdict = null;
   for (const message of messages ?? []) {
     if (message?.source?.kind !== 'user' || (message.role && message.role !== 'user')) continue;
-    if (Array.isArray(message.content) && message.content.some((block) => block?.type === 'text' && isInjectedContext?.(block.text))) continue;
-    const command = parseCommand(messageText(message));
+    if (Array.isArray(message.content) && message.content.some((block) => block?.type === 'text' && parser.isInjectedContext?.(block.text))) continue;
+    const command = parser.parseCommand(messageText(message));
     if (command) verdict = command.kind;
   }
   return verdict;
@@ -179,15 +179,28 @@ export function installLabGate(ctx, { discipline = '', enabled = true, repoRoot 
     }
     if (!decision || decision.kind === 'reject') return decision;
     if (signal?.aborted) return { kind: 'reject' };
-    if (revision !== manualRevision || state.get(agent) !== current) return batch || assembled ? { kind: 'reject' } : decision;
+    const rejectModeMismatch = () => {
+      // Native claim() removes input before assembly; reject does not put it
+      // back. Preserve it in the host inbox, not another private scheduler.
+      // Keep a deliberate user abort/disposal cancelled; do not revive it.
+      if (state.get(agent) === current && typeof agent.inbox?.splice === 'function') {
+        const claimed = batch?.messages ?? messages;
+        if (claimed.length) {
+          agent.inbox.splice('next-step', 0, 0, claimed);
+          console.warn('[lab] Mode changed while preparing the step; input retained in the native inbox for the next wake-up.');
+        }
+      }
+      return { kind: 'reject' };
+    };
+    if (revision !== manualRevision || state.get(agent) !== current) return batch || assembled ? rejectModeMismatch() : decision;
     if (!normalized) return decision;
     const outgoing = decision.messages ?? messages;
     const actual = outgoing === messages ? normalized : normalize(outgoing, initial, history);
     // section 已被宿主固定：不能让下游改变口令后发送与纪律相反的请求。
-    if ((batch || assembled) && actual.active !== assembledActive) return { kind: 'reject' };
+    if ((batch || assembled) && actual.active !== assembledActive) return rejectModeMismatch();
     if (actual.active !== current.active) current.since = actual.active ? Date.now() : 0;
     // 新的退出口令也要撤销新会话继承，即使本会话此前已经退出。
-    if (!actual.active && classify([...actual.accepted.values()].map((record) => record.original)) === 'exit') forced = false;
+    if (!actual.active && classify([...actual.accepted.values()].map((record) => record.original), rewriter) === 'exit') forced = false;
     current.active = actual.active;
     current.domains = actual.domains;
     current.contextDomains = actual.contextDomains;
@@ -224,6 +237,7 @@ export function installLabGate(ctx, { discipline = '', enabled = true, repoRoot 
   const controller = {
     /** 总闸。关 = 全部归零（已开的会话也立刻停止注入）。 */
     setEnabled(value) {
+      if (masterEnabled === (value !== false)) return controller.snapshot();
       manualRevision += 1;
       previews.clear();
       masterEnabled = value !== false;
@@ -240,9 +254,13 @@ export function installLabGate(ctx, { discipline = '', enabled = true, repoRoot 
     },
     /** 手动进入/退出。进入会记成「强制」，新建会话也接着进。 */
     setActive(value) {
+      const on = value === true && masterEnabled;
+      const agrees = (entry) => entry.active === on;
+      if (forced === on && [...state.values(), ...previews.values(), ...assemblies.values()].every(agrees)) {
+        return controller.snapshot();
+      }
       manualRevision += 1;
       previews.clear();
-      const on = value === true && masterEnabled;
       forced = on;
       for (const entry of state.values()) {
         entry.active = on;

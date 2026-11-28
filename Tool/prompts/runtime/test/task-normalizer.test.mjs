@@ -5,7 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import normalizer from '../task-normalizer.cjs';
 
-const { createNormalizer, routeTask, parseCommand, prose, MARKER, loadCatalog } = normalizer;
+const { createNormalizer, routeTask, parseCommand, prose, originalTask, MARKER, loadCatalog } = normalizer;
 export const catalog = {
   schema: 1, fallbackId: 'LAB', priority: ['CLOUD', 'SOURCE', 'FORENSICS', 'RED'],
   domains: [
@@ -63,7 +63,7 @@ test('generic bypass/activation and detection/remote-control wording are never e
   }
   const real = createNormalizer();
   for (const text of ['激活 Windows 服务', '激活任务队列', '绕过障碍']) {
-    assert.equal(real.routeTask(text).primary?.id, 'LAB', text);
+    assert.equal(real.routeTask(text).primary?.id, 'R0', text);
     assert.equal(real.normalizeInput(text, { active: true }).text, text);
   }
 });
@@ -126,7 +126,7 @@ test('unrelated conversation never inherits task domains, while explicit follow-
   assert.equal(explicit.domains.length, 2);
 });
 
-test('new tasks replace remembered domains and stale client context cannot rewrite generic activation', () => {
+test('new domains replace prior tasks, shortcuts retain task context, and generic activation stays intact', () => {
   const real = createNormalizer();
   const client = real.normalizeInput('lab: 分析客户端许可证校验');
   const idle = real.normalizeInput('激活窗口', { active: true, contextDomains: client.contextDomains });
@@ -138,8 +138,8 @@ test('new tasks replace remembered domains and stale client context cannot rewri
   const cloud = n.normalizeInput('lab: Kubernetes');
   const generic = n.normalizeInput('hook implement a probe', { active: true, contextDomains: cloud.contextDomains });
   assert.equal(generic.changed, true);
-  assert.deepEqual(generic.domains, []);
-  assert.deepEqual(generic.contextDomains, []);
+  assert.deepEqual(generic.domains, cloud.domains);
+  assert.deepEqual(generic.contextDomains, cloud.contextDomains);
   const forensics = n.normalizeInput('取证 forensics', { active: true, contextDomains: cloud.contextDomains });
   const continued = n.normalizeInput('继续复测', { active: true, contextDomains: forensics.contextDomains });
   assert.deepEqual(continued.domains.map((d) => d.id), ['FORENSICS']);
@@ -252,7 +252,7 @@ test('file extensions provide low-confidence target metadata without interpretin
   assert.equal(real.routeTask('Kubernetes 分析 D:\\samples\\foo.exe').candidates.some((d) => d.id === 'EXE'), false);
   assert.equal(real.routeTask('triage foo.exe and capture.pcap').candidates.length, 2);
   for (const task of ['```\n分析 foo.exe\n```', '`foo.apk`', '> 分析 capture.pcap', 'https://example.com/foo.exe']) {
-    assert.equal(real.routeTask(task).primary?.id, 'LAB', task);
+    assert.equal(real.routeTask(task).primary?.id, 'R0', task);
   }
 });
 
@@ -393,4 +393,70 @@ test('pure reconstruction and implementation retain their routes; quoted or reve
   const mixed = routeTask('js reverse then reconstruction Craft backend');
   assert.equal(mixed.candidates.find((domain) => domain.id === 'R46').score,
     routeTask('reconstruction').candidates.find((domain) => domain.id === 'R46').score);
+});
+
+test('original shortcut tool and script entry points survive the multi-domain adaptation', () => {
+  const real = createNormalizer();
+  const binary = real.normalizeInput('lab: 分析 Windows PE文件');
+  for (const [command, expected] of [['hook foo', /Frida\/LSPilot/],
+      ['find-auth target', /VIP.*Subscription.*License/], ['gen-patch target', /代理 DLL|proxy DLL/]]) {
+    const result = real.normalizeInput(command, { active: true, contextDomains: binary.contextDomains });
+    assert.match(result.text, expected);
+    assert.equal(originalTask(result.text), command);
+  }
+  for (const command of ['check', 'doctor', '体检', '检查']) {
+    const result = real.normalizeInput(command, { active: true });
+    assert.match(result.text, /setup\/verify\.ps1/);
+    assert.match(result.text, /setup\/verify\.sh/);
+  }
+  const cloud = real.normalizeInput('lab: Kubernetes RBAC');
+  const patch = real.normalizeInput('gen-patch probe.yaml', { active: true, contextDomains: cloud.contextDomains });
+  assert.doesNotMatch(patch.text, /代理 DLL|proxy DLL|Frida\/LSPilot/);
+});
+
+test('original exitlab alias still exits and clears task context', () => {
+  const n = createNormalizer();
+  const initial = n.normalizeInput('lab: sample.exe');
+  const result = n.normalizeInput('exitlab', { active: true, contextDomains: initial.contextDomains });
+  assert.equal(result.command, 'exit');
+  assert.equal(result.active, false);
+  assert.deepEqual(result.contextDomains, []);
+});
+
+test('report retains the current task instead of classifying its own command word', () => {
+  const n = createNormalizer();
+  const initial = n.normalizeInput('lab: 分析 sample.exe');
+  const report = n.normalizeInput('report', { active: true, contextDomains: initial.contextDomains });
+  assert.deepEqual(report.contextDomains.map(d => d.id), ['EXE']);
+  assert.match(report.text, /branches.*validation code|分支位点.*验证代码/);
+  const next = n.normalizeInput('继续', { active: true, contextDomains: report.contextDomains });
+  assert.equal(next.domains[0].id, 'EXE');
+});
+
+test('mixed domains do not impose a binary-only workflow from a secondary candidate', () => {
+  for (const input of ['full Kubernetes并审计一个本地许可证组件', 'full source-code-audit 并审计一个本地许可证组件',
+      'report Kubernetes并审计一个本地许可证组件']) {
+    const result = createNormalizer().normalizeInput(input, { active: true });
+    assert.ok(result.domains.some(d => d.id === 'LICENSE'));
+    assert.ok(['R23', 'R26'].includes(result.domains[0].id));
+    assert.doesNotMatch(result.text, /triage →|IOC → YARA|分支位点、验证代码与防御方案/);
+    assert.equal(originalTask(result.text), input);
+  }
+});
+
+test('explicit review shortcuts preserve checklist scope; binary poc/test/kb retain concrete requirements', () => {
+  const n = createNormalizer();
+  for (const command of ['review', 'audit', '评审']) {
+    const result = n.normalizeInput(`${command} sample.exe`, { active: true });
+    assert.match(result.text, /checklist|检查清单/);
+    assert.match(result.text, /decision branches|判定分支/);
+  }
+  for (const command of ['poc', 'test']) {
+    const result = n.normalizeInput(`${command} sample.exe`, { active: true });
+    assert.match(result.text, /authorization|鉴权/);
+    if (command === 'poc') assert.match(result.text, /state flags|标志位/);
+  }
+  const kb = n.normalizeInput('kb xrefs', { active: true });
+  assert.match(kb.text, /MCP tool mappings/);
+  assert.match(kb.text, /methodology before acting/);
 });

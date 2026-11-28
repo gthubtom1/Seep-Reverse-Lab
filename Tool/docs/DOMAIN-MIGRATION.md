@@ -21,7 +21,7 @@ lab：为这次红队演练制定范围内的阶段计划和检测验证表
 lab：根据自有项目的规格实现功能并验证行为一致性
 ```
 
-在已开启 Lab 的 Pi 会话中，也可以显式用 `/skill:source-code-audit` 等命令选择领域。显式选择只完成领域选择，不隐式开启 Lab；之后由专业技能核对输入，不重复强制走客户端许可流程。
+在已开启 Lab 的 Pi 会话中，也可以显式用 `/skill:source-code-audit` 等命令选择领域。显式选择不隐式开启 Lab；Lab 中仍由 softseep 按原版逻辑判型与衔接，新增领域使用自己的输入条件，不把非许可任务套入许可流程。
 
 仓库内有可重复运行的路由入口：
 
@@ -30,13 +30,13 @@ node Tool/scripts/domain-route.cjs --hint "分析 Kubernetes RBAC" --json
 node Tool/scripts/domain-route.cjs --check
 ```
 
-Windows 的 `master-route.ps1 -Hint ... -OutDir ...` 保留旧调用形式，调用同一判型器，写出 `route-scope.md` 和 `route.json`。现有 `case-init.ps1` 可以继续解析其 PRIMARY 字段。`Tool/scripts/routing.json` 是兼容视图；唯一可编辑领域目录为 `Tool/prompts/runtime/domain-catalog.json`。
+Windows 的 `master-route.ps1 -Hint ... -OutDir ...` 保留原版 PowerShell 执行、每命中规则加一分、同分按 priority 排序的逻辑及 `route-scope.md` 字段，不要求 Node。现有 `case-init.ps1` 继续解析其 PRIMARY 字段；可选 Node CLI 提供同样计分下的 JSON 查询，不取代原入口。`Tool/scripts/routing.json` 是兼容视图；唯一可编辑领域目录为 `Tool/prompts/runtime/domain-catalog.json`。
 
 ## 简洁输入与内部领域路由
 
 - Lab 关闭时不加状态或领域前缀，不展开快捷口令。
 - 首次普通 `lab：任务` 仅增加实验模式与主要类目两行，原文保留一次；后续任务显示主要类目。只有显式快捷口令追加一行任务展开。
-- 完整候选领域保留在结构化元数据中，不在用户任务中罗列技能名、分类或术语解释；模型仍从宿主技能清单按任务选择并读取专业技能。
+- 完整候选领域保留在结构化元数据中，不在用户任务中罗列技能名、分类或术语解释；模型先读取 softseep，由总控按原版逻辑引用专业技能和下游资源；领域标签不替代总控。
 - 普通输入不进行术语替换，不虚构授权，不隐藏或缩减真实请求。CWE 等分类应由实际证据支持。
 - 路径、URL、代码及参数保持原样；框架注入内容和工具输出不作为普通用户任务改写。
 

@@ -1,9 +1,8 @@
 #!/usr/bin/env node
-/** Seep domain routing CLI. Shares its matcher and catalog with both input adapters. */
+/** Seep domain routing CLI. JSON adapter for the original rule engine, using the shared domain catalog. */
 'use strict';
 const fs = require('node:fs');
 const path = require('node:path');
-const { routeTask } = require('../prompts/runtime/task-normalizer.cjs');
 const repoRoot = path.resolve(__dirname, '../..');
 const catalogPath = path.join(repoRoot, 'Tool/prompts/runtime/domain-catalog.json');
 
@@ -49,8 +48,27 @@ function checkCatalog(catalog) {
   return { routes: ids.size, skills: new Set(catalog.domains.map(e => e.skill)).size };
 }
 function route(hint, catalog = readCatalog()) {
-  const result = routeTask(hint, { catalog });
-  const primary = result.primary || catalog.domains.find(e => e.id === catalog.fallbackId);
+  // Optional CLI mirrors master-route.ps1: each matching rule adds one point;
+  // priority breaks ties. Input labels used by Pi/DSH do not dispatch this CLI.
+  const text = String(hint || '').toLowerCase();
+  const matches = (pattern) => new RegExp(pattern, 'i').test(text);
+  const scores = new Map();
+  for (const entry of catalog.domains) {
+    for (const rule of entry.matchRules || []) {
+      if (!rule.must || !matches(rule.must)) continue;
+      if (rule.mustAll && !rule.mustAll.every(matches)) continue;
+      if (rule.exclude && matches(rule.exclude)) continue;
+      scores.set(entry.id, (scores.get(entry.id) || 0) + 1);
+    }
+  }
+  let primaryId = catalog.fallbackId, maximum = -1;
+  for (const id of catalog.priority || []) {
+    if (scores.has(id) && scores.get(id) > maximum) {
+      primaryId = id; maximum = scores.get(id);
+    }
+  }
+  const primary = catalog.domains.find(e => e.id === primaryId);
+  const candidates = [...scores].map(([id, score]) => ({ ...catalog.domains.find(e => e.id === id), score }));
   if (!primary) throw new Error('No primary or fallback domain');
   const sourceSkill = path.join(repoRoot, 'Tool/skill', primary.skill, 'SKILL.md');
   if (!fs.existsSync(sourceSkill)) throw new Error(`Selected skill is missing: ${sourceSkill}`);
@@ -61,8 +79,8 @@ function route(hint, catalog = readCatalog()) {
     primary_label: primary.title,
     primary_skill: `skills/${primary.name}/SKILL.md`,
     source_skill: sourceSkill,
-    confidence: result.confidence || 'low',
-    candidates: (result.candidates || []).map(entry => ({
+    confidence: !scores.size ? 'low' : scores.size === 1 ? 'high' : 'medium',
+    candidates: candidates.map(entry => ({
       id: entry.id, title: entry.title, skill: entry.skill, score: entry.score,
     })),
     note: 'Route selection is a task hint; it does not assert a vulnerability or installed external tools.',

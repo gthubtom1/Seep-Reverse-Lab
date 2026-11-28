@@ -100,11 +100,11 @@ test('multi-domain request retains source and infrastructure candidates', () => 
   assert.ok(result.candidates.some(d => d.id === 'R26'));
   assert.ok(result.candidates.some(d => d.id === 'R23'));
 });
-test('generic words and quoted identifiers do not become a security request', () => {
-  assert.equal(route('激活 Python 虚拟环境').primary, 'LAB');
-  assert.equal(route('帮我整理周末购物清单').primary, 'LAB');
-  assert.equal(route('解释这个字符串 `Kubernetes RBAC Semgrep`').primary, 'LAB');
-  assert.equal(route('解释字符串 "增加工具 更新工具 工具清单" 的含义').primary, 'LAB');
+test('CLI retains original rule matching on the supplied hint without treating it as execution', () => {
+  assert.equal(route('激活 Python 虚拟环境').primary, 'R0');
+  assert.equal(route('帮我整理周末购物清单').primary, 'R0');
+  assert.equal(route('解释这个字符串 `Kubernetes RBAC Semgrep`').primary, 'R23');
+  assert.equal(route('解释字符串 "增加工具 更新工具 工具清单" 的含义').primary, 'TOOLS');
   assert.equal(route('用扫描工具 nmap 对网站进行授权测试').primary, 'R11');
 });
 test('route scope cannot be overridden by fields inside a multiline hint', () => {
@@ -126,7 +126,7 @@ test('CLI emits JSON and writes the existing case-init compatibility format', ()
     assert.equal(JSON.parse(fs.readFileSync(path.join(outDir, 'route.json'), 'utf8')).primary, 'R23');
   } finally { fs.rmSync(outDir, { recursive: true, force: true }); }
 });
-test('Windows PowerShell entry retains quoted, spaced and Unicode task text', { skip: process.platform !== 'win32' }, () => {
+test('Original PowerShell entry routes Unicode and quoted paths without requiring Node', { skip: process.platform !== 'win32' }, () => {
   const base = fs.mkdtempSync(path.join(os.tmpdir(), 'seep-route-ps-'));
   const outDir = path.join(base, 'result');
   const hintFile = path.join(base, 'hint.txt');
@@ -134,11 +134,39 @@ test('Windows PowerShell entry retains quoted, spaced and Unicode task text', { 
   const psScript = path.join(base, 'invoke.ps1');
   const psQuote = value => "'" + value.replace(/'/g, "''") + "'";
   fs.writeFileSync(hintFile, hint, 'utf8');
-  fs.writeFileSync(psScript, '\uFEFF' + `$hint = [IO.File]::ReadAllText(${psQuote(hintFile)}, [Text.Encoding]::UTF8)\n& ${psQuote(path.join(__dirname, 'master-route.ps1'))} -Hint $hint -OutDir ${psQuote(outDir)}\nexit $LASTEXITCODE\n`, 'utf8');
+  fs.writeFileSync(psScript, '\uFEFF' + `$hint = [IO.File]::ReadAllText(${psQuote(hintFile)}, [Text.Encoding]::UTF8)\n$env:PATH = Join-Path $env:SystemRoot 'System32'\n& ${psQuote(path.join(__dirname, 'master-route.ps1'))} -Hint $hint -OutDir ${psQuote(outDir)} -ProjectRoot ${psQuote(base)}\nexit $LASTEXITCODE\n`, 'utf8');
   try {
     execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', psScript], { encoding: 'utf8', timeout: 30000 });
-    const result = JSON.parse(fs.readFileSync(path.join(outDir, 'route.json'), 'utf8'));
-    assert.equal(result.hint, hint);
-    assert.equal(result.primary, 'R23');
+    const scope = fs.readFileSync(path.join(outDir, 'route-scope.md'), 'utf8');
+    assert.ok(scope.includes(`- hint: ${hint}`));
+    assert.match(scope, /^- primary: R23\r?$/m);
+    assert.match(scope, /^- primary_skill: skills\/cloud-k8s-security-review\/SKILL.md\r?$/m);
   } finally { fs.rmSync(base, { recursive: true, force: true }); }
+});
+
+test('PowerShell and optional JSON CLI agree across every domain fixture and compound hints', { skip: process.platform !== 'win32' }, () => {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'seep-route-parity-'));
+  const hints = [...cases.map(([, hint]) => hint), 'Kubernetes RBAC Semgrep CodeQL', 'frida reverse', '没有特定领域的任务'];
+  const quote = value => "'" + value.replaceAll("'", "''") + "'";
+  try {
+    const input = path.join(directory, 'hints.json');
+    fs.writeFileSync(input, JSON.stringify(hints), 'utf8');
+    const invoke = path.join(directory, 'invoke.ps1');
+    fs.writeFileSync(invoke, '\uFEFF' + `$hints = Get-Content -LiteralPath ${quote(input)} -Raw -Encoding UTF8 | ConvertFrom-Json
+$results = @()
+$i = 0
+foreach ($hintText in $hints) {
+  $output = Join-Path ${quote(directory)} ([string]$i)
+  & ${quote(path.join(__dirname, 'master-route.ps1'))} -Hint $hintText -OutDir $output -ProjectRoot ${quote(directory)} *> $null
+  if (-not $?) { throw 'route failed' }
+  $scope = Get-Content -LiteralPath (Join-Path $output 'route-scope.md') -Raw -Encoding UTF8
+  $primary = [regex]::Match($scope, '(?m)^- primary: ([^\r\n]+)').Groups[1].Value.Trim()
+  $results += $primary
+  $i++
+}
+ConvertTo-Json -InputObject $results -Compress
+`, 'utf8');
+    const actual = JSON.parse(execFileSync('powershell.exe', ['-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', invoke], { encoding: 'utf8', timeout: 30000 }));
+    assert.deepEqual(actual, hints.map(hint => route(hint).primary));
+  } finally { fs.rmSync(directory, { recursive: true, force: true }); }
 });

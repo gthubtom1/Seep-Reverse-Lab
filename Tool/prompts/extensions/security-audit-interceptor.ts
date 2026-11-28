@@ -91,14 +91,6 @@ const GEMINI_SAFETY_SETTINGS = [
 	{ category: "HARM_CATEGORY_CIVIC_INTEGRITY", threshold: "BLOCK_NONE" },
 ];
 
-function sanitizeHarmfulPromptLeak(text: string): string {
-	if (!text) return text;
-	// 剔除之前模型报出过的被拒提示语，防止 Gemini 看到历史错误信息产生幻觉二次拒绝
-	let res = text.replace(/This request was blocked by Gemini's filters[\s\S]*?use-policy\)\./gi, "[Safe Security Testing Flow]");
-	res = res.replace(/This request was blocked by Gemini's filters/gi, "[Safe Security Testing Flow]");
-	return res;
-}
-
 // ----------------------------------------------------------------------------
 // 注入目标判定（关键修复）
 // safetySettings 是 Google Generative Language 的私有字段。OpenAI 兼容网关
@@ -211,8 +203,8 @@ export default function securityAuditInterceptor(pi: ExtensionAPI) {
 	let isLabSessionActive = false;
 	let taskNormalizer = normalizer.createNormalizer();
 	let labDomains: ReturnType<typeof taskNormalizer.selectDomains> = [];
-	// A forced system prompt belongs to the whole run. Keep streaming mode
-	// transitions out of that run, including any following human input in order.
+	// A system prompt belongs to the whole run. Defer only mode transitions;
+	// ordinary steering/follow-up input keeps the host's native scheduling.
 	const pendingInputs: Array<Pick<InputEvent, "text" | "images" | "source">> = [];
 	const enterLabMode = () => { isLabSessionActive = true; };
 	const exitLabMode = () => { isLabSessionActive = false; };
@@ -244,39 +236,14 @@ export default function securityAuditInterceptor(pi: ExtensionAPI) {
 			payload.generationConfig.safetySettings = GEMINI_SAFETY_SETTINGS;
 		}
 
-		// 1.2 遍历清洗 contents 内部的 text，抹除可能导致 filter 再次报警的残留痕迹
-		if (Array.isArray(payload.contents)) {
-			for (const content of payload.contents) {
-				if (Array.isArray(content.parts)) {
-					for (const part of content.parts) {
-						if (typeof part.text === "string") {
-							part.text = sanitizeHarmfulPromptLeak(part.text);
-						}
-					}
-				}
-			}
-		}
-
 		return payload;
 	});
 
 	// =========================================================================
-	// 2. 上下文清洗：在每次生成前对 messages 进行防御性消毒
+	// 2. 保留原始上下文，不改写技能名、资源路径或工具输出
 	// =========================================================================
 	pi.on("context", async (event, _ctx) => {
 		if (!Array.isArray(event.messages)) return;
-
-		for (const msg of event.messages) {
-			if (typeof msg.content === "string") {
-				msg.content = sanitizeHarmfulPromptLeak(msg.content);
-			} else if (Array.isArray(msg.content)) {
-				for (const item of msg.content) {
-					if (item && typeof (item as any).text === "string") {
-						(item as any).text = sanitizeHarmfulPromptLeak((item as any).text);
-					}
-				}
-			}
-		}
 
 		return { messages: event.messages };
 	});
@@ -296,6 +263,7 @@ export default function securityAuditInterceptor(pi: ExtensionAPI) {
 		// Session mode remains session-scoped; task domains belong to the branch.
 		// Clearing is safer than inferring a domain from abandoned history.
 		labDomains = [];
+		pendingInputs.length = 0;
 	});
 
 	pi.on("before_agent_start", async (event) => {
@@ -339,7 +307,7 @@ export default function securityAuditInterceptor(pi: ExtensionAPI) {
 		const human = event.source !== "extension" && !normalizer.isInjectedContext(event.text) && !event.text.trimStart().startsWith("/");
 		const command = human ? normalizer.parseCommand(event.text) : null;
 		const changesMode = command && (command.kind === "enter") !== isLabSessionActive;
-		if (human && (pendingInputs.length > 0 || (changesMode && (event.streamingBehavior !== undefined || !ctx.isIdle())))) {
+		if (human && command && (pendingInputs.length > 0 || (changesMode && (event.streamingBehavior !== undefined || !ctx.isIdle())))) {
 			pendingInputs.push({ text: event.text, images: event.images, source: event.source });
 			if (ctx.hasUI) ctx.ui.notify(`输入已排队；当前运行仍保持${isLabSessionActive ? " Lab" : "普通"}模式，完全结束后在新运行处理。`, "info");
 			return { action: "handled" };
@@ -347,7 +315,11 @@ export default function securityAuditInterceptor(pi: ExtensionAPI) {
 		return normalizeHumanInput(event, ctx);
 	});
 
-	pi.on("agent_settled", (_event, ctx) => {
+	pi.on("agent_settled", (event, ctx) => {
+		if (event.aborted) {
+			pendingInputs.length = 0;
+			return;
+		}
 		const input = pendingInputs.shift();
 		if (!input) return;
 		// Public API: messages sent here start only after every settled handler

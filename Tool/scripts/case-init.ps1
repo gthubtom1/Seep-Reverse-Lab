@@ -270,7 +270,7 @@ $assetsBlock
 
 ## deliverables
 - report: true
-- field_journal: false
+- field_journal: true
 - diagrams: true
 - timeline: true
 
@@ -300,7 +300,7 @@ $timeline = @"
 
 ## $created | lead | init
 - action: case-init
-- command_or_ref: case-init.ps1 (repository: Tool/scripts/case-init.ps1; installed: scripts/case-init.ps1)
+- command_or_ref: case-init.ps1 (repository: Tool/scripts/case-init.ps1)
 - result_summary: $timelineSummary
 - artifacts: [scope.md, workitems.md]
 - evidence_ids: []
@@ -323,7 +323,7 @@ $workitems = @"
 - [ ] Path documented (attack/callflow/solve)
 - [ ] Timeline continuous across major phases
 - [ ] Report via skills/evidence-report-writing/SKILL.md
-- [ ] Reusable observations recorded manually in notes/ with sensitive data removed
+- [ ] Anonymized field journal recorded manually in notes/field_journal.md
 
 ## Refs
 - skills/case-evidence-review/references/ops-timeline-workitem.md
@@ -342,7 +342,7 @@ $readmeNext = if ($ready) {
 3. Append ``timeline.md``; update ``workitems.md``
 4. Manually record ``evidence/E-<id>.md`` using skills/case-evidence-review/references/case-format.md
 5. Promote supported findings using skills/case-evidence-review/references/ops-evidence-finding-path.md
-6. Write the report using skills/evidence-report-writing/SKILL.md; keep reusable notes in ``notes/``
+6. Write the report using skills/evidence-report-writing/SKILL.md; record the anonymized field journal in ``notes/field_journal.md``
 "@
 } else {
     @"
@@ -353,7 +353,7 @@ $readmeNext = if ($ready) {
 3. Open primary skill: skills/$primary
 4. Append ``timeline.md`` and Evidence records manually; update ``workitems.md``
 5. Promote supported findings using skills/case-evidence-review/references/ops-evidence-finding-path.md
-6. Write the report using skills/evidence-report-writing/SKILL.md; keep reusable notes in ``notes/``
+6. Write the report using skills/evidence-report-writing/SKILL.md; record the anonymized field journal in ``notes/field_journal.md``
 "@
 }
 
@@ -373,7 +373,8 @@ explaining the offline limitation. Findings cite existing evidence_ids; paths us
 Record real commands/results and Evidence IDs in the timeline and work item evidence column.
 Review with skills/case-evidence-review/scripts/review_case.py <this dir> --verify-hashes --strict.
 A new case has no Evidence or report; pending scope and missing deliverables must remain reported
-as incomplete. Review PASS checks fields/links/hashes, not authorization or behavioral correctness.
+as incomplete. Review PASS checks fields/links/hashes, not authorization, behavioral correctness or journal completeness.
+The original field_journal deliverable remains required; record it manually in notes/field_journal.md.
 Do not rerun initialization over an existing case to update records; edit and append them manually.
 "@
 [System.IO.File]::WriteAllText((Join-Path $caseRoot 'README.md'), $readme, $utf8)

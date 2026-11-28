@@ -490,5 +490,5 @@ python setup/test_dsh_mount.py
 - 所有测试目标须确认已获授权（G-Auth 门）。
 - **平台边界**：8 个 `seep_web_*` 工具依赖 PowerShell 取证脚本（Unix 需装 pwsh），
   `seep_aotopsy` 是 Windows PE 单文件（Unix 不适用）。详见
-  [MANUAL/CROSS-PLATFORM.md](../MANUAL/CROSS-PLATFORM.md)。
-- 部署与排障详见 [MANUAL/DEPLOYMENT.md](../MANUAL/DEPLOYMENT.md)。
+  [MANUAL/CROSS-PLATFORM.md](MANUAL/CROSS-PLATFORM.md)。
+- 部署与排障详见 [MANUAL/DEPLOYMENT.md](MANUAL/DEPLOYMENT.md)。

@@ -6,9 +6,13 @@ description: 分析 Mach-O/dylib/framework/app bundle，恢复 Objective-C/Swift
 
 # macOS / Mach-O 逆向与运行边界分析
 
+## 与原总控衔接
+
+先由 `softseep` 判型；已完成判型的子任务沿用现有范围，不重复询问。若命中原 Windows、Android、许可或 JS 专业链，先沿用该链的桥接、质量门、工具优先级与回退；本入口补充专业方法，不替代原交付和验证流程。文中 CLI 是可用路线示例，实际执行仍优先使用适用且已暴露的 MCP。
+
 ## 触发与入口
 
-分析 Mach-O/dylib/framework/app bundle，恢复 Objective-C/Swift、加载依赖、XPC 边界与签名保护，并衔接授权动态调试。 从 softseep 的领域分派进入，也可直接按本入口处理领域子任务；复用当前样本身份、任务范围与已有记录。
+分析 Mach-O/dylib/framework/app bundle，恢复 Objective-C/Swift、加载依赖、XPC 边界与签名保护，并衔接授权动态调试。 从 softseep 的领域分派进入；在总控已完成判型后按本入口处理领域子任务，复用当前样本身份、任务范围与已有记录。
 
 ## 必需输入
 

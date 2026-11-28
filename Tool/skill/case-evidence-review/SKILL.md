@@ -6,6 +6,10 @@ description: "案件交接、Evidence/Finding/Path 引用、工作项覆盖、�
 
 # 案件证据图、完整性与交接校验
 
+## 与原总控衔接
+
+先由 `softseep` 判型；已完成判型的子任务沿用现有范围，不重复询问。若命中原 Windows、Android、许可或 JS 专业链，先沿用该链的桥接、质量门、工具优先级与回退；本入口补充专业方法，不替代原交付和验证流程。文中 CLI 是可用路线示例，实际执行仍优先使用适用且已暴露的 MCP。
+
 ## 触发与输入
 
 用于：案件交接、Evidence/Finding/Path 引用、工作项覆盖、原始制品哈希与严格验收。
@@ -36,7 +40,7 @@ python -c "import shutil,json; print(json.dumps({n:shutil.which(n) for n in ['py
 
 6. 对错误与严格模式警告补齐或明确降级，不通过改 ID/删引用掩盖缺失；更正以追加记录说明。
 
-7. 重新运行 --strict --verify-hashes，保存审阅结果到交付输出目录并记录审阅脚本版本，正式报告仍需人工技术复核。
+7. 需要完整案件验收时重新运行 --strict --verify-hashes，保存审阅结果到交付输出目录并记录审阅脚本版本，正式报告仍需人工技术复核。
 
 ## 按需加载与执行示例
 
@@ -53,7 +57,7 @@ python -c "import shutil,json; print(json.dumps({n:shutil.which(n) for n in ['py
 
 ## 交付与验收
 
-交付：JSON/Markdown 校验结果、问题定位、引用图计数、哈希核验与人工复核记录。每项绑定输入/目标版本、方法、工具状态、原始产物定位与 SHA-256（有文件时）、预期/实测和限制。领域结论使用 `confirmed / candidate / inconclusive / not_tested`；Evidence/Finding 的生命周期 status 按 [本地案件契约](references/case-format.md#领域结论与记录生命周期的交接) 单独填写，在已有 notes 中保留原结论和限制。confirmed 不自动变 validated；inconclusive/not_tested 的交接警告使严格模式失败，不能改成 observed 凑通过。工具成功退出不能代替业务或领域验收。
+交付：JSON/Markdown 校验结果、问题定位、引用图计数、哈希核验与人工复核记录。每项绑定输入/目标版本、方法、工具状态、原始产物定位与 SHA-256（有文件时）、预期/实测和限制。领域结论使用 `confirmed / candidate / inconclusive / not_tested`；Evidence/Finding 的生命周期 status 按 [本地案件契约](references/case-format.md#领域结论与记录生命周期的交接) 单独填写，在已有 notes 中保留原结论和限制。confirmed 不自动变 validated；inconclusive/not_tested 的交接警告使严格模式失败，不能改成 observed 凑通过。严格失败只表示案件交接未完备，不阻止交付保留这些限制的技术报告。工具成功退出不能代替业务或领域验收。
 
 修复后用相同边界、正常对照与原失败场景复测；输出实际通过数/所需场景数、遗留项、负责人和复验条件。报告与案件可按 [本地案件契约](../case-evidence-review/references/case-format.md) 交接，独立的小任务不强制初始化全局案件系统。
 

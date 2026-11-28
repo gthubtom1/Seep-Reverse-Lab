@@ -13,6 +13,10 @@
 
 import assert from 'node:assert';
 import { randomUUID } from 'node:crypto';
+import { mkdtempSync, writeFileSync, copyFileSync, mkdirSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL, fileURLToPath } from 'node:url';
 import { installLabGate, classify } from '../lib/lab-gate.js';
 import normalizer from '../../../Tool/prompts/runtime/task-normalizer.cjs';
 
@@ -248,3 +252,26 @@ await import('./lab-rewrite.test.mjs');
 await import('./client.test.mjs');
 await import('./pi-interceptor.test.mjs');
 await import('../../../Tool/prompts/runtime/test/task-normalizer.test.mjs');
+
+// A published package lives outside its configured repository. Its module-level
+// default parser is unavailable, but this gate must use the configured runtime.
+{
+  const directory = mkdtempSync(join(tmpdir(), 'seep-published-gate-'));
+  try {
+    writeFileSync(join(directory, 'package.json'), '{"type":"module"}');
+    const lib = join(directory, 'lib'); mkdirSync(lib);
+    for (const name of ['lab-gate.js', 'lab-rewrite.js']) {
+      copyFileSync(fileURLToPath(new URL('../lib/' + name, import.meta.url)), join(lib, name));
+    }
+    const isolated = await import(pathToFileURL(join(lib, 'lab-gate.js')).href);
+    const ctx = makeCtx();
+    const gate = isolated.installLabGate(ctx, { discipline: DISCIPLINE,
+      repoRoot: fileURLToPath(new URL('../../../', import.meta.url)) });
+    gate.setActive(true);
+    const first = makeAgent(); ctx.handlers.get('agent/created')({ agent: first });
+    await say(ctx, first, 'exit lab');
+    const second = makeAgent(); ctx.handlers.get('agent/created')({ agent: second });
+    ok('Published DSH exit uses configured parser and cancels new-session inheritance',
+       gate.snapshot().forced === false && gate.state.get(second).active === false);
+  } finally { rmSync(directory, { recursive: true, force: true }); }
+}

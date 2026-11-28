@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Installation acceptance must reject lazy/hidden servers before probing them."""
+"""Check default startup health without rejecting explicit per-tool exposure choices."""
 import contextlib
 import importlib.util
 import io
@@ -20,8 +20,10 @@ class PiAcceptanceTest(unittest.TestCase):
             target = Path(scratch) / "mcp.json"
             target.write_text(json.dumps({"mcpServers": {"seep": config}}), encoding="utf-8")
             with patch.object(probe_mcp, "probe", return_value=(["fixture_tool"] if tools is None else tools, "", [])) as handshake:
-                with contextlib.redirect_stdout(io.StringIO()):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
                     status = probe_mcp.main((["--require-execution-policy"] if policy else []) + ["--config", str(target), "--only", "seep", "--require-eager", "--json"])
+                self.last_report = json.loads(output.getvalue())
                 return status, handshake.call_count
 
     def test_inactive_or_indirect_config_cannot_pass_installation(self):
@@ -34,10 +36,11 @@ class PiAcceptanceTest(unittest.TestCase):
     def test_eager_direct_config_requires_a_handshake(self):
         self.assertEqual(self.run_check({"lifecycle": "eager", "exposure": "direct"}), (0, 1))
 
-    def test_tool_overrides_cannot_hide_core_tools(self):
+    def test_explicit_tool_overrides_are_preserved_and_reported(self):
         for overrides in [{"*": "hidden"}, {"fixture_*": "deferred"}, {"fixture_tool": "codemode"}]:
             with self.subTest(overrides=overrides):
-                self.assertEqual(self.run_check({"lifecycle": "eager", "exposure": "direct", "toolExposure": overrides}), (1, 1))
+                self.assertEqual(self.run_check({"lifecycle": "eager", "exposure": "direct", "toolExposure": overrides}), (0, 1))
+                self.assertIn('fixture_tool', self.last_report['servers']['seep']['warnings'][0])
 
     def test_exact_names_win_over_patterns_and_first_pattern_wins(self):
         config = {"lifecycle": "eager", "exposure": "direct",

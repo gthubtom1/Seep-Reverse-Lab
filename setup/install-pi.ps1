@@ -88,6 +88,11 @@ if ($LASTEXITCODE -ne 0) { Write-Warn '源清单不完整或技能重名，停�
 & $deploymentPython $deploymentCheck --root $Root --agent-dir $AgentDir --check-install
 if ($LASTEXITCODE -ne 0) { Write-Warn '发现无效配置或本地修改，保留原位置并停止同步。'; exit 1 }
 
+# Resolve the core runtime before changing any profile files. A missing mcp
+# dependency must not leave a mixture of new skills and old MCP/settings.
+$seepPython = Resolve-SeepPython
+if (-not $seepPython) { Write-Warn '未找到安装 mcp 的 Python；未做同步。请先运行 setup/install-python.ps1。'; exit 1 }
+
 # ---------------------------------------------------------------- 1. 目录与备份
 foreach ($d in @($AgentDir, $SkillsDir, $ExtDir)) {
     if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
@@ -185,8 +190,6 @@ if (Test-Path $srcExt) {
 # ---------------------------------------------------------------- 4. 增量安全合并 mcp.json (UTF-8 No BOM, 无覆盖隐患)
 $dstMcp = Join-Path $AgentDir 'mcp.json'
 # Windows and Bash use the same template, defaults and preservation rules.
-$seepPython = Resolve-SeepPython
-if (-not $seepPython) { Write-Warn '未找到安装 mcp 的 Python，停止部署。'; exit 1 }
 & $deploymentPython (Join-Path $ScriptDir 'mcp-merge.py') --root $Root --target $dstMcp --python $seepPython
 if ($LASTEXITCODE -ne 0) { Write-Warn 'MCP 配置合并失败，停止部署。'; exit 1 }
 

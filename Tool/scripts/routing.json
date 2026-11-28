@@ -2,8 +2,8 @@
   "schemaVersion": "1.0",
   "generatedFrom": "Tool/prompts/runtime/domain-catalog.json",
   "meta": {
-    "description": "Generated legacy view; use domain-route.cjs for shared routing.",
-    "fallbackId": "LAB"
+    "description": "Generated domain data for original master-route.ps1; matching rule count and priority semantics remain unchanged.",
+    "fallbackId": "R0"
   },
   "routes": {
     "R0": {
@@ -137,7 +137,8 @@
       "skill": "red-team-exercise-review/SKILL.md",
       "keywords": [
         {
-          "must": "attack.?chain|red.?team|lateral|domain.?pentest|internal.?network|full.?pentest|完整.?渗透|从外网|打到域控|红队|横向.?移动|内网.?渗透"
+          "must": "attack.?chain|red.?team|lateral|domain.?pentest|internal.?network|full.?pentest|完整.?渗透|从外网|打到域控|红队|横向.?移动|内网.?渗透",
+          "note": "基线路由指向 attack-chain/SKILL.md，但基线未包含该技能；当前入口提供演练编排和检测验收，不声称完整实施能力等价。超出当前范围的交付须如实记为未覆盖，不能用替代活动算完成。"
         }
       ]
     },
@@ -197,7 +198,8 @@
       "skill": "patch-remediation-review/SKILL.md",
       "keywords": [
         {
-          "must": "n-?day|patch.?diff|patch.?tuesday|补丁.?差分|补丁.?分析"
+          "must": "n-?day|patch.?diff|patch.?tuesday|补丁.?差分|补丁.?分析",
+          "note": "基线路由指向 patch-diff-exploit/SKILL.md，但基线未包含该技能；当前入口提供补丁差分、本地根因与修复回归，不把入口映射当作旧名称全部交付能力已实现。"
         }
       ]
     },
@@ -215,7 +217,8 @@
       "skill": "endpoint-detection-review/SKILL.md",
       "keywords": [
         {
-          "must": "edr|av.?bypass|syscall|amsi|etw.?patch|hell.?s.?gate|免杀|反病毒"
+          "must": "edr|av.?bypass|syscall|amsi|etw.?patch|hell.?s.?gate|免杀|反病毒",
+          "note": "基线路由指向 edr-bypass-re/SKILL.md，但基线未包含该技能；当前入口提供端点检测与遥测证据复核，不声称与旧占位名称能力等价，也不把检测结果当作对抗验证完成。"
         }
       ]
     },
@@ -500,7 +503,7 @@
       "keywords": [
         {
           "must": "验证码|captcha|滑块|滑动.?拼图|拼图.?缺口|点选.?验证|图形.?点选|旋转.?验证|无感.?验证|人机.?验证|极验|geetest|hcaptcha|recaptcha|turning.?test|slide.?puzzle|jigsaw.?captcha|打码|行为.?验证",
-          "note": "验证码域：先判形态与失败层（答案/过程/环境/票据），识别件在 skill/captcha/scripts/"
+          "note": "验证码域：先判形态与失败层（答案/过程/环境/票据）；本技能资料入口为 references/_index.md，不预设识别工具已安装。"
         },
         {
           "must": "数美|shumei|顶象|dingxiang|易盾|netease.?captcha|阿里.?滑块|腾讯.?验证",
@@ -518,41 +521,66 @@
         },
         {
           "must": "ja3|tls.?指纹|tls.?fingerprint|curl.?impersonate",
-          "note": "TLS 指纹属采集侧身份一致性（深度篇见 skill/webseep/references/protocol-analysis.md）"
+          "note": "TLS 指纹属采集侧身份一致性；原 Web 深度篇位于仓库 Tool/skill/webseep/references/protocol-analysis.md。"
         }
       ]
     },
     "EXE": {
       "label": "Windows PE 深度分析",
       "skill": "exe-reverse/SKILL.md",
-      "keywords": []
+      "keywords": [
+        {
+          "must": "PE文件|PE分析|Windows逆向|\\.exe\\b|\\.dll\\b|PE校验和|\\bAOB\\b|exe-reverse",
+          "note": "原专业入口的数据适配；沿用原 master-route 规则计分，不依赖别名加权。"
+        }
+      ]
     },
     "APK": {
       "label": "Android APK 深度分析",
       "skill": "apkseep/SKILL.md",
-      "keywords": []
+      "keywords": [
+        {
+          "must": "Android分析|APK分析|\\bDEX\\b|LSPosed|KernelSU|Magisk|apkseep",
+          "note": "原专业入口的数据适配；沿用原 master-route 规则计分，不依赖别名加权。"
+        }
+      ]
     },
     "WEB": {
       "label": "Web 与流媒体链路分析",
       "skill": "webseep/SKILL.md",
-      "keywords": []
+      "keywords": [
+        {
+          "must": "m3u8|\\bHLS\\b|流媒体|spider|TVBox|CatVod",
+          "note": "原专业入口的数据适配；沿用原 master-route 规则计分，不依赖别名加权。"
+        }
+      ]
     },
     "LICENSE": {
       "label": "客户端许可验证分析",
       "skill": "client-license-validation-bypass/SKILL.md",
-      "keywords": []
+      "keywords": [
+        {
+          "must": "许可校验|授权验证|许可证|会员|激活校验|序列号|\\bkeygen\\b|client-license-validation",
+          "note": "原专业入口的数据适配；沿用原 master-route 规则计分，不依赖别名加权。"
+        }
+      ]
     },
     "JSMCP": {
       "label": "JavaScript 调试工具联动",
       "skill": "safe-skills/mcp-js-reverse-playbook/SKILL.md",
-      "keywords": []
+      "keywords": [
+        {
+          "must": "js-reverse-mcp|JSReverser|CDP调试",
+          "note": "原专业入口的数据适配；沿用原 master-route 规则计分，不依赖别名加权。"
+        }
+      ]
     },
     "TOOLS": {
       "label": "本机工具库存与路径查询",
       "skill": "local-tools/SKILL.md",
       "keywords": [
         {
-          "must": "工具.*(装在哪|在哪里|路径|登记|库存|清单)|(?:增加|添加|更新|扫描)[^\\n]{0,12}工具|工具[^\\n]{0,12}(?:增加|添加|更新|登记|盘点)|本机.*工具|装了哪些.*工具|local.?tools|tool.?inventory"
+          "must": "工具.*(装在哪|在哪里|路径|登记|库存|清单)|(?:增加|添加|更新)[^\\n]{0,12}工具|(?:^|[，。；\\s])(?:请|帮我)?扫描[^\\n]{0,12}工具|工具[^\\n]{0,12}(?:增加|添加|更新|登记|盘点)|本机.*工具|装了哪些.*工具|local.?tools|tool.?inventory"
         }
       ]
     },
@@ -563,11 +591,14 @@
     }
   },
   "priority": [
-    "R47",
+    "TOOLS",
     "R46",
+    "R47",
     "R4",
+    "APK",
     "R1",
     "R2",
+    "JSMCP",
     "R3",
     "R48",
     "R49",
@@ -611,12 +642,9 @@
     "R39",
     "R41",
     "EXE",
-    "APK",
     "WEB",
     "LICENSE",
-    "JSMCP",
     "R0",
-    "TOOLS",
     "LAB"
   ]
 }

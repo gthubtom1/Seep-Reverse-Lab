@@ -140,15 +140,16 @@ def main(argv=None) -> int:
                 continue
         tools, reason, _ = probe(name, cfg, args.timeout)
         ok = tools is not None
+        warnings = []
         if args.require_eager and tools is not None:
             if not tools:
                 ok, reason = False, "核心 MCP 握手成功但未发现任何工具"
             else:
                 indirect = [tool for tool in tools if effective_exposure(tool, cfg) != "direct"]
                 if indirect:
-                    ok, reason = False, "toolExposure 将核心工具隐藏或改为间接暴露: " + ", ".join(indirect)
+                    warnings.append("已保留用户 toolExposure；以下工具未直接暴露，宿主 active 数需按该配置核对: " + ", ".join(indirect))
         out[name] = {"ok": ok, "count": len(tools or []),
-                     "tools": sorted(tools or []), "reason": reason}
+                     "tools": sorted(tools or []), "reason": reason, "warnings": warnings}
 
     if args.json:
         print(json.dumps({"config": args.config, "servers": out}, ensure_ascii=False, indent=2))
@@ -158,7 +159,9 @@ def main(argv=None) -> int:
         for name, r in out.items():
             if r["ok"]:
                 total += r["count"]
-                print("  %-14s [OK]   %2d 个工具" % (name, r["count"]))
+                print("  %-14s [OK]   发现 %2d 个工具（连接探测）" % (name, r["count"]))
+                for warning in r.get("warnings", []):
+                    print("                        [WARN] " + warning)
                 for i in range(0, len(r["tools"]), 6):
                     print("                        " + ", ".join(r["tools"][i:i + 6]))
             else:

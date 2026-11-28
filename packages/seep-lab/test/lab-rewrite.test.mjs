@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { test } from 'node:test';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync, copyFileSync } from 'node:fs';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createRewriter } from '../lib/lab-rewrite.js';
@@ -14,12 +15,15 @@ function harness(options = {}) {
   const gate = installLabGate(ctx, options);
   const sections = new Map();
   let disposed = false;
-  const agent = { ctx: { inject: (_deps, factory) => {
+  const pending = [];
+  const agent = { inbox: { splice: (target, start, count, messages) => {
+    assert.equal(target, 'next-step'); pending.splice(start, count, ...messages);
+  } }, ctx: { inject: (_deps, factory) => {
     factory({ systemPrompt: { section: (s) => sections.set(s.name, s) } });
     return { dispose: () => { disposed = true; } };
   } } };
   handlers.get('agent/created')({ agent });
-  return { gate, agent, sections, handlers, disposed: () => disposed,
+  return { gate, agent, sections, handlers, pending, disposed: () => disposed,
     async step(messages, decision = { kind: 'enter', messages }) {
       return handlers.get('agent/pre-step')({ agent, messages }, async () => decision);
     } };
@@ -277,6 +281,26 @@ test('official claim order prepares the whole batch; copying it keeps pre-Lab me
   const exiting = await h.propose([nativeUser('lab: hook Kubernetes'), nativeUser('exit lab')]);
   assert.equal(exiting.request.sectionText, '', 'the final claimed command wins before assembly');
   assert.equal(h.gate.snapshot().activeSessions, 0);
+});
+
+test('a mode-race rejection preserves claimed messages in the native inbox without auto-replaying them', async () => {
+  const h = nativeDriver();
+  const input = nativeUser('lab: 检查 Kubernetes');
+  const stale = await h.propose([input], { afterAssembly: () => h.gate.setEnabled(false) });
+  assert.equal(stale.decision.kind, 'reject');
+  assert.deepEqual(h.pending, [input]);
+  assert.equal(h.history.length, 0);
+  const preserved = h.pending.splice(0);
+  const retry = await h.propose(preserved);
+  assert.equal(retry.request.sectionText, '');
+  assert.equal(retry.decision.messages[0].id, input.id);
+  assert.equal(h.pending.length, 0);
+  const stopped = nativeDriver();
+  const signal = new AbortController();
+  await stopped.propose([input], { signal: signal.signal, next: async (messages) => {
+    signal.abort(); return { kind: 'enter', messages };
+  } });
+  assert.deepEqual(stopped.pending, [], 'explicit cancellation must not revive input');
 });
 
 test('official lifecycle rejection, failed assembly, throw and abort leave no committed mode or preview', async () => {
@@ -572,4 +596,86 @@ test('manual all-session switch semantics, reject decisions and disposal remain 
   h.handlers.get('agent/disposed')({ agent: h.agent });
   assert.equal(h.gate.snapshot().sessions, 0);
   assert.equal(h.disposed(), true);
+});
+
+test('idempotent manual setters do not reject native ordinary input or requeue it', async () => {
+  for (const mode of [false, true]) {
+    for (const setter of ['enabled', 'active']) {
+      const h = nativeDriver();
+      if (mode) h.gate.setActive(true);
+      const before = h.gate.snapshot();
+      const result = await h.propose([nativeUser('hello')], { afterAssembly: () => {
+        if (setter === 'enabled') h.gate.setEnabled(true); else h.gate.setActive(mode);
+      } });
+      assert.equal(result.decision.kind, 'enter', `${mode}/${setter}`);
+      assert.equal(result.request.sectionText, mode ? 'discipline' : '');
+      assert.equal(h.pending.length, 0);
+      assert.equal(h.gate.snapshot().forced, before.forced);
+    }
+  }
+});
+
+test('published DSH wiring without the new runtime preserves original mounts and basic Lab commands', async () => {
+  const directory = mkdtempSync(join(tmpdir(), 'seep-old-repository-'));
+  const previous = Object.fromEntries(['DSH_HOME', 'SEEP_WORKBENCH_EVIDENCE'].map(k => [k, process.env[k]]));
+  try {
+    writeFileSync(join(directory, 'package.json'), '{"type":"module"}');
+    mkdirSync(join(directory, 'lib'));
+    for (const name of ['index.js', 'lab-gate.js', 'lab-rewrite.js']) {
+      copyFileSync(fileURLToPath(new URL('../lib/' + name, import.meta.url)), join(directory, 'lib', name));
+    }
+    for (const name of ['schemastery', 'dsh-mcp-client', 'dsh-skill-filesystem', 'dsh-tool-skill']) {
+      const module = join(directory, 'node_modules/@deepseek-ai', name);
+      mkdirSync(module, { recursive: true });
+      writeFileSync(join(module, 'package.json'), '{"type":"module","exports":"./index.js"}');
+      writeFileSync(join(module, 'index.js'), name === 'schemastery'
+        ? 'const chain=new Proxy(()=>chain,{get:()=>chain});export default chain;'
+        : `export const testModule=${JSON.stringify(name)};`);
+    }
+    const repo = join(directory, 'old-repo');
+    for (const relative of ['Tool/mcp/Tool/safe', 'Tool/skill', 'Tool/prompts']) mkdirSync(join(repo, relative), { recursive: true });
+    writeFileSync(join(repo, 'Tool/mcp/seep_mcp_server.py'), '# fixture; not executed');
+    writeFileSync(join(repo, 'Tool/prompts/SYSTEM.md'), 'old discipline');
+    process.env.DSH_HOME = join(directory, 'profile');
+    process.env.SEEP_WORKBENCH_EVIDENCE = join(directory, 'evidence.json');
+    const published = await import(pathToFileURL(join(directory, 'lib/index.js')).href);
+    const rewrite = await import(pathToFileURL(join(directory, 'lib/lab-rewrite.js')).href);
+    assert.equal(rewrite.createRewriter({ repoRoot: repo }).available, false);
+    const calls = [], handlers = new Map(), sections = new Map();
+    const ctx = { on: (name, fn) => handlers.set(name, fn), plugin: (module, options) => calls.push([module.testModule, options]) };
+    const result = published.apply(ctx, { repoRoot: repo, pythonPath: 'python' });
+    assert.equal(result.ok, true);
+    assert.deepEqual(result.mounted, { seep: true, jsReverse: true, skills: true });
+    assert.equal(calls.filter(([name]) => name === 'dsh-mcp-client').length, 2);
+    const agent = { ctx: { inject: (_deps, factory) => {
+      factory({ systemPrompt: { section: s => sections.set(s.name, s) } });
+      return { dispose() {} };
+    } } };
+    handlers.get('agent/created')({ agent });
+    assert.equal(sections.get('seep:lab-discipline').text(), '');
+    let turn = 0;
+    for (const [text, active] of [['lab: ordinary task', true], ['exitlab', false]]) {
+      const message = nativeUser(text);
+      handlers.get('agent/inbox/claimed')({ agent, message, turn: ++turn });
+      assert.equal(sections.get('seep:lab-discipline').text(), active ? 'old discipline' : '');
+      const decision = await handlers.get('agent/pre-step')({ agent, messages: [message], turn, step: 1 },
+        async () => ({ kind: 'enter', messages: [message] }));
+      assert.equal(decision.kind, 'enter');
+      assert.equal(decision.messages[0].content[0].text, text, 'legacy fallback does not rewrite user tasks');
+      handlers.get('agent/status')({ agent, status: 'idle' });
+    }
+    mkdirSync(join(repo, 'Tool/prompts/runtime'), { recursive: true });
+    writeFileSync(join(repo, 'Tool/prompts/runtime/task-normalizer.cjs'), 'throw new Error("fixture: invalid optional runtime")');
+    const fallback = rewrite.createRewriter({ repoRoot: repo });
+    assert.equal(fallback.available, false);
+    assert.equal(fallback.normalizeInput('lab: ordinary task').active, true);
+    const retained = published.apply(ctx, { repoRoot: repo, pythonPath: 'python' });
+    assert.equal(retained.ok, true, 'a broken new input resource cannot disable original MCP and skill mounts');
+    assert.deepEqual(retained.mounted, { seep: true, jsReverse: true, skills: true });
+  } finally {
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

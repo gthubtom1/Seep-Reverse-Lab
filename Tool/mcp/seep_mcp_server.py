@@ -253,6 +253,7 @@ def _run_process(cmd, cwd=None, timeout=60):
     if state and state[0].is_set():
         raise RuntimeError("Tool request cancelled")
     started = time.monotonic()
+    partial = None
     with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
                           stderr=subprocess.PIPE, cwd=cwd, text=True,
                           encoding="utf-8", errors="replace",
@@ -263,12 +264,20 @@ def _run_process(cmd, cwd=None, timeout=60):
                     raise RuntimeError("Tool request cancelled")
                 remaining = timeout - (time.monotonic() - started)
                 if remaining <= 0:
-                    raise subprocess.TimeoutExpired(cmd, timeout)
+                    raise subprocess.TimeoutExpired(cmd, timeout,
+                                                    output=getattr(partial, "output", None),
+                                                    stderr=getattr(partial, "stderr", None))
                 try:
                     out, err = proc.communicate(timeout=min(0.25, remaining))
                     return subprocess.CompletedProcess(cmd, proc.returncode, out, err)
-                except subprocess.TimeoutExpired:
+                except subprocess.TimeoutExpired as exc:
+                    partial = exc
                     continue
+        except subprocess.TimeoutExpired as exc:
+            _stop_process(proc)
+            out, err = proc.communicate()
+            exc.output, exc.stderr = out, err
+            raise
         finally:
             if proc.poll() is None:
                 try:
@@ -299,12 +308,19 @@ def _tool():
                 with anyio.fail_after(TOOL_DEADLINE):
                     async with anyio.create_task_group() as group:
                         group.start_soon(progress)
+                        failure = None
                         try:
                             result = await anyio.to_thread.run_sync(
                                 functools.partial(fn, *args, **kwargs), abandon_on_cancel=True)
+                        except Exception as exc:
+                            failure = exc
                         finally:
                             stopped.set()
                             group.cancel_scope.cancel()
+                    # Raise outside the task group so FastMCP reports the actual
+                    # command diagnostic instead of an opaque ExceptionGroup.
+                    if failure is not None:
+                        raise failure
                     if isinstance(result, str) and result.startswith("[ERROR"):
                         raise RuntimeError(result)
                     return result
@@ -318,21 +334,40 @@ def _tool():
     return register
 
 
+class CommandExecutionError(RuntimeError):
+    """A command failure must never be passed to success-only filters."""
+    def __init__(self, message, *, command, returncode=None, timeout=None, stdout="", stderr=""):
+        self.command = list(command)
+        self.returncode = returncode
+        self.timeout = timeout
+        self.stdout = stdout or ""
+        self.stderr = stderr or ""
+        # Keep original streams as attributes; bound the model-facing diagnostic.
+        diagnostic = "\n".join(str(value)[-4000:] for value in (stdout, stderr) if value)
+        super().__init__(f"[ERROR]: {message}" + (f"\n{diagnostic}" if diagnostic else ""))
+
+
 def _run_cmd(cmd: List[str], cwd: Optional[str] = None, timeout: int = 60) -> str:
-    """运行外部命令并返回标准输出或捕获错误"""
+    """Return successful output only; propagate typed failures before formatting."""
     try:
         proc = _run_process(cmd, cwd=cwd, timeout=timeout)
-        out = (proc.stdout or "").strip()
-        err = (proc.stderr or "").strip()
-        if proc.returncode != 0:
-            return f"[ERROR code {proc.returncode}]: {out}\n{err}"
-        if out and err:
-            return f"{out}\n[STDERR]: {err}"
-        return out or err or "[Success, no output]"
-    except subprocess.TimeoutExpired:
-        return f"[ERROR]: Command timed out after {timeout} seconds."
-    except Exception as e:
-        return f"[ERROR]: Exception executing command: {str(e)}"
+    except subprocess.TimeoutExpired as exc:
+        raise CommandExecutionError(f"Command timed out after {timeout} seconds.",
+                                    command=cmd, timeout=timeout,
+                                    stdout=exc.output, stderr=exc.stderr) from exc
+    except Exception as exc:
+        raise CommandExecutionError(f"Exception executing command: {exc}", command=cmd) from exc
+    out = (proc.stdout or "").strip()
+    err = (proc.stderr or "").strip()
+    if proc.returncode != 0:
+        raise CommandExecutionError(f"Command exited with code {proc.returncode}", command=cmd,
+                                    returncode=proc.returncode, stdout=out, stderr=err)
+    if Path(str(cmd[0])).stem.lower() in {"radare2", "r2", "rabin2"} and re.search(r"(?m)^(?:ERROR|FATAL):", err + "\n" + out):
+        raise CommandExecutionError("Binary tool reported an error despite exit code 0", command=cmd,
+                                    returncode=proc.returncode, stdout=out, stderr=err)
+    if out and err:
+        return f"{out}\n[STDERR]: {err}"
+    return out or err or "[Success, no output]"
 
 def _clean_r2_output(text: str) -> str:
     """移除 ANSI 颜色控制字符"""
@@ -411,15 +446,24 @@ def seep_status(verify: bool = False) -> str:
     """
     java_path = _find_java()
     java_ver = "NOT FOUND (JDK 17 LTS recommended)"
+    probe_errors = {}
     if java_path:
-        out = _run_cmd([java_path, "-version"])
-        first_line = out.splitlines()[0] if out else "Found"
-        java_ver = f"{java_path} ({first_line})"
+        try:
+            out = _run_cmd([java_path, "-version"])
+            first_line = out.splitlines()[0] if out else "Found"
+            java_ver = f"{java_path} ({first_line})"
+        except CommandExecutionError as exc:
+            probe_errors["java_runtime"] = str(exc)
+            java_ver = f"{java_path} (version probe failed)"
 
     r2_ver = "NOT FOUND"
     if os.path.isfile(R2_EXE):
-        out = _run_cmd([R2_EXE, "-v"])
-        r2_ver = out.splitlines()[0] if out else "Ready"
+        try:
+            out = _run_cmd([R2_EXE, "-v"])
+            r2_ver = out.splitlines()[0] if out else "Ready"
+        except CommandExecutionError as exc:
+            probe_errors["radare2_suite"] = str(exc)
+            r2_ver = "version probe failed"
 
     jadx_status = "Ready (Batch/Jar present)" if os.path.isfile(JADX_BAT) else "Missing"
     apktool_status = "Ready (Jar present)" if os.path.isfile(APKTOOL_JAR) else "Missing"
@@ -455,9 +499,10 @@ def seep_status(verify: bool = False) -> str:
         "base_directory": BASE_DIR,
         "platform_boundaries": platform_boundaries,
         "external_tools": _external_tool_report(verify=verify),
+        "probe_errors": probe_errors,
         "components": {
             "radare2_suite": {
-                "status": "Ready" if os.path.isfile(R2_EXE) else "Missing",
+                "status": "Degraded" if "radare2_suite" in probe_errors else "Ready" if os.path.isfile(R2_EXE) else "Missing",
                 "binary": R2_EXE,
                 "version": r2_ver
             },
@@ -470,7 +515,7 @@ def seep_status(verify: bool = False) -> str:
                 "path": APKTOOL_JAR
             },
             "java_runtime": {
-                "status": "Ready" if java_path else "Not Installed / Not in PATH",
+                "status": "Degraded" if "java_runtime" in probe_errors else "Ready" if java_path else "Not Installed / Not in PATH",
                 "detail": java_ver
             },
             "reverselab_knowledge_base": {
@@ -650,7 +695,17 @@ def seep_r2_disasm(
 
     # 获取完整反汇编
     cmd = f"aaa; pdf @ {target}"
-    out = _run_cmd([R2_EXE, "-q", "-e", "scr.color=0", "-c", cmd, os.path.abspath(binary_path)], timeout=60)
+    try:
+        out = _run_cmd([R2_EXE, "-q", "-e", "scr.color=0", "-c", cmd, os.path.abspath(binary_path)], timeout=60)
+    except CommandExecutionError as exc:
+        # A raw address need not belong to a recognized function. Preserve the
+        # documented pd fallback only for that specific r2 diagnostic, never
+        # for timeouts, cancellation, bad symbols or other analysis errors.
+        if (exc.returncode == 0 and re.fullmatch(r"0x[0-9a-fA-F]+", target)
+                and re.search(r"Cannot find function|No function at", str(exc))):
+            out = ""
+        else:
+            raise
     cleaned = _clean_r2_output(out)
     output_lines = [l for l in cleaned.splitlines() if not l.startswith("INFO:") and not l.startswith("WARN:")]
 
@@ -1014,7 +1069,7 @@ def seep_r2_xrefs(
 
     if total > limit:
         result_lines.append(f"... [已截断，剩余 {total - limit} 条未展示 | 增大 limit 或用 filter_name 缩小目标范围]"
-                            f"\n模块来源分布小计: {dict(list({l.split()[2] if len(l.split())>2 else '?' for l in lines}))[:3]}"
+                            f"\n引用类型采样: {sorted({l.split()[2] if len(l.split()) > 2 else '?' for l in lines})[:3]}"
         )
 
     return "\n".join(result_lines)
@@ -1260,9 +1315,15 @@ def seep_android_toolbox() -> str:
     status = _android_toolbox_status()
     devices = ""
     adb = status.get("adb")
+    device_probe_error = None
     if adb:
-        devices = _run_cmd([adb, "devices"], timeout=20)
+        try:
+            devices = _run_cmd([adb, "devices"], timeout=20)
+        except CommandExecutionError as exc:
+            device_probe_error = str(exc)
+            devices = "adb device probe failed"
     payload = {
+        "device_probe_error": device_probe_error,
         "toolbox_root": ANDROID_TOOLBOX_DIR,
         "tools": {k: ({"ready": bool(v), "path": v or "—"}) for k, v in status.items()},
         "ready_count": sum(1 for v in status.values() if v),

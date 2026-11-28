@@ -128,7 +128,7 @@ test('Pi exit and session reset stop normalization, including RPC input', async 
   assert.equal((await h.input('hook Kubernetes')).action, 'continue');
 });
 
-test('Pi defers streaming entry and following human input to separate settled run boundaries', async () => {
+test('Pi defers mode entry but leaves ordinary streaming input with the host', async () => {
   for (const streamingBehavior of ['steer', 'followUp']) {
     const h = harness();
     await h.start();
@@ -141,7 +141,7 @@ test('Pi defers streaming entry and following human input to separate settled ru
     assert.equal(h.entries.length, 0);
     assert.equal(h.sent.length, 0);
     assert.equal(await h.handlers.get('before_agent_start')({ systemPrompt: 'Native' }, h.ctx), undefined);
-    assert.deepEqual(await h.input('继续，输出 JSON', { streamingBehavior }), { action: 'handled' });
+    assert.deepEqual(await h.input('继续，输出 JSON', { streamingBehavior }), { action: 'continue' });
     assert.equal(h.handlers.has('agent_end'), false, 'low-level agent_end must not drain the queue');
     await h.settle();
     assert.equal(h.sent.length, 1);
@@ -153,9 +153,7 @@ test('Pi defers streaming entry and following human input to separate settled ru
     assert.equal((await h.input(h.sent[0][0].text, { source: 'extension', images })).action, 'continue');
     h.setBusy();
     await h.settle();
-    assert.equal(h.sent.length, 2);
-    assert.equal(normalizer.originalTask(h.sent[1]), '继续，输出 JSON');
-    assert.deepEqual(new Set(h.entries.at(-1).data.domains.map((d) => d.id)), new Set(['R23', 'R26']));
+    assert.equal(h.sent.length, 1, 'ordinary steering/follow-up is never replayed as a new run');
   }
 });
 
@@ -190,16 +188,17 @@ test('Pi busy startup also defers transitions, while same-mode commands and exte
   assert.equal(h.sent.length, 1, 'same-mode task should remain ordinary steering');
 });
 
-test('Pi keeps several streaming switches and their follow-up in FIFO order with one mode per run', async () => {
+test('Pi orders deferred mode switches without intercepting ordinary steering', async () => {
   const h = harness();
   await h.start();
   await h.input('lab: Kubernetes');
   h.setBusy();
-  for (const text of ['exit lab', 'lab: 数字取证', '继续']) {
+  for (const text of ['exit lab', 'lab: 数字取证']) {
     assert.equal((await h.input(text, { streamingBehavior: 'steer' })).action, 'handled');
   }
+  const nativeInput = await h.input('继续', { streamingBehavior: 'steer' });
+  assert.notEqual(nativeInput.action, 'handled');
   assert.equal(h.sent.length, 0);
-  assert.ok(h.notices.slice(-3).every(([message]) => /仍保持 Lab模式/.test(message)));
   await h.settle();
   assert.deepEqual(h.sent, ['[实验工作环境已关闭]']);
   assert.equal(await h.handlers.get('before_agent_start')({ systemPrompt: 'Native' }, h.ctx), undefined);
@@ -209,9 +208,7 @@ test('Pi keeps several streaming switches and their follow-up in FIFO order with
   assert.match((await h.handlers.get('before_agent_start')({ systemPrompt: 'Native' }, h.ctx)).systemPrompt, /## 多领域调度与分类/);
   h.setBusy();
   await h.settle();
-  assert.equal(normalizer.originalTask(h.sent[2]), '继续');
-  assert.deepEqual(h.entries.at(-1).data.domains.map((domain) => domain.id), ['R25']);
-  assert.equal(h.sent.length, 3);
+  assert.equal(h.sent.length, 2, 'only explicit mode transitions are deferred');
 });
 
 test('Pi resets deferred inputs on session replacement and shutdown', async () => {
@@ -247,4 +244,43 @@ test('Pi tree navigation clears departed domain memory and preserves the session
   await h.input('检查源码');
   assert.equal((await h.input('继续')).action, 'transform');
   assert.deepEqual(h.entries.at(-1).data.domains.map((d) => d.id), ['R26']);
+});
+
+test('Pi never replays a deferred command onto a different tree branch', async () => {
+  const h = harness(); await h.start(); h.setBusy();
+  await h.input('lab: 检查 Kubernetes', { streamingBehavior: 'followUp' });
+  h.handlers.get('session_tree')({ oldLeafId: 'old', newLeafId: 'new' }, h.ctx);
+  await h.settle();
+  assert.deepEqual(h.sent, []);
+  assert.equal(await h.handlers.get('before_agent_start')({ systemPrompt: 'Native' }, h.ctx), undefined);
+});
+
+test('native context retains technical text and never injects an extra skill dispatcher', async () => {
+  const h = harness(); await h.start();
+  const messages = [{ role: 'user', content: 'exe-reverse/SKILL.md Tool/scripts/case-init.ps1 --filter cdk' },
+    { role: 'toolResult', content: [{ type: 'text', text: 'ERROR: Command timed out. sym.license_use-policy).' }] }];
+  const expected = structuredClone(messages);
+  assert.deepEqual((await h.handlers.get('context')({ messages }, h.ctx)).messages, expected);
+  await h.input('lab: 分析 Windows EXE');
+  const result = await h.handlers.get('before_agent_start')({ systemPrompt: 'Native' }, h.ctx);
+  assert.match(result.systemPrompt, /先读取 `softseep\/SKILL.md`/);
+  assert.equal(result.message, undefined);
+  assert.deepEqual((await h.handlers.get('context')({ messages }, h.ctx)).messages, expected);
+  assert.equal(h.entries.some((entry) => entry.type === 'seep:skill-load'), false);
+});
+
+test('Pi cancellation discards deferred mode commands without sending or applying them', async () => {
+  for (const initialLab of [false, true]) {
+    const h = harness();
+    await h.start();
+    if (initialLab) await h.input('lab:');
+    h.setBusy();
+    assert.equal((await h.input(initialLab ? 'exitlab' : 'lab: hook sample.exe')).action, 'handled');
+    await h.settle({ aborted: true });
+    assert.deepEqual(h.sent, []);
+    await h.settle({ aborted: false });
+    assert.deepEqual(h.sent, [], 'cancelled commands cannot replay on a later settlement');
+    const before = await h.handlers.get('before_agent_start')({ systemPrompt: 'native' }, h.ctx);
+    assert.equal(Boolean(before), initialLab, 'cancelled commands cannot change Lab state');
+  }
 });

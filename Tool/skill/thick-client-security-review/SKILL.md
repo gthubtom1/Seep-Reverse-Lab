@@ -6,9 +6,15 @@ description: 分析 Electron/Qt/.NET/原生桌面客户端的安装包、IPC、�
 
 # 桌面厚客户端逆向与安全测试
 
+## 与原总控衔接
+
+先由 `softseep` 判型；已完成判型的子任务沿用现有范围，不重复询问。若命中原 Windows、Android、许可或 JS 专业链，先沿用该链的桥接、质量门、工具优先级与回退；本入口补充专业方法，不替代原交付和验证流程。文中 CLI 是可用路线示例，实际执行仍优先使用适用且已暴露的 MCP。
+
+Windows PE 与 .NET 层先衔接 [原 Windows 桥接](../softseep/references/windows-deep.md)；客户端许可任务保留 [原许可路线](../softseep/references/license-validation.md)，再补本入口的 IPC、存储和更新链。
+
 ## 触发与入口
 
-分析 Electron/Qt/.NET/原生桌面客户端的安装包、IPC、存储、网络和更新信任链，实施测试并定位修复。 从 softseep 的领域分派进入，也可直接按本入口处理领域子任务；复用当前样本身份、任务范围与已有记录。
+分析 Electron/Qt/.NET/原生桌面客户端的安装包、IPC、存储、网络和更新信任链，实施测试并定位修复。 从 softseep 的领域分派进入；在总控已完成判型后按本入口处理领域子任务，复用当前样本身份、任务范围与已有记录。
 
 ## 必需输入
 

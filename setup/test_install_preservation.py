@@ -158,6 +158,20 @@ for line in sys.stdin:
         runtime_receipt = json.loads((self.agent / '.seep-runtime-manifest.json').read_text(encoding='utf-8'))
         self.assertNotIn('personal-note.txt', runtime_receipt['files'])
 
+    @unittest.skipUnless(POWERSHELL, 'PowerShell unavailable')
+    def test_missing_mcp_runtime_stops_before_any_profile_write(self):
+        entry = self.root / 'setup/install-pi.ps1'
+        source = entry.read_text(encoding='utf-8-sig')
+        self.assertEqual(source.count('$seepPython = Resolve-SeepPython'), 1)
+        # Inject only the runtime discovery result in this isolated installer.
+        entry.write_text(source.replace('$seepPython = Resolve-SeepPython', '$seepPython = $null'), encoding='utf-8-sig')
+        before = self.profile_snapshot()
+        result = subprocess.run([POWERSHELL, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+                                 str(entry), '-SkipPackages', '-SkipHostUi'], env=self.env,
+                                capture_output=True, timeout=30)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.profile_snapshot(), before)
+
     def assert_preserved(self, legacy=False):
         for relative, old in [
             ('skills/source-code-audit/old-managed-reference.md', 'previous managed reference\n'),

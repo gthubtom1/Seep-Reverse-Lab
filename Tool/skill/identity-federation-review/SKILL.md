@@ -6,6 +6,10 @@ description: "SSO、授权码/PKCE、state/nonce、SAML 签名覆盖、多租户
 
 # SAML/OIDC/OAuth 联邦身份测试
 
+## 与原总控衔接
+
+先由 `softseep` 判型；已完成判型的子任务沿用现有范围，不重复询问。若命中原 Windows、Android、许可或 JS 专业链，先沿用该链的桥接、质量门、工具优先级与回退；本入口补充专业方法，不替代原交付和验证流程。文中 CLI 是可用路线示例，实际执行仍优先使用适用且已暴露的 MCP。
+
 ## 触发与输入
 
 用于：SSO、授权码/PKCE、state/nonce、SAML 签名覆盖、多租户 issuer 与账号绑定。

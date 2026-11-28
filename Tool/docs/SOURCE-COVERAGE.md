@@ -2,7 +2,7 @@
 
 > 由 canonical catalog 的 `legacyInventory` 自动生成。
 
-源提交：`2d84c02d1387d78cbd735d53fa1395757539bd23`。逐项覆盖旧库的 55 个技能目录，映射至当前 54 个不同技能。
+源提交：`2d84c02d1387d78cbd735d53fa1395757539bd23`。逐项列出旧库的 55 个技能目录，入口映射至当前 54 个不同技能。
 旧根路由器由原版 softseep 承接；reconstruction 与 Craft 共用双路线重建技能。
 这里记录能力入口映射与旧入口摘要；迁入的具体方法、参考、脚本和限制以各域 PROVENANCE 为准。保留原版核心时不声称逐字复制旧二开文件。
 
@@ -63,5 +63,14 @@
 | `webseep` | [webseep](../skill/webseep/SKILL.md) | WEB | retained current core | `cfe0e4449d014122efc3fb979ec50ac07c93431d05b28f021df2dbb6e77e56f8` |
 | `wifi-wireless` | [wireless-config-review](../skill/wireless-config-review/SKILL.md) | R29 | integrated | `58255d2b0d539bf32b1e83fe38a305f615a55c9f72275fa22ec41d10a67bd981` |
 | `windows-ad` | [windows-ad-security-review](../skill/windows-ad-security-review/SKILL.md) | R24 | integrated | `b28fa68a844bf53221eb1bb66fb3888ec6c43c3bb9d54dd50c08ef117893928e` |
+
+## 原占位入口与实际能力边界
+
+基线中存在路由名，不代表基线已包含对应专业实现；映射到新技能也不证明功能范围等价。
+
+- `R10`：基线路由指向 attack-chain/SKILL.md，但基线未包含该技能；当前入口提供演练编排和检测验收，不声称完整实施能力等价。超出当前范围的交付须如实记为未覆盖，不能用替代活动算完成。
+- `R16`：基线路由指向 patch-diff-exploit/SKILL.md，但基线未包含该技能；当前入口提供补丁差分、本地根因与修复回归，不把入口映射当作旧名称全部交付能力已实现。
+- `R18`：基线路由指向 edr-bypass-re/SKILL.md，但基线未包含该技能；当前入口提供端点检测与遥测证据复核，不声称与旧占位名称能力等价，也不把检测结果当作对抗验证完成。
+
 
 本机工具库存保留为 `local-tools` 独立入口，与原工具注册表、解析器及领域工具检查互补。库存不会随仓库分发，未启动的软件不标为已实测。
