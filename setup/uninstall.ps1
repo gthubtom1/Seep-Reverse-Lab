@@ -83,6 +83,7 @@ function Read-JsonFile([string]$path) {
 # ---------------------------------------------------------------------------
 # 技能、入口和 runtime 的归属由 verify-domain-deployment.py 核验。
 
+# 历史卸载兼容表（不是新安装默认清单）；更新不会调用卸载器。
 $WorkbenchPackages = @(
     'npm:pi-open-tui', 'npm:pi-web-access', 'npm:@juicesharp/rpiv-todo',
     'npm:@narumitw/pi-btw', 'npm:@narumitw/pi-plan-mode', 'npm:@narumitw/pi-usage',

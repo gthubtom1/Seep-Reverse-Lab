@@ -36,7 +36,7 @@ class InstallerPreservationTests(unittest.TestCase):
         self.agent = self.base / 'isolated agent'
         (self.root / 'setup').mkdir(parents=True)
         for name in ['install-pi.ps1', 'install.sh', 'verify-domain-deployment.py',
-                     'mcp-merge.py', 'probe-mcp.py', 'generate-configs.py', 'tool-registry.json']:
+                     'mcp-merge.py', 'probe-mcp.py', 'pi-packages.py', 'pi-packages.json', 'generate-configs.py', 'tool-registry.json']:
             shutil.copy2(ROOT / 'setup' / name, self.root / 'setup' / name)
         shutil.copytree(ROOT / 'Tool/prompts', self.root / 'Tool/prompts')
         catalog = {'schema': 1, 'domains': [{'id': 'R26', 'name': 'source-code-audit',
@@ -106,11 +106,11 @@ for line in sys.stdin:
   if ($Destination -like '*backup-*') { Write-Host 'synthetic backup failure'; throw 'synthetic backup failure' }
   Microsoft.PowerShell.Management\\Copy-Item @PSBoundParameters
 }
-& '""" + entry + "' -SkipPackages"
+& '""" + entry + "' -SkipPackages -SkipHostUi"
                 command = [POWERSHELL, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-Command', script]
             else:
                 command = [POWERSHELL, '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
-                           str(self.root / 'setup/install-pi.ps1'), '-SkipPackages']
+                           str(self.root / 'setup/install-pi.ps1'), '-SkipPackages', '-SkipHostUi']
         else:
             self.env['SEEP_AGENT_DIR'] = shell_path(self.agent)
             self.env['PI_CODING_AGENT_DIR'] = shell_path(self.agent)
@@ -121,7 +121,7 @@ for line in sys.stdin:
                 put(injection, 'cp() { case "$*" in *backup-install-*) echo "synthetic backup failure" >&2; return 75;; esac; command cp "$@"; }\n')
                 self.env['BASH_ENV'] = shell_path(injection)
             command = [BASH, shell_path(self.root / 'setup/install.sh'), '--skip-python',
-                       '--skip-capabilities', '--skip-dsh', '--non-interactive']
+                       '--skip-capabilities', '--skip-dsh', '--skip-packages', '--skip-host-ui', '--non-interactive']
         result = subprocess.run(command, env=self.env, capture_output=True, encoding='utf-8',
                                 errors='replace', timeout=45)
         if rejected_paths:
@@ -211,6 +211,34 @@ for line in sys.stdin:
                     put(path, text)
                     self.install(platform, rejected_paths=(relative,))
             path.write_bytes(original)
+
+    def assert_package_defaults(self, platform, existing):
+        defaults = json.loads((ROOT / 'setup/pi-packages.json').read_text(encoding='utf8'))
+        retired = ['npm:pi-open-tui', 'npm:pi-web-access', 'npm:@narumitw/pi-usage',
+                   'npm:@smoose/pi-themes', 'npm:@juicesharp/rpiv-ask-user-question']
+        locals_ = [f'plugin-src/agent-plugins/plugins/pi/local-{index}' for index in range(5)]
+        original = {'packages': defaults + retired + locals_ if existing else [],
+                    'theme': 'personal-theme', 'custom': {'keep': True}}
+        put(self.agent / 'settings.json', json.dumps(original))
+        self.install(platform)
+        actual = json.loads((self.agent / 'settings.json').read_text(encoding='utf-8-sig'))
+        self.assertEqual(actual, original if existing else {**original, 'packages': defaults})
+
+    @unittest.skipUnless(POWERSHELL, 'PowerShell not available')
+    def test_powershell_fresh_seven_defaults(self):
+        self.assert_package_defaults('powershell', existing=False)
+
+    @unittest.skipUnless(BASH, 'Bash not available')
+    def test_bash_fresh_seven_defaults(self):
+        self.assert_package_defaults('bash', existing=False)
+
+    @unittest.skipUnless(POWERSHELL, 'PowerShell not available')
+    def test_powershell_preserves_all_previous_and_local_packages(self):
+        self.assert_package_defaults('powershell', existing=True)
+
+    @unittest.skipUnless(BASH, 'Bash not available')
+    def test_bash_preserves_all_previous_and_local_packages(self):
+        self.assert_package_defaults('bash', existing=True)
 
     @unittest.skipUnless(POWERSHELL, 'PowerShell not available')
     def test_powershell_rejects_local_conflicts_in_place(self):

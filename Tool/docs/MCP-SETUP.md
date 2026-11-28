@@ -66,7 +66,7 @@ MCP（工具层）           →  给 agent「实际干活的手」
      · <IDA_ROOT>   → 自动探测（D:\Tool\IDA Pro / C:\Program Files\IDA Pro / C:\IDA Pro）
      · <IDA_PYTHON> → 探测到的 IDA Python
      · playwright token → 需你自填（不用浏览器自动化可留空）
-6. 写 settings.json（12 个 pi packages）
+6. 保留式合并 settings.json（共享清单中的 7 个默认 pi packages，既有包不删除）
 7. 执行 pi update --extensions
 ```
 

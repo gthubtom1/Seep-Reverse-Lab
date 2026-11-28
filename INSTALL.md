@@ -93,7 +93,13 @@ python3 -m venv ~/.pi/agent/seep-venv
 powershell -File setup/install-pi.ps1
 ```
 
-它会先**备份** `~/.pi/agent`，再逐项合并。加上 `-SkipPackages` 可跳过 npm 依赖检查。
+它会先**备份** `~/.pi/agent`，再逐项合并。加上 `-SkipPackages` 可跳过 npm 扩展更新；Bash 对应 `--skip-packages`。
+
+### 默认插件与列表名称
+
+首次部署默认加入 **7 个插件**，按原顺序保留：`rpiv-todo`、`pi-btw`、`pi-plan-mode`、`pi-mcp-extension`、`pi-tool-display`、`pi-playwright`、`pi-goal-x`。完整安装标识见 `setup/pi-packages.json`，Windows 与 Bash 共用该清单；更新只补缺失项，保留已有插件、版本锁定、资源过滤及其他配置，也保留本地 `plugin-src/...` 插件。
+
+Pi Web 的名称展示由界面组件决定。安装器检测到已核验的 Pi Web 0.19.0 时，会应用显示适配：列表用短名称，同名时补充作者；完整来源仍用于详情、悬浮提示和安装/更新。该适配有摘要校验和备份，未知版本保留原样并明确提示；无需联网构建。`-SkipHostUi`（Bash：`--skip-host-ui`）可跳过；非标准安装位置可用 `SEEP_PI_WEB_ROOT` 指定。更换电脑可重复执行，详见 [Pi 插件配置与显示适配](MANUAL/PI-PLUGINS.md)。
 
 ### 怎么验
 

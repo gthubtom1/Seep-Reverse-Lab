@@ -37,12 +37,14 @@ AGENT_DIR="${SEEP_AGENT_DIR:-$HOME/.pi/agent}"
 GREEN="\033[1;32m"; RED="\033[1;31m"; YELLOW="\033[1;33m"
 CYAN="\033[1;36m"; WHITE="\033[1;37m"; GRAY="\033[0;37m"; RESET="\033[0m"
 
-SKIP_PYTHON=0; SKIP_PI=0; SKIP_CAPABILITIES=0; WITH_TOOLS=0; NON_INTERACTIVE=0; SKIP_DSH=0; DSH_SKILLS=all
+SKIP_HOST_UI=0; SKIP_PACKAGES=0; SKIP_PYTHON=0; SKIP_PI=0; SKIP_CAPABILITIES=0; WITH_TOOLS=0; NON_INTERACTIVE=0; SKIP_DSH=0; DSH_SKILLS=all
 
 while [ $# -gt 0 ]; do
     case "$1" in
         --skip-python)       SKIP_PYTHON=1; shift ;;
         --skip-pi)           SKIP_PI=1; shift ;;
+        --skip-packages)     SKIP_PACKAGES=1; shift ;;
+        --skip-host-ui)      SKIP_HOST_UI=1; shift ;;
         --skip-capabilities) SKIP_CAPABILITIES=1; shift ;;
         --with-tools)        WITH_TOOLS=1; shift ;;
         --non-interactive)   NON_INTERACTIVE=1; shift ;;
@@ -287,6 +289,18 @@ if [ "$SKIP_PI" = 0 ]; then
             cp "$f" "$AGENT_DIR/extensions/" && ok "extension: $(basename "$f")"
         done
     fi
+    if ! "$PY_BIN" "$SCRIPT_DIR/pi-packages.py" --target "$AGENT_DIR/settings.json"; then
+        err "settings.json 同步失败，停止部署"
+        exit 1
+    fi
+    ok "已合并 7 个默认插件；既有插件与额外字段保留"
+    if [ "$SKIP_PACKAGES" = 0 ] && command -v pi >/dev/null 2>&1; then
+        if PI_CODING_AGENT_DIR="$AGENT_DIR" pi update --extensions; then
+            ok "Pi 扩展包已更新"
+        else
+            warn "Pi 扩展更新失败，可稍后执行 pi update --extensions"
+        fi
+    fi
 else
     step "5/7  同步技能 / 提示词 / 扩展（已跳过 --skip-pi）"
 fi
@@ -380,6 +394,8 @@ if [ "$SKIP_PI" = 0 ]; then
     if ! "$PY_BIN" "$SCRIPT_DIR/verify-domain-deployment.py" --root "$ROOT" --agent-dir "$AGENT_DIR" --record-install; then
         err "Pi 宿主部署核验失败；源文件变更中时请待迁移完成后重试"
         FAILED+=("pi-deployment")
+    elif [ "$SKIP_HOST_UI" = 0 ]; then
+        "$PY_BIN" "$SCRIPT_DIR/pi-web-display.py" --auto --apply
     fi
 fi
 

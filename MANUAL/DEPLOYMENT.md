@@ -320,7 +320,7 @@ powershell -ExecutionPolicy Bypass -File .\setup\uninstall.ps1
 | 工作台写入的 `AGENTS.md` / `SYSTEM.md` | `sessions/` / `logs/` |
 | `extensions/*.ts` | **你自己添加的** Skill |
 | `mcp.json` 中的 `seep` / `js-reverse` / `playwright` | **你自己添加的** MCP 条目（如 `ida`、`x64dbg`） |
-| `settings.json` 中工作台加入的 12 个 packages | `settings.json` 的其他字段与你自装的包 |
+| 显式卸载时处理的工作台默认包（兼容历史 12 个；当前默认 7 个） | `settings.json` 的其他字段与你自装的包 |
 | `seep-system.md` / `seep-agents` 相关文件 | 你自己的 `backup-*` 备份目录 |
 
 > MCP 条目采取**外科手术式**判定：只有 `args` 确实指向工作台组件

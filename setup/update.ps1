@@ -8,7 +8,7 @@
     1. 记录当前版本与用户自有数据指纹（用于事后校验零丢失）
     2. 自动探测代理并 git pull 拉取最新代码
     3. 对比版本，打印 CHANGELOG 变更说明
-    4. 调用 install.ps1 做幂等增量同步（Skill / 提示词 / 扩展 / MCP 配置）
+    4. 通过 install.ps1 / install-pi.ps1 使用共享 pi-packages.json（只增补、不删包）做幂等增量同步（Skill / 提示词 / 扩展 / MCP 配置）
     5. 校验用户自有数据未被覆盖
     6. 跑官方基准自检并输出更新报告
 
@@ -40,7 +40,7 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $ScriptDir
-$AgentDir  = Join-Path $env:USERPROFILE '.pi\agent'
+$AgentDir  = if ($env:SEEP_AGENT_DIR) { $env:SEEP_AGENT_DIR } else { Join-Path $env:USERPROFILE '.pi\agent' }
 $VersionFile = Join-Path $Root 'VERSION'
 $ChangeLogFile = Join-Path $Root 'CHANGELOG.md'
 $McpJson   = Join-Path $AgentDir 'mcp.json'

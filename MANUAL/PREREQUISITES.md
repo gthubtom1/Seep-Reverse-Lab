@@ -34,7 +34,7 @@
 | playwright-mcp | `npm i @playwright/mcp` |
 | js-reverse-mcp | 源码 + `npm install && npm run build` |
 | ida-pro-mcp | `pip install ida-pro-mcp` |
-| pi 扩展包（12 个） | `pi update --extensions` |
+| pi 扩展包（7 个默认，既有包保留） | `pi update --extensions` |
 
 ---
 

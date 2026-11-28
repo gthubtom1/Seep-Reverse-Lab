@@ -10,7 +10,8 @@
 #>
 [CmdletBinding()]
 param(
-    [switch]$SkipPackages
+    [switch]$SkipPackages,
+    [switch]$SkipHostUi
 )
 
 $ErrorActionPreference = 'Continue'
@@ -256,52 +257,25 @@ Write-Ok "mcp.json 已增量合并完成（保护已有第三方配置，UTF-8 �
 
 # ---------------------------------------------------------------- 5. settings.json (增量合并 packages)
 $dstSettings = Join-Path $AgentDir 'settings.json'
-$packages = @(
-    'npm:pi-open-tui',
-    'npm:pi-web-access',
-    'npm:@juicesharp/rpiv-todo',
-    'npm:@narumitw/pi-btw',
-    'npm:@narumitw/pi-plan-mode',
-    'npm:@narumitw/pi-usage',
-    'npm:pi-mcp-extension',
-    'npm:@smoose/pi-themes',
-    'npm:pi-tool-display',
-    'npm:@juicesharp/rpiv-ask-user-question',
-    'npm:pi-playwright',
-    'npm:pi-goal-x'
-)
-
-$settings = [PSCustomObject]@{}
-if (Test-Path $dstSettings) {
-    try {
-        $rawSet = [System.IO.File]::ReadAllText($dstSettings, (New-Object System.Text.UTF8Encoding($false, $true)))
-        # 同上：必须用序数/字符比较，避免文化敏感比较误判 BOM
-        if ($rawSet.Length -gt 0 -and [int]$rawSet[0] -eq 0xFEFF) { $rawSet = $rawSet.Substring(1) }
-        $settings = $rawSet | ConvertFrom-Json
-    } catch {
-        Write-Warn '现有 settings.json 无法读取或解析，保留原文件并停止同步。'
-        exit 1
-    }
-}
-
-$currentPackages = @()
-if ($settings.packages) { $currentPackages = @($settings.packages) }
-foreach ($pkg in $packages) {
-    if ($currentPackages -notcontains $pkg) { $currentPackages += $pkg }
-}
-
-$settings | Add-Member -NotePropertyName 'packages' -NotePropertyValue $currentPackages -Force
-$finalSettingsJson = $settings | ConvertTo-Json -Depth 10
-[System.IO.File]::WriteAllText($dstSettings, $finalSettingsJson, (New-Object System.Text.UTF8Encoding $false))
-Write-Ok "settings.json 已安全同步（$($currentPackages.Count) 个 packages）"
+# Windows / Bash / 更新入口共用同一份默认清单和保留式合并器。
+& $deploymentPython (Join-Path $ScriptDir 'pi-packages.py') --target $dstSettings
+if ($LASTEXITCODE -ne 0) { Write-Warn 'settings.json 同步失败，停止部署。'; exit 1 }
+Write-Ok 'settings.json 已安全同步（7 个默认插件；既有插件与额外字段保留）'
 
 # ---------------------------------------------------------------- 6. 安装扩展包
 if (-not $SkipPackages) {
     $pi = Get-Command pi -ErrorAction SilentlyContinue
     if ($pi) {
         Write-Info 'pi update --extensions ...'
-        & pi update --extensions 2>&1 | ForEach-Object { Write-Info $_ }
-        if ($LASTEXITCODE -eq 0) { Write-Ok 'pi 扩展包已更新' }
+        $seepPreviousPiAgentDir = $env:PI_CODING_AGENT_DIR
+        try {
+            $env:PI_CODING_AGENT_DIR = $AgentDir
+            & pi update --extensions 2>&1 | ForEach-Object { Write-Info $_ }
+            $seepPackageExitCode = $LASTEXITCODE
+        } finally {
+            $env:PI_CODING_AGENT_DIR = $seepPreviousPiAgentDir
+        }
+        if ($seepPackageExitCode -eq 0) { Write-Ok 'pi 扩展包已更新' }
         else { Write-Warn 'pi update 失败，可稍后手动执行：pi update --extensions' }
     } else {
         Write-Warn '未找到 pi 命令，跳过扩展包更新'
@@ -313,5 +287,8 @@ if (-not $SkipPackages) {
 if ($LASTEXITCODE -ne 0) { Write-Warn '宿主部署核验失败，请在源迁移完成后重试。'; exit 1 }
 & $deploymentPython (Join-Path $PSScriptRoot 'probe-mcp.py') --config $dstMcp --only seep --require-eager --timeout 30
 if ($LASTEXITCODE -ne 0) { Write-Warn '核心 MCP 配置或握手失败，部署未通过。'; exit 1 }
+if (-not $SkipHostUi) {
+    & $deploymentPython (Join-Path $ScriptDir 'pi-web-display.py') --auto --apply | Out-Host
+}
 Write-Info '完全重启 Pi 后执行 /mcp seep，确认 ready 且 active 工具数大于 0；独立握手不代表当前会话已激活工具。'
 exit 0
