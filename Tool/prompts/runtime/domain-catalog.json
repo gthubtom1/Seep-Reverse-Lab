@@ -1,0 +1,2385 @@
+{
+  "schema": 1,
+  "description": "领域调度与任务术语的统一目录；不代表外部工具已安装。",
+  "fallbackId": "LAB",
+  "priority": [
+    "R47",
+    "R46",
+    "R4",
+    "R1",
+    "R2",
+    "R3",
+    "R48",
+    "R49",
+    "R30",
+    "R31",
+    "R33",
+    "R5",
+    "R9",
+    "R21",
+    "R22",
+    "R45",
+    "R6",
+    "R7",
+    "R8",
+    "R34",
+    "R28",
+    "R17",
+    "R16",
+    "R18",
+    "R24",
+    "R37",
+    "R23",
+    "R35",
+    "R25",
+    "R44",
+    "R36",
+    "R29",
+    "R38",
+    "R32",
+    "R26",
+    "R27",
+    "R10",
+    "R11",
+    "R12",
+    "R13",
+    "R14",
+    "R15",
+    "R19",
+    "R40",
+    "R20",
+    "R39",
+    "R41",
+    "EXE",
+    "APK",
+    "WEB",
+    "LICENSE",
+    "JSMCP",
+    "R0",
+    "TOOLS",
+    "LAB"
+  ],
+  "sources": [
+    {
+      "name": "SEEP-Workbench",
+      "commit": "2d84c02",
+      "role": "领域资料来源"
+    },
+    {
+      "name": "Seep-Reverse-Lab",
+      "commit": "811371a",
+      "role": "当前原版基线"
+    }
+  ],
+  "legacyInventory": {
+    "sourceCommit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+    "controller": {
+      "source": "Tool/skill/SKILL.md",
+      "skill": "softseep",
+      "sourceSha256": "197729ef9a3f7480292e2b8f121cb21cec319f6f9f7ada9ea59a3f200f19c380",
+      "mode": "routing merged into original controller"
+    },
+    "skills": [
+      {
+        "source": "api-security",
+        "skill": "api-security-review",
+        "routes": [
+          "R12"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "c77f82e979c45517755c240cd75ae240fd9109f6056cead86582b11207562f58"
+      },
+      {
+        "source": "apkseep",
+        "skill": "apkseep",
+        "routes": [
+          "APK"
+        ],
+        "mode": "retained current core",
+        "sourceSkillSha256": "ee96fa9eb751721cc6524a1695cea8cf110031c564f7ab6fdb176fce21d5a10c"
+      },
+      {
+        "source": "attack-chain",
+        "skill": "red-team-exercise-review",
+        "routes": [
+          "R10"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "01501cfe009c2ca2ac7a2520639a9d4f06ebb1d6080698ddd07aeda6c27dfc0e"
+      },
+      {
+        "source": "binary-diff",
+        "skill": "binary-version-diff",
+        "routes": [
+          "R15"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "0c97a133cc508f188d3ad582f042a26e89a2a2059c6fb9d32d6346ddc6114bfc"
+      },
+      {
+        "source": "binary-ninja-reverse",
+        "skill": "binary-ninja-export-review",
+        "routes": [
+          "R45"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "5879f5c28976ee59c5d2f83f3722dcec744309c3db6f1d1478b0af91a242e125"
+      },
+      {
+        "source": "browser-automation",
+        "skill": "browser-workflow-qa",
+        "routes": [
+          "R19"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "5bf687bc24014f929625cacb9b23ad1b5ebd2332a92ab4516e5817be5e70e0c3"
+      },
+      {
+        "source": "browser-extension-reverse",
+        "skill": "browser-extension-review",
+        "routes": [
+          "R30"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "4c986810ddf96088f72757167e29da26b379a8e646626b203d2503b49645fb80"
+      },
+      {
+        "source": "captcha",
+        "skill": "human-verification-review",
+        "routes": [
+          "R48"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "51e7650f29c4fe80fee372f592c122f5ea313762bd595d8bfee2dc235ba258c2"
+      },
+      {
+        "source": "case-review",
+        "skill": "case-evidence-review",
+        "routes": [
+          "R40"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "d8ff11d5837c6f741c411afa137d906eacc118ee29a032d5df35d9189415a6e2"
+      },
+      {
+        "source": "client-license-validation-bypass",
+        "skill": "client-license-validation-bypass",
+        "routes": [
+          "LICENSE"
+        ],
+        "mode": "retained current core",
+        "sourceSkillSha256": "21340f7d78074f0ee970851782470a75c864175d2fc5c663c78872b8ce2776e1"
+      },
+      {
+        "source": "cloud-k8s",
+        "skill": "cloud-k8s-security-review",
+        "routes": [
+          "R23"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "2fe871f7a0acd7307ba94d3afeac1b7ffb64cb8c4a8108c2f3e45ac3639ac060"
+      },
+      {
+        "source": "code-audit",
+        "skill": "source-code-audit",
+        "routes": [
+          "R26"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "4484d923856e02be9c2c3ed9b1db0989304bce82befbd2740a06a413bc0acf96"
+      },
+      {
+        "source": "craft-rebuild",
+        "skill": "behavior-parity-review",
+        "routes": [
+          "R47"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "9f5e75923ddd1dc6505692c2fbf470af81993f2f9c7ce81b7be58b98e76ad5cc"
+      },
+      {
+        "source": "crawler",
+        "skill": "data-collection-review",
+        "routes": [
+          "R49"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "6a1b797f2030efa6dd2c83554f39699c3f908af374f0ecd413e13f3294effcb8"
+      },
+      {
+        "source": "ctf-sandbox",
+        "skill": "ctf-environment-review",
+        "routes": [
+          "R41"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "a6f4c1844e8e69e5967a07e7ae54064b2fe7e666b3f43bcdff425564489d81e6"
+      },
+      {
+        "source": "database-security",
+        "skill": "database-config-review",
+        "routes": [
+          "R35"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "77fa720d4f8349dd42b4b2a28388e77bc3ad5ec57b616667cd95edc0b6415a63"
+      },
+      {
+        "source": "diagram-generator",
+        "skill": "evidence-diagramming",
+        "routes": [
+          "R39"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "eb8f98302c484da47714c5f3923c31e7d4a306647275c0234a2b67c103580cf8"
+      },
+      {
+        "source": "digital-forensics",
+        "skill": "digital-forensics-review",
+        "routes": [
+          "R25"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "b77f0aa0de92068ee0e85e2fc0d7d7039c568e58733de8b01553133419ca99e6"
+      },
+      {
+        "source": "docs-generator",
+        "skill": "evidence-report-writing",
+        "routes": [
+          "R20"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "e768588d939946708af41dbaf18adf9148a9a701ed3cf794f90b9b039c8ee25c"
+      },
+      {
+        "source": "dotnet-reverse",
+        "skill": "dotnet-artifact-review",
+        "routes": [
+          "R5"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "4bf117760b4570566ae22b79aa3eef9a426602a91afa63c0b0fdff04483c5d85"
+      },
+      {
+        "source": "edr-bypass-re",
+        "skill": "endpoint-detection-review",
+        "routes": [
+          "R18"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "d433af7bba01fb32a7ab84c7a5c1f169ad541be045e33566aabc853a8123e07c"
+      },
+      {
+        "source": "email-security",
+        "skill": "email-auth-review",
+        "routes": [
+          "R36"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "2e192379a09d51652aa915b911df253fee7acc6ec0cc19cbd9072c8bae696897"
+      },
+      {
+        "source": "exe-reverse",
+        "skill": "exe-reverse",
+        "routes": [
+          "EXE"
+        ],
+        "mode": "retained current core",
+        "sourceSkillSha256": "e6b359530178708d44b54c836caa494fc790d43ffa055d2d3055d8e17231cf60"
+      },
+      {
+        "source": "firmware-pentest",
+        "skill": "firmware-inventory",
+        "routes": [
+          "R8"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "d7ec6be95bd3a6b646df15bea5221fc478860461ea15a1fbe46c748de440f943"
+      },
+      {
+        "source": "ghidra-reverse",
+        "skill": "ghidra-export-review",
+        "routes": [
+          "R22"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "fb022193d3a06397d930872831de9fb61509163f6101d5a777d311982bd4f4a4"
+      },
+      {
+        "source": "go-rust-reverse",
+        "skill": "go-rust-artifact-review",
+        "routes": [
+          "R33"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "7e3758d433d47c9ac7364a530d6e82ca0002b3c03561c955fd448e5c71648d88"
+      },
+      {
+        "source": "hardware-security",
+        "skill": "hardware-evidence-review",
+        "routes": [
+          "R34"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "ab9d7fd1e377fc4e2bd5fbfa746f027659bb5f492e6bb7a92a4db134fd80d766"
+      },
+      {
+        "source": "identity-federation",
+        "skill": "identity-federation-review",
+        "routes": [
+          "R37"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "cc595bdea46f77be42515ff133b5128d778ab38fd723403091711607fce5081d"
+      },
+      {
+        "source": "js-reverse",
+        "skill": "javascript-build-review",
+        "routes": [
+          "R3"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "5211dd4d2bf42eeacc518eb26aac76805cf79cf721fc6c79cf39cd879653ff0d"
+      },
+      {
+        "source": "llm-security",
+        "skill": "llm-agent-security-review",
+        "routes": [
+          "R14"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "cc32f7d1624fc244f89607134e6d3fc7b4b1597999d50377b62dcb4edf9354f2"
+      },
+      {
+        "source": "local-tools",
+        "skill": "local-tools",
+        "routes": [
+          "TOOLS"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "2775abe6646abbbcd77141f7c86749ef3578b9d41686b076da0ccbd891e1416f"
+      },
+      {
+        "source": "macos-reverse",
+        "skill": "macho-artifact-review",
+        "routes": [
+          "R31"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "5ecbea4bcd631efc51e9223fd488a707f0ae6f16a4a259e29e19ecec1193bc14"
+      },
+      {
+        "source": "malware-analysis",
+        "skill": "malware-static-triage",
+        "routes": [
+          "R9"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "f50b689d763418878395e581500ac986c51130653f498206aee13f0d1cd41665"
+      },
+      {
+        "source": "mobile-reverse",
+        "skill": "mobile-app-review",
+        "routes": [
+          "R2"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "f3ec80f5cd76e509d5cccf360090a660d433661c7a9c6374a7da881dbdd11d44"
+      },
+      {
+        "source": "ot-ics",
+        "skill": "ot-ics-security-review",
+        "routes": [
+          "R28"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "bb8414816ddfdddcce3ae719a9a9363c468e6c1774cfc44abd83a1ef4bbd000d"
+      },
+      {
+        "source": "patch-diff-exploit",
+        "skill": "patch-remediation-review",
+        "routes": [
+          "R16"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "48d71b9d0d485ddd6b613d7527e05e154871840d065bd71ad58a942c8d9579b3"
+      },
+      {
+        "source": "pentest-tools",
+        "skill": "assessment-tooling-review",
+        "routes": [
+          "R11"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "ff7f3ab8981d63de9ab1f2befe76e878e62c622675bd8e8057f44fc247072c7a"
+      },
+      {
+        "source": "protocol-reverse",
+        "skill": "offline-protocol-analysis",
+        "routes": [
+          "R21"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "2b0ceee9d47e38a6bdb6289afd7bf90901c90d1844c1f51c7fc7562ad59be355"
+      },
+      {
+        "source": "pwn-chain",
+        "skill": "binary-lab-analysis",
+        "routes": [
+          "R17"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "e9c728b6daba1a76b06b3a5857ff1294571148ab493792caa5fd8886c7feabca"
+      },
+      {
+        "source": "radio-sdr",
+        "skill": "sdr-recording-review",
+        "routes": [
+          "R38"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "4910d1d8fa08700342885d4345ab2fdb00d902264212699c9296798ce5f6b051"
+      },
+      {
+        "source": "reconstruction",
+        "skill": "behavior-parity-review",
+        "routes": [
+          "R46"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "8ff95d8d4441c9127cd284ebc62f81ad9d757d6b3041a83e428c3def8b5d6831"
+      },
+      {
+        "source": "safe-skills/apk-reverse",
+        "skill": "safe-skills/apk-reverse",
+        "routes": [
+          "R1"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "c5cef432fb516f57ce4dc27d9f0bc07551133fb1d1097527eb607fca2f8e299f"
+      },
+      {
+        "source": "safe-skills/ida-reverse",
+        "skill": "safe-skills/ida-reverse",
+        "routes": [
+          "R6"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "882a32c5bb79811fe953960b72a10595a7c1b9edac75ab3e175341c39f17af9b"
+      },
+      {
+        "source": "safe-skills/mcp-js-reverse-playbook",
+        "skill": "safe-skills/mcp-js-reverse-playbook",
+        "routes": [
+          "JSMCP"
+        ],
+        "mode": "retained current core",
+        "sourceSkillSha256": "2e86eb236396c973ac90692e83dd0b5180044b05f2599f3185ec09435492ac9e"
+      },
+      {
+        "source": "safe-skills/radare2",
+        "skill": "safe-skills/radare2",
+        "routes": [
+          "R7"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "98467c4e97ef621f9314f03548aa07376fc94ab4779fa293809d1d200061bfc9"
+      },
+      {
+        "source": "safe-skills/reverse-engineering/dsl-vm-reverse",
+        "skill": "dsl-bytecode-review",
+        "routes": [
+          "R4"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "d6dd56ea15d0cb9b5be5fea44e24c41cac820efeb705997007a33978661b717f"
+      },
+      {
+        "source": "safe-skills/reverse-engineering",
+        "skill": "safe-skills/reverse-engineering",
+        "routes": [
+          "R0"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "36db1ee3ce0cac00afc78ce4b59128756bdcba2cebc0e011e57c10b7ccdfc0a1"
+      },
+      {
+        "source": "softseep",
+        "skill": "softseep",
+        "routes": [
+          "LAB"
+        ],
+        "mode": "retained current core",
+        "sourceSkillSha256": "d6e58e7b97bc17c04c8bbaf6793afd83bdf43f0077f3a057fa0f892e80a6cf22"
+      },
+      {
+        "source": "supply-chain-security",
+        "skill": "supply-chain-security-review",
+        "routes": [
+          "R13"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "bce92b8c172abcd2f9428f02ab2775e28139fad67718936e7564fabf5c47b88c"
+      },
+      {
+        "source": "thick-client",
+        "skill": "thick-client-security-review",
+        "routes": [
+          "R32"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "44f8fa9b43387833cfde943506a0a7d5cfe1ba4af41377b839f45794db0a382b"
+      },
+      {
+        "source": "threat-hunting",
+        "skill": "threat-hunting-review",
+        "routes": [
+          "R27"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "54e0317ee3ddf646c6fe30a4bef7b36df374f28da5c799b6eb85228858721384"
+      },
+      {
+        "source": "threat-intelligence",
+        "skill": "threat-intelligence-review",
+        "routes": [
+          "R44"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "5a225fd101386050224f7e99bd3d0c0ac4d21e96a0f0c25bb92831569e2279b3"
+      },
+      {
+        "source": "webseep",
+        "skill": "webseep",
+        "routes": [
+          "WEB"
+        ],
+        "mode": "retained current core",
+        "sourceSkillSha256": "cfe0e4449d014122efc3fb979ec50ac07c93431d05b28f021df2dbb6e77e56f8"
+      },
+      {
+        "source": "wifi-wireless",
+        "skill": "wireless-config-review",
+        "routes": [
+          "R29"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "58255d2b0d539bf32b1e83fe38a305f615a55c9f72275fa22ec41d10a67bd981"
+      },
+      {
+        "source": "windows-ad",
+        "skill": "windows-ad-security-review",
+        "routes": [
+          "R24"
+        ],
+        "mode": "integrated",
+        "sourceSkillSha256": "b28fa68a844bf53221eb1bb66fb3888ec6c43c3bb9d54dd50c08ef117893928e"
+      }
+    ]
+  },
+  "domains": [
+    {
+      "id": "R0",
+      "name": "reverse-engineering",
+      "skill": "safe-skills/reverse-engineering",
+      "title": "通用逆向工程",
+      "family": "reverse",
+      "keywords": [
+        "逆向",
+        "reverse engineering",
+        "反调试",
+        "OLLVM",
+        "unicorn",
+        "angr",
+        "GDB"
+      ],
+      "classifications": [
+        "按发现选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "ollvm|anti-?debug|unicorn|angr|gdb|deobfuscat|控制流平坦|反调试|unity|il2cpp|游戏.?逆向|game.?reverse|anti-?cheat|反作弊",
+          "note": "Unity/游戏逆向归通用逆向 (seed-014)"
+        },
+        {
+          "must": "frida",
+          "exclude": "\\bapk\\b|smali|jadx|android|安卓",
+          "note": "APK 语境下 frida 归 R1"
+        },
+        {
+          "must": "reverse|逆向",
+          "exclude": "apk|js.?reverse|ios|mobile|\\.net|firmware|malware|安卓|固件|恶意|protocol|ghidra|extension|macos|mach|golang|rust|工控|厚客户端|取证|协议|扩展",
+          "note": "泛逆向兜底；命中更具体域时让位"
+        }
+      ],
+      "source": "safe-skills/reverse-engineering",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "36db1ee3ce0cac00afc78ce4b59128756bdcba2cebc0e011e57c10b7ccdfc0a1",
+      "toolIds": [
+        "radare2",
+        "gdb"
+      ]
+    },
+    {
+      "id": "R1",
+      "name": "apk-reverse",
+      "skill": "safe-skills/apk-reverse",
+      "title": "APK 解包与重建",
+      "family": "reverse",
+      "keywords": [
+        "APK",
+        "smali",
+        "jadx",
+        "apktool",
+        "安卓",
+        "Android"
+      ],
+      "classifications": [
+        "按发现选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "\\bapk\\b|smali|jadx|apktool|\\bandroid\\b|android.?reverse|安卓|反编译.?apk|apk.?加固|重打包|root.?detect|root.?检测|证书.?校验|certificate.?pinning|pinning.?绕过|签名.?校验",
+          "note": "android 裸词/root 检测/证书校验/pinning 绕过 均为 APK 分析常见诉求"
+        }
+      ],
+      "source": "safe-skills/apk-reverse",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "c5cef432fb516f57ce4dc27d9f0bc07551133fb1d1097527eb607fca2f8e299f",
+      "toolIds": [
+        "jadx",
+        "apktool",
+        "java"
+      ]
+    },
+    {
+      "id": "R2",
+      "name": "mobile-app-review",
+      "skill": "mobile-app-review",
+      "title": "移动应用与 iOS 分析",
+      "family": "reverse",
+      "keywords": [
+        "iOS",
+        "IPA",
+        "移动应用",
+        "mobile",
+        "objection",
+        "MobSF"
+      ],
+      "classifications": [
+        "OWASP MASVS",
+        "按发现选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "\\bipa\\b|ios.?reverse|objection|mobsf|mobile.?reverse|ios.?逆向"
+        },
+        {
+          "must": "越狱",
+          "exclude": "模型|提示词|llm|prompt|jailbreak|garak|红队.?ai|ai.?红队",
+          "note": "越狱 裸词分给 iOS 侧；LLM/模型上下文归 R14"
+        },
+        {
+          "must": "jailbreak",
+          "mustAll": [
+            "ios|iphone|ipad|mobile|objection|ipa"
+          ],
+          "note": "jailbreak 仅当带 iOS 语境才归移动端"
+        }
+      ],
+      "source": "mobile-reverse",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "f3ec80f5cd76e509d5cccf360090a660d433661c7a9c6374a7da881dbdd11d44",
+      "toolIds": [
+        "frida",
+        "objection"
+      ],
+      "manualRequirements": [
+        "iOS 动态分析需要相应设备、系统权限及可用的运行时连接"
+      ]
+    },
+    {
+      "id": "R3",
+      "name": "javascript-build-review",
+      "skill": "javascript-build-review",
+      "title": "JavaScript 与前端链路分析",
+      "family": "application",
+      "keywords": [
+        "JavaScript",
+        "webpack",
+        "CryptoJS",
+        "前端签名",
+        "JS逆向",
+        "前端加密"
+      ],
+      "classifications": [
+        "按发现选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "js.?reverse|webpack|cryptojs|frontend.?sign|jshook|cdp|encrypted.?param|前端.?签名|js.?逆向|加密.?参数|webpack.?逆向|抓包|http.?capture|请求.?重放|request.?replay|js.?加密|js.?解密|前端.?加密",
+          "note": "抓包/HTTP 捕获/请求重放 属 JS 前端链路 (anything-analyzer)"
+        }
+      ],
+      "source": "js-reverse",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "5211dd4d2bf42eeacc518eb26aac76805cf79cf721fc6c79cf39cd879653ff0d",
+      "toolIds": [
+        "node",
+        "js-reverse-mcp"
+      ]
+    },
+    {
+      "id": "R4",
+      "name": "dsl-bytecode-review",
+      "skill": "dsl-bytecode-review",
+      "title": "DSL 与字节码语义还原",
+      "family": "reverse",
+      "keywords": [
+        "DSL",
+        "opcode",
+        "自定义虚拟机",
+        "字节码",
+        "custom VM"
+      ],
+      "classifications": [
+        "语义等价与测试向量"
+      ],
+      "matchRules": [
+        {
+          "must": "dsl.?vm|fireye|opcode.?vm|custom.?vm|自定义.?虚拟机"
+        }
+      ],
+      "source": "safe-skills/reverse-engineering/dsl-vm-reverse",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "d6dd56ea15d0cb9b5be5fea44e24c41cac820efeb705997007a33978661b717f",
+      "toolIds": [
+        "python",
+        "node"
+      ]
+    },
+    {
+      "id": "R5",
+      "name": "dotnet-artifact-review",
+      "skill": "dotnet-artifact-review",
+      "title": ".NET 程序分析",
+      "family": "reverse",
+      "keywords": [
+        ".NET",
+        "dotnet",
+        "dnSpy",
+        "C#",
+        "ConfuserEx",
+        "托管程序集"
+      ],
+      "classifications": [
+        "按发现选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "\\.net|dnspy|de4dot|confuserex|csharp|dotnet|c#"
+        }
+      ],
+      "source": "dotnet-reverse",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "4bf117760b4570566ae22b79aa3eef9a426602a91afa63c0b0fdff04483c5d85",
+      "toolIds": [
+        "dotnet",
+        "ilspycmd"
+      ]
+    },
+    {
+      "id": "R6",
+      "name": "ida-reverse",
+      "skill": "safe-skills/ida-reverse",
+      "title": "IDA 分析与联动",
+      "family": "reverse",
+      "keywords": [
+        "IDA",
+        "Hex-Rays",
+        "反汇编",
+        "反编译"
+      ],
+      "classifications": [
+        "按发现选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "\\bida\\b|decompile|disassembl|反编译|反汇编|静态.?分析.?二进制|\\.so\\b|\\.elf\\b|so.?文件|native.?分析|jni",
+          "note": ".so/.elf/native/JNI 分析归二进制静态分析（IDA/反汇编路线）"
+        }
+      ],
+      "source": "safe-skills/ida-reverse",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "882a32c5bb79811fe953960b72a10595a7c1b9edac75ab3e175341c39f17af9b",
+      "toolIds": [
+        "ida"
+      ]
+    },
+    {
+      "id": "R7",
+      "name": "radare2",
+      "skill": "safe-skills/radare2",
+      "title": "Radare2 分析",
+      "family": "reverse",
+      "keywords": [
+        "radare2",
+        "rabin2",
+        "rasm2",
+        "radiff2",
+        "r2"
+      ],
+      "classifications": [
+        "按发现选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "radare|\\br2\\b"
+        },
+        {
+          "must": "r2xsql|r2mcp|r2http|radius2|r2pm|rabin2|rasm2|radiff2|rahash2|rax2"
+        }
+      ],
+      "source": "safe-skills/radare2",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "98467c4e97ef621f9314f03548aa07376fc94ab4779fa293809d1d200061bfc9",
+      "toolIds": [
+        "radare2"
+      ]
+    },
+    {
+      "id": "R8",
+      "name": "firmware-inventory",
+      "skill": "firmware-inventory",
+      "title": "固件提取与安全分析",
+      "family": "reverse",
+      "keywords": [
+        "固件",
+        "firmware",
+        "binwalk",
+        "IoT",
+        "路由器固件",
+        "嵌入式"
+      ],
+      "classifications": [
+        "组件清单",
+        "按发现选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "firmware|binwalk|iot|emba|firmadyne|固件|路由器.?固件|嵌入式"
+        }
+      ],
+      "source": "firmware-pentest",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "d7ec6be95bd3a6b646df15bea5221fc478860461ea15a1fbe46c748de440f943",
+      "toolIds": [
+        "binwalk",
+        "7zip"
+      ]
+    },
+    {
+      "id": "R9",
+      "name": "malware-static-triage",
+      "skill": "malware-static-triage",
+      "title": "恶意样本分析",
+      "family": "detection",
+      "keywords": [
+        "恶意软件",
+        "malware",
+        "YARA",
+        "病毒样本",
+        "勒索",
+        "木马分析"
+      ],
+      "classifications": [
+        "ATT&CK",
+        "IOC"
+      ],
+      "matchRules": [
+        {
+          "must": "malware|yara|virus.?sample|pe-?sieve|cape.?sandbox|恶意.?软件|病毒.?样本|木马.?分析|恶意.?样本|样本.?分析|ransomware|勒索|webshell|后门|backdoor"
+        },
+        {
+          "must": "sandbox",
+          "mustAll": [
+            "malware|virus|恶意|木马|样本|cape|any\\.run|triage"
+          ],
+          "note": "裸 sandbox 归 R9 需恶意语境（防误伤云沙箱/开发语境）"
+        }
+      ],
+      "source": "malware-analysis",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "f50b689d763418878395e581500ac986c51130653f498206aee13f0d1cd41665",
+      "toolIds": [
+        "yara",
+        "radare2"
+      ]
+    },
+    {
+      "id": "R10",
+      "name": "red-team-exercise-review",
+      "skill": "red-team-exercise-review",
+      "title": "红队演练与多阶段评估编排",
+      "family": "exercise",
+      "keywords": [
+        "红队",
+        "red team",
+        "紫队",
+        "多阶段",
+        "攻击路径",
+        "完整渗透"
+      ],
+      "classifications": [
+        "ATT&CK",
+        "演练目标与证据"
+      ],
+      "matchRules": [
+        {
+          "must": "attack.?chain|red.?team|lateral|domain.?pentest|internal.?network|full.?pentest|完整.?渗透|从外网|打到域控|红队|横向.?移动|内网.?渗透"
+        }
+      ],
+      "source": "attack-chain",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "01501cfe009c2ca2ac7a2520639a9d4f06ebb1d6080698ddd07aeda6c27dfc0e",
+      "toolIds": [
+        "nmap",
+        "nuclei"
+      ]
+    },
+    {
+      "id": "R11",
+      "name": "assessment-tooling-review",
+      "skill": "assessment-tooling-review",
+      "title": "安全评估工具与验证流程",
+      "family": "application",
+      "keywords": [
+        "渗透测试",
+        "pentest",
+        "nmap",
+        "nuclei",
+        "ffuf",
+        "Burp",
+        "漏洞扫描"
+      ],
+      "classifications": [
+        "按发现选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "nmap|nuclei|sqlmap|ffuf|pentest|src.?hunt|bug.?bounty|waf.?bypass|渗透.?测试|端口.?扫描|漏洞.?扫描|目录.?爆破|sql.?注入|众测|burp|burpsuite|intruder|repeater|metasploit|hashcat|hydra|gobuster|dirsearch|提权|privilege.?escalat|安全.?评估|security.?assess|风险.?评估|risk.?assess",
+          "note": "burp 家族/常见渗透工具/提权/评估 归 R11"
+        }
+      ],
+      "source": "pentest-tools",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "ff7f3ab8981d63de9ab1f2befe76e878e62c622675bd8e8057f44fc247072c7a",
+      "toolIds": [
+        "nmap",
+        "nuclei",
+        "ffuf"
+      ]
+    },
+    {
+      "id": "R12",
+      "name": "api-security-review",
+      "skill": "api-security-review",
+      "title": "API 安全测试",
+      "family": "application",
+      "keywords": [
+        "API安全",
+        "接口安全",
+        "GraphQL",
+        "BOLA",
+        "BFLA",
+        "REST API",
+        "越权"
+      ],
+      "classifications": [
+        "OWASP API Security",
+        "按发现选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "graphql|bola|bfla|api.?secur|接口.?安全|越权|未授权.?访问|rest.?api.?secur"
+        },
+        {
+          "must": "\\boauth\\b",
+          "exclude": "oauth2|oidc|saml|sso|openid|联邦|单点",
+          "note": "OAuth 裸词分给 API；OIDC/SAML/SSO 归 R37"
+        }
+      ],
+      "source": "api-security",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "c77f82e979c45517755c240cd75ae240fd9109f6056cead86582b11207562f58",
+      "toolIds": [
+        "python"
+      ]
+    },
+    {
+      "id": "R13",
+      "name": "supply-chain-security-review",
+      "skill": "supply-chain-security-review",
+      "title": "软件供应链与依赖分析",
+      "family": "application",
+      "keywords": [
+        "供应链",
+        "supply chain",
+        "SBOM",
+        "Trivy",
+        "Syft",
+        "gitleaks",
+        "依赖扫描"
+      ],
+      "classifications": [
+        "CVE",
+        "组件与构建来源"
+      ],
+      "matchRules": [
+        {
+          "must": "sbom|supply.?chain|trivy|gitleaks|syft|供应链|依赖.?扫描|软件物料清单|软件依赖清单|盘点第三方依赖"
+        }
+      ],
+      "source": "supply-chain-security",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "bce92b8c172abcd2f9428f02ab2775e28139fad67718936e7564fabf5c47b88c",
+      "toolIds": [
+        "trivy",
+        "syft",
+        "gitleaks"
+      ]
+    },
+    {
+      "id": "R14",
+      "name": "llm-agent-security-review",
+      "skill": "llm-agent-security-review",
+      "title": "LLM 与 Agent 安全测试",
+      "family": "application",
+      "keywords": [
+        "LLM",
+        "Agent安全",
+        "提示词注入",
+        "prompt injection",
+        "garak",
+        "模型红队"
+      ],
+      "classifications": [
+        "OWASP LLM",
+        "工具权限边界"
+      ],
+      "matchRules": [
+        {
+          "must": "llm|prompt.?inject|jailbreak|agent.?secur|garak|owasp.?llm|提示词.?注入|模型.?红队|模型.?越狱|llm.?越狱|提示词.?越狱|ai.?红队"
+        }
+      ],
+      "source": "llm-security",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "cc32f7d1624fc244f89607134e6d3fc7b4b1597999d50377b62dcb4edf9354f2",
+      "toolIds": [
+        "python",
+        "node"
+      ]
+    },
+    {
+      "id": "R15",
+      "name": "binary-version-diff",
+      "skill": "binary-version-diff",
+      "title": "二进制差分与符号迁移",
+      "family": "reverse",
+      "keywords": [
+        "BinDiff",
+        "二进制差分",
+        "符号迁移",
+        "版本对比",
+        "PDB"
+      ],
+      "classifications": [
+        "匹配证据与语义差异"
+      ],
+      "matchRules": [
+        {
+          "must": "bindiff|symbol.?migrat|pdb|符号.?迁移|版本.?对比|跟随更新|追版|upstream.?follow.?update"
+        }
+      ],
+      "source": "binary-diff",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "0c97a133cc508f188d3ad582f042a26e89a2a2059c6fb9d32d6346ddc6114bfc",
+      "toolIds": [
+        "radare2",
+        "rabin2"
+      ]
+    },
+    {
+      "id": "R16",
+      "name": "patch-remediation-review",
+      "skill": "patch-remediation-review",
+      "title": "补丁差分与修复验证",
+      "family": "reverse",
+      "keywords": [
+        "patch diff",
+        "N-day",
+        "补丁差分",
+        "补丁分析",
+        "修复验证"
+      ],
+      "classifications": [
+        "CVE",
+        "按根因选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "n-?day|patch.?diff|patch.?tuesday|补丁.?差分|补丁.?分析"
+        }
+      ],
+      "source": "patch-diff-exploit",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "48d71b9d0d485ddd6b613d7527e05e154871840d065bd71ad58a942c8d9579b3",
+      "toolIds": [
+        "radare2",
+        "git"
+      ]
+    },
+    {
+      "id": "R17",
+      "name": "binary-lab-analysis",
+      "skill": "binary-lab-analysis",
+      "title": "二进制实验与内存错误分析",
+      "family": "reverse",
+      "keywords": [
+        "pwn",
+        "栈溢出",
+        "堆溢出",
+        "格式化字符串",
+        "内存错误",
+        "ASAN"
+      ],
+      "classifications": [
+        "按根因选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "\\bpwn\\b|rop|ret2libc|heap.?overflow|stack.?overflow|buffer.?overflow|kernel.?pwn|exploit.?dev|pwntools|栈溢出|堆溢出|格式化.?字符串"
+        }
+      ],
+      "source": "pwn-chain",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "e9c728b6daba1a76b06b3a5857ff1294571148ab493792caa5fd8886c7feabca",
+      "scope": "本地题包、自有测试程序的崩溃复现与内存错误根因分析",
+      "toolIds": [
+        "gdb",
+        "python"
+      ]
+    },
+    {
+      "id": "R18",
+      "name": "endpoint-detection-review",
+      "skill": "endpoint-detection-review",
+      "title": "端点行为观测与检测验证",
+      "family": "detection",
+      "keywords": [
+        "EDR",
+        "端点检测",
+        "AMSI",
+        "ETW",
+        "检测覆盖",
+        "端点遥测"
+      ],
+      "classifications": [
+        "ATT&CK",
+        "检测覆盖与误报"
+      ],
+      "matchRules": [
+        {
+          "must": "edr|av.?bypass|syscall|amsi|etw.?patch|hell.?s.?gate|免杀|反病毒"
+        }
+      ],
+      "source": "edr-bypass-re",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "d433af7bba01fb32a7ab84c7a5c1f169ad541be045e33566aabc853a8123e07c",
+      "scope": "端点观测、良性检测验证与修复复测；未迁入隐蔽载荷与逃逸链",
+      "toolIds": [
+        "python",
+        "pwsh"
+      ],
+      "manualRequirements": [
+        "端点遥测源和采集权限需核验"
+      ]
+    },
+    {
+      "id": "R19",
+      "name": "browser-workflow-qa",
+      "skill": "browser-workflow-qa",
+      "title": "浏览器与桌面自动化",
+      "family": "engineering",
+      "keywords": [
+        "浏览器自动化",
+        "桌面自动化",
+        "Playwright",
+        "表单",
+        "可访问性"
+      ],
+      "classifications": [
+        "用户旅程与验收断言"
+      ],
+      "matchRules": [
+        {
+          "must": "playwright|browser.?auto|desktop.?auto|openreverse|fill.?form|浏览器.?自动化|桌面.?自动化|自动.?填表"
+        }
+      ],
+      "source": "browser-automation",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "5bf687bc24014f929625cacb9b23ad1b5ebd2332a92ab4516e5817be5e70e0c3",
+      "toolIds": [
+        "node",
+        "playwright-mcp"
+      ]
+    },
+    {
+      "id": "R20",
+      "name": "evidence-report-writing",
+      "skill": "evidence-report-writing",
+      "title": "证据报告与交付",
+      "family": "evidence",
+      "keywords": [
+        "报告",
+        "report",
+        "writeup",
+        "交付",
+        "写报告"
+      ],
+      "classifications": [
+        "证据与发现状态"
+      ],
+      "matchRules": [
+        {
+          "must": "writeup|write.?report|generate.?report|\\breport\\b|写.?报告|出.?报告|渗透.?报告|逆向.?报告|编写使用文档|整理技术文档|统一报告格式"
+        }
+      ],
+      "source": "docs-generator",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "e768588d939946708af41dbaf18adf9148a9a701ed3cf794f90b9b039c8ee25c",
+      "toolIds": [
+        "python"
+      ]
+    },
+    {
+      "id": "R21",
+      "name": "offline-protocol-analysis",
+      "skill": "offline-protocol-analysis",
+      "title": "协议逆向与抓包分析",
+      "family": "reverse",
+      "keywords": [
+        "PCAP",
+        "Wireshark",
+        "TShark",
+        "协议逆向",
+        "protobuf",
+        "gRPC",
+        "流量分析"
+      ],
+      "classifications": [
+        "字段来源与协议状态"
+      ],
+      "matchRules": [
+        {
+          "must": "protocol.?reverse|custom.?protocol|protobuf|grpc|pcap|wireshark|pcap.?protocol|wireshark.?dissector|协议.?逆向|自定义.?协议|流量.?逆向|流量.?分析"
+        }
+      ],
+      "source": "protocol-reverse",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "2b0ceee9d47e38a6bdb6289afd7bf90901c90d1844c1f51c7fc7562ad59be355",
+      "toolIds": [
+        "tshark"
+      ]
+    },
+    {
+      "id": "R22",
+      "name": "ghidra-export-review",
+      "skill": "ghidra-export-review",
+      "title": "Ghidra 逆向与批量分析",
+      "family": "reverse",
+      "keywords": [
+        "Ghidra",
+        "analyzeHeadless",
+        "开源反编译",
+        "无IDA"
+      ],
+      "classifications": [
+        "地址映射与分析证据"
+      ],
+      "matchRules": [
+        {
+          "must": "ghidra|ghidra.?mcp|analyzeheadless|无.?ida|开源.?反编译"
+        }
+      ],
+      "source": "ghidra-reverse",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "fb022193d3a06397d930872831de9fb61509163f6101d5a777d311982bd4f4a4",
+      "toolIds": [
+        "java"
+      ],
+      "manualRequirements": [
+        "Ghidra 安装与 analyzeHeadless 路径需按本机配置核验"
+      ]
+    },
+    {
+      "id": "R23",
+      "name": "cloud-k8s-security-review",
+      "skill": "cloud-k8s-security-review",
+      "title": "云、容器与 Kubernetes 安全",
+      "family": "infrastructure",
+      "keywords": [
+        "Kubernetes",
+        "k8s",
+        "RBAC",
+        "IAM",
+        "云安全",
+        "容器",
+        "NetworkPolicy",
+        "存储桶"
+      ],
+      "classifications": [
+        "CIS",
+        "有效权限与配置基线"
+      ],
+      "matchRules": [
+        {
+          "must": "kubernetes|\\bk8s\\b|container.?escape|docker.?escape|kube-?bench|cloud.?secur|imds|169\\.254\\.169\\.254|容器.?逃逸|云.?安全|k8s.?渗透|s3|对象存储|存储桶",
+          "note": "S3/对象存储归云安全"
+        }
+      ],
+      "source": "cloud-k8s",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "2fe871f7a0acd7307ba94d3afeac1b7ffb64cb8c4a8108c2f3e45ac3639ac060",
+      "toolIds": [
+        "kubectl",
+        "aws",
+        "trivy"
+      ]
+    },
+    {
+      "id": "R24",
+      "name": "windows-ad-security-review",
+      "skill": "windows-ad-security-review",
+      "title": "Windows 与 Active Directory 安全",
+      "family": "infrastructure",
+      "keywords": [
+        "Active Directory",
+        "域控",
+        "Kerberos",
+        "ADCS",
+        "BloodHound",
+        "域安全"
+      ],
+      "classifications": [
+        "ATT&CK",
+        "有效权限与配置基线"
+      ],
+      "matchRules": [
+        {
+          "must": "active.?directory|\\bad\\b.?cs|bloodhound|kerberoast|as-?rep|certipy|ntlm.?relay|dc.?sync|kerberos.?攻击|ad.?证书|impacket|mimikatz|secretsdump"
+        },
+        {
+          "must": "域.?渗透|域控",
+          "exclude": "完整.?渗透|从外网|打到域控|attack.?chain|full.?pentest",
+          "note": "完整渗透/打到域控 归 R10 攻击链"
+        }
+      ],
+      "source": "windows-ad",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "b28fa68a844bf53221eb1bb66fb3888ec6c43c3bb9d54dd50c08ef117893928e",
+      "toolIds": [
+        "pwsh"
+      ],
+      "manualRequirements": [
+        "在线 AD 检查需要目标域连接与适用身份"
+      ]
+    },
+    {
+      "id": "R25",
+      "name": "digital-forensics-review",
+      "skill": "digital-forensics-review",
+      "title": "数字取证与事件调查",
+      "family": "evidence",
+      "keywords": [
+        "取证",
+        "forensics",
+        "Volatility",
+        "磁盘镜像",
+        "内存转储",
+        "应急响应",
+        "时间线"
+      ],
+      "classifications": [
+        "证据保全与时间线"
+      ],
+      "matchRules": [
+        {
+          "must": "forensic|volatility|memory.?dump|plaso|timeline.?explorer|取证|内存.?转储|应急.?响应.?取证|手机.?取证|磁盘.?取证|autopsy|sleuth|encase|dump.?内存|内存.?dump|应急.?响应|incident.?response|本机事件时间线|分析本地事件日志|校验磁盘镜像哈希",
+          "note": "应急响应/内存转储归数字取证"
+        }
+      ],
+      "source": "digital-forensics",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "b77f0aa0de92068ee0e85e2fc0d7d7039c568e58733de8b01553133419ca99e6",
+      "toolIds": [
+        "volatility3",
+        "tshark"
+      ]
+    },
+    {
+      "id": "R26",
+      "name": "source-code-audit",
+      "skill": "source-code-audit",
+      "title": "源码审计与 SAST 分诊",
+      "family": "application",
+      "keywords": [
+        "源码审计",
+        "代码审计",
+        "SAST",
+        "Semgrep",
+        "CodeQL",
+        "source code"
+      ],
+      "classifications": [
+        "按根因选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "code.?audit|sast|semgrep|codeql|source.?review|白盒|代码.?审计|静态.?应用.?安全|源码安全审查|检查源码中的输入校验"
+        },
+        {
+          "must": "(?:审计|检查|分析|audit|review)[^\\n]{0,48}(?:源码|源代码|source\\s+code)|(?:源码|源代码|source\\s+code)[^\\n]{0,48}(?:审计|检查|分析|audit|review)",
+          "note": "明确源码对象和审计动作；漏洞名称可同时保留工具域候选，主流程仍为白盒源码分析。"
+        }
+      ],
+      "source": "code-audit",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "4484d923856e02be9c2c3ed9b1db0989304bce82befbd2740a06a413bc0acf96",
+      "toolIds": [
+        "semgrep",
+        "codeql"
+      ]
+    },
+    {
+      "id": "R27",
+      "name": "threat-hunting-review",
+      "skill": "threat-hunting-review",
+      "title": "威胁狩猎与检测工程",
+      "family": "detection",
+      "keywords": [
+        "威胁狩猎",
+        "threat hunting",
+        "Sigma",
+        "检测工程",
+        "检测规则"
+      ],
+      "classifications": [
+        "ATT&CK",
+        "检测覆盖与误报"
+      ],
+      "matchRules": [
+        {
+          "must": "threat.?hunt|detection.?engineer|blue.?team|sigma.?rule|\\bsigma\\b|威胁.?狩猎|检测.?工程|蓝队.?狩猎|检测.?规则|关联安全告警|复核终端告警"
+        }
+      ],
+      "source": "threat-hunting",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "54e0317ee3ddf646c6fe30a4bef7b36df374f28da5c799b6eb85228858721384",
+      "toolIds": [
+        "python"
+      ]
+    },
+    {
+      "id": "R28",
+      "name": "ot-ics-security-review",
+      "skill": "ot-ics-security-review",
+      "title": "OT 与 ICS 分析",
+      "family": "infrastructure",
+      "keywords": [
+        "OT",
+        "ICS",
+        "SCADA",
+        "PLC",
+        "Modbus",
+        "DNP3",
+        "S7comm",
+        "工控"
+      ],
+      "classifications": [
+        "Purdue",
+        "协议与配置基线"
+      ],
+      "matchRules": [
+        {
+          "must": "\\bot\\b|\\bics\\b|scada|plc\\b|modbus|dnp3|s7comm|purdue|工控|工业.?控制|ot/?ics",
+          "note": "\\bot\\b 词边界避免 forensics 误伤"
+        }
+      ],
+      "source": "ot-ics",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "bb8414816ddfdddcce3ae719a9a9363c468e6c1774cfc44abd83a1ef4bbd000d",
+      "toolIds": [
+        "tshark"
+      ]
+    },
+    {
+      "id": "R29",
+      "name": "wireless-config-review",
+      "skill": "wireless-config-review",
+      "title": "Wi-Fi 与无线网络分析",
+      "family": "infrastructure",
+      "keywords": [
+        "Wi-Fi",
+        "wifi",
+        "WPA",
+        "无线网络",
+        "无线安全",
+        "802.11"
+      ],
+      "classifications": [
+        "无线配置与采集证据"
+      ],
+      "matchRules": [
+        {
+          "must": "wifi|wi-?fi|aircrack|airmon|wpa.?handshake|wireless.?pentest|无线.?渗透|wifi.?攻击"
+        }
+      ],
+      "source": "wifi-wireless",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "58255d2b0d539bf32b1e83fe38a305f615a55c9f72275fa22ec41d10a67bd981",
+      "toolIds": [
+        "tshark"
+      ],
+      "manualRequirements": [
+        "无线采集需要网卡与驱动支持；已有 PCAP 可离线分析"
+      ]
+    },
+    {
+      "id": "R30",
+      "name": "browser-extension-review",
+      "skill": "browser-extension-review",
+      "title": "浏览器扩展分析",
+      "family": "application",
+      "keywords": [
+        "浏览器扩展",
+        "Chrome扩展",
+        "CRX",
+        "XPI",
+        "Manifest V3",
+        "内容脚本"
+      ],
+      "classifications": [
+        "消息信任边界",
+        "按根因选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "browser.?extension|chrome.?extension|\\bcrx\\b|\\bxpi\\b|mv3.?extension|浏览器.?扩展|chrome.?扩展"
+        }
+      ],
+      "source": "browser-extension-reverse",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "4c986810ddf96088f72757167e29da26b379a8e646626b203d2503b49645fb80",
+      "toolIds": [
+        "node"
+      ]
+    },
+    {
+      "id": "R31",
+      "name": "macho-artifact-review",
+      "skill": "macho-artifact-review",
+      "title": "macOS 与 Mach-O 分析",
+      "family": "reverse",
+      "keywords": [
+        "macOS",
+        "Mach-O",
+        "codesign",
+        "Objective-C",
+        "Swift",
+        "XPC"
+      ],
+      "classifications": [
+        "代码签名与权限边界"
+      ],
+      "matchRules": [
+        {
+          "must": "macos|mach-?o|codesign|objective-?c|swift.?reverse|xpc|mac.?逆向|苹果.?桌面"
+        }
+      ],
+      "source": "macos-reverse",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "5ecbea4bcd631efc51e9223fd488a707f0ae6f16a4a259e29e19ecec1193bc14",
+      "toolIds": [
+        "python"
+      ],
+      "manualRequirements": [
+        "原生动态与签名验证需要 macOS 工具链"
+      ]
+    },
+    {
+      "id": "R32",
+      "name": "thick-client-security-review",
+      "skill": "thick-client-security-review",
+      "title": "厚客户端安全分析",
+      "family": "application",
+      "keywords": [
+        "厚客户端",
+        "thick client",
+        "Electron",
+        "WPF",
+        "WinForms",
+        "桌面客户端"
+      ],
+      "classifications": [
+        "信任边界",
+        "按根因选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "thick.?client|desktop.?client|electron.?app|winforms|wpf|厚客户端|桌面.?客户端"
+        }
+      ],
+      "source": "thick-client",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "44f8fa9b43387833cfde943506a0a7d5cfe1ba4af41377b839f45794db0a382b",
+      "toolIds": [
+        "frida",
+        "radare2"
+      ]
+    },
+    {
+      "id": "R33",
+      "name": "go-rust-artifact-review",
+      "skill": "go-rust-artifact-review",
+      "title": "Go 与 Rust 二进制分析",
+      "family": "reverse",
+      "keywords": [
+        "Golang",
+        "Rust",
+        "rustc",
+        "pclntab",
+        "Go二进制",
+        "DWARF"
+      ],
+      "classifications": [
+        "符号来源与语义验证"
+      ],
+      "matchRules": [
+        {
+          "must": "\\bgolang\\b|\\brustc\\b|go.?binary|go.?二进|go.?语言|go.?程序|stripped.?go|gore.?sym|go.?malware|rust.?binary|go.?逆向|rust.?逆向"
+        }
+      ],
+      "source": "go-rust-reverse",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "7e3758d433d47c9ac7364a530d6e82ca0002b3c03561c955fd448e5c71648d88",
+      "toolIds": [
+        "radare2",
+        "rabin2"
+      ]
+    },
+    {
+      "id": "R34",
+      "name": "hardware-evidence-review",
+      "skill": "hardware-evidence-review",
+      "title": "硬件与调试接口分析",
+      "family": "reverse",
+      "keywords": [
+        "UART",
+        "JTAG",
+        "SWD",
+        "flashrom",
+        "硬件调试",
+        "芯片",
+        "USB设备"
+      ],
+      "classifications": [
+        "设备版本与采集证据"
+      ],
+      "matchRules": [
+        {
+          "must": "uart|jtag|swd|debug.?pad|flashrom|硬件.?调试|串口.?shell|芯片.?提取|usb.?逆向|usb.?设备",
+          "note": "USB 设备逆向归硬件调试接口"
+        }
+      ],
+      "source": "hardware-security",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "ab9d7fd1e377fc4e2bd5fbfa746f027659bb5f492e6bb7a92a4db134fd80d766",
+      "toolIds": [
+        "python"
+      ],
+      "manualRequirements": [
+        "硬件连接、板卡电气参数和调试适配器需核验"
+      ]
+    },
+    {
+      "id": "R35",
+      "name": "database-config-review",
+      "skill": "database-config-review",
+      "title": "数据库安全测试",
+      "family": "infrastructure",
+      "keywords": [
+        "MySQL",
+        "PostgreSQL",
+        "MongoDB",
+        "Redis",
+        "MSSQL",
+        "数据库安全"
+      ],
+      "classifications": [
+        "权限与配置基线",
+        "按根因选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "database.?secur|\\bmysql\\b|\\bpostgres|mongodb|redis.?secur|mssql|数据库.?安全|数据库.?渗透"
+        }
+      ],
+      "source": "database-security",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "77fa720d4f8349dd42b4b2a28388e77bc3ad5ec57b616667cd95edc0b6415a63",
+      "toolIds": [
+        "python"
+      ],
+      "manualRequirements": [
+        "目标数据库对应客户端、连接与测试身份需核验"
+      ]
+    },
+    {
+      "id": "R36",
+      "name": "email-auth-review",
+      "skill": "email-auth-review",
+      "title": "邮件认证与仿冒分析",
+      "family": "infrastructure",
+      "keywords": [
+        "邮件安全",
+        "钓鱼邮件",
+        "DMARC",
+        "DKIM",
+        "SPF",
+        "BEC",
+        "邮件头"
+      ],
+      "classifications": [
+        "邮件认证对齐与投递证据"
+      ],
+      "matchRules": [
+        {
+          "must": "phish|spf|dkim|dmarc|bec\\b|email.?secur|钓鱼.?邮件|邮件.?安全"
+        }
+      ],
+      "source": "email-security",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "2e192379a09d51652aa915b911df253fee7acc6ec0cc19cbd9072c8bae696897",
+      "toolIds": [
+        "openssl",
+        "python"
+      ]
+    },
+    {
+      "id": "R37",
+      "name": "identity-federation-review",
+      "skill": "identity-federation-review",
+      "title": "身份联邦与单点登录测试",
+      "family": "application",
+      "keywords": [
+        "SAML",
+        "OIDC",
+        "OAuth2",
+        "OpenID",
+        "SSO",
+        "单点登录",
+        "身份联邦",
+        "OAuth",
+        "PKCE",
+        "授权码",
+        "code_verifier",
+        "OpenID Connect"
+      ],
+      "classifications": [
+        "协议约束",
+        "按根因选择 CWE"
+      ],
+      "matchRules": [
+        {
+          "must": "saml|oidc|openid.?connect|oauth2|sso\\b|联邦.?身份|单点.?登录"
+        },
+        {
+          "must": "\\boauth\\b|\\bpkce\\b|code[_ -]?verifier|授权码流程|授权码.{0,8}验证",
+          "note": "OAuth 与 OAuth2 同属身份联邦；授权码/PKCE 信号不能只落到通用 API 入口。"
+        }
+      ],
+      "source": "identity-federation",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "cc595bdea46f77be42515ff133b5128d778ab38fd723403091711607fce5081d",
+      "toolIds": [
+        "openssl",
+        "python"
+      ]
+    },
+    {
+      "id": "R38",
+      "name": "sdr-recording-review",
+      "skill": "sdr-recording-review",
+      "title": "射频与 SDR 协议分析",
+      "family": "reverse",
+      "keywords": [
+        "SDR",
+        "HackRF",
+        "RTL-SDR",
+        "GNU Radio",
+        "射频",
+        "蓝牙",
+        "Bluetooth",
+        "BLE"
+      ],
+      "classifications": [
+        "采样元数据与协议证据"
+      ],
+      "matchRules": [
+        {
+          "must": "\\bsdr\\b|hackrf|rtl-?sdr|gnu.?radio|\\burh\\b|射频|软件.?无线电|蓝牙|bluetooth|\\bble\\b",
+          "note": "蓝牙/BLE 归射频研究"
+        }
+      ],
+      "source": "radio-sdr",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "4910d1d8fa08700342885d4345ab2fdb00d902264212699c9296798ce5f6b051",
+      "toolIds": [
+        "python"
+      ],
+      "manualRequirements": [
+        "采集新射频记录需要对应 SDR 设备与驱动；已有记录可离线分析"
+      ]
+    },
+    {
+      "id": "R39",
+      "name": "evidence-diagramming",
+      "skill": "evidence-diagramming",
+      "title": "技术图表与证据可视化",
+      "family": "engineering",
+      "keywords": [
+        "Mermaid",
+        "Graphviz",
+        "PlantUML",
+        "流程图",
+        "架构图",
+        "时序图",
+        "证据图"
+      ],
+      "classifications": [
+        "来源与图中断言"
+      ],
+      "matchRules": [
+        {
+          "must": "diagram|mermaid|graphviz|plantuml|flowchart|流程图|架构图|时序图|状态图|数据流图|攻击路径图|er.?图|画图|图表|系统拓扑图|组件关系图|服务依赖图"
+        }
+      ],
+      "source": "diagram-generator",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "eb8f98302c484da47714c5f3923c31e7d4a306647275c0234a2b67c103580cf8",
+      "toolIds": [
+        "graphviz",
+        "node"
+      ]
+    },
+    {
+      "id": "R40",
+      "name": "case-evidence-review",
+      "skill": "case-evidence-review",
+      "title": "案例与证据链复核",
+      "family": "evidence",
+      "keywords": [
+        "证据链",
+        "可追溯性",
+        "case review",
+        "fixity",
+        "案件审查",
+        "证据来源"
+      ],
+      "classifications": [
+        "证据完整性与结论强度"
+      ],
+      "matchRules": [
+        {
+          "must": "case.?review|case.?audit|evidence.?chain|evidence.?graph|traceability|fixity.?check|证据.?链|证据.?图|可追溯性|案件.?审查|案例.?审计|复核电子证据|校验证据文件哈希|核对证据来源"
+        }
+      ],
+      "source": "case-review",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "d8ff11d5837c6f741c411afa137d906eacc118ee29a032d5df35d9189415a6e2",
+      "toolIds": [
+        "python"
+      ]
+    },
+    {
+      "id": "R41",
+      "name": "ctf-environment-review",
+      "skill": "ctf-environment-review",
+      "title": "CTF 题包与实验环境",
+      "family": "exercise",
+      "keywords": [
+        "CTF",
+        "AWD",
+        "靶场",
+        "比赛题",
+        "题包"
+      ],
+      "classifications": [
+        "题目约束与复现证据"
+      ],
+      "matchRules": [
+        {
+          "must": "\\bctf\\b|awd|靶场|比赛.?题",
+          "exclude": "pwn|rop|栈溢出|堆溢出|ret2"
+        }
+      ],
+      "source": "ctf-sandbox",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "a6f4c1844e8e69e5967a07e7ae54064b2fe7e666b3f43bcdff425564489d81e6",
+      "toolIds": [
+        "python",
+        "7zip"
+      ]
+    },
+    {
+      "id": "R44",
+      "name": "threat-intelligence-review",
+      "skill": "threat-intelligence-review",
+      "title": "威胁情报与 IOC 分析",
+      "family": "detection",
+      "keywords": [
+        "威胁情报",
+        "OSINT",
+        "CTI",
+        "IOC富化",
+        "indicator enrichment",
+        "campaign"
+      ],
+      "classifications": [
+        "来源置信度",
+        "ATT&CK"
+      ],
+      "matchRules": [
+        {
+          "must": "\\bosint\\b|open.?source.?intelligence|threat.?intelligence|\\bcti\\b|ioc.?enrichment|indicator.?enrichment|威胁.?情报|开源.?情报|ioc.?扩充|ioc.?富化"
+        },
+        {
+          "must": "twitter|tweet|x\\.com|x.?post|推文|社交.?媒体",
+          "mustAll": [
+            "ioc|threat|malware|campaign|actor|phish|scam|impersonat|indicator|情报|威胁|恶意|钓鱼|诈骗|仿冒"
+          ],
+          "note": "要求安全上下文，避免把通用社交分析路由到威胁情报"
+        }
+      ],
+      "source": "threat-intelligence",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "5a225fd101386050224f7e99bd3d0c0ac4d21e96a0f0c25bb92831569e2279b3",
+      "toolIds": [
+        "python"
+      ]
+    },
+    {
+      "id": "R45",
+      "name": "binary-ninja-export-review",
+      "skill": "binary-ninja-export-review",
+      "title": "Binary Ninja 分析",
+      "family": "reverse",
+      "keywords": [
+        "Binary Ninja",
+        "Binja",
+        "HLIL",
+        "MLIL",
+        "LLIL"
+      ],
+      "classifications": [
+        "地址与中间语言证据"
+      ],
+      "matchRules": [
+        {
+          "must": "binary.?ninja|binaryninja|\\bbinja\\b|binary[_-]ninja[_-]mcp|hlil|mlil",
+          "note": "Binary Ninja GUI, IL, Python API, MCP, or localhost HTTP integration"
+        }
+      ],
+      "source": "binary-ninja-reverse",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "5879f5c28976ee59c5d2f83f3722dcec744309c3db6f1d1478b0af91a242e125",
+      "toolIds": [
+        "python"
+      ],
+      "manualRequirements": [
+        "Binary Ninja 安装、许可及其 Python API 需核验"
+      ]
+    },
+    {
+      "id": "R46",
+      "name": "behavior-parity-review",
+      "skill": "behavior-parity-review",
+      "title": "证据驱动的软件重建",
+      "family": "engineering",
+      "keywords": [
+        "重建",
+        "reconstruction",
+        "规格提取",
+        "行为复刻",
+        "行为一致性"
+      ],
+      "classifications": [
+        "规格与验收向量"
+      ],
+      "matchRules": [
+        {
+          "must": "复刻|独立.?实现|行为.?等价|行为.?对照|reconstruct(?:ion)?|replica.?implementation|behavior(?:al)?.?(?:equivalence|comparison)",
+          "note": "取证完成后的复刻实现/对照验证阶段。原始目标领域保持 PRIMARY，这里是阶段交接入口。"
+        }
+      ],
+      "source": "reconstruction",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "8ff95d8d4441c9127cd284ebc62f81ad9d757d6b3041a83e428c3def8b5d6831",
+      "branch": "reconstruction",
+      "toolIds": [
+        "git",
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "R47",
+      "name": "behavior-parity-review",
+      "skill": "behavior-parity-review",
+      "title": "软件实现与交付验收",
+      "family": "engineering",
+      "keywords": [
+        "craft rebuild",
+        "重构实现",
+        "软件复现",
+        "实现验收",
+        "自有实现"
+      ],
+      "classifications": [
+        "规格与验收向量"
+      ],
+      "matchRules": [
+        {
+          "must": "重建|rebuild|clean.?room|源码级.?副本|behavior.?copy|行为一致|重新实现|重写.?开源"
+        },
+        {
+          "must": "craft.?rebuild|craft-anything",
+          "exclude": "llm|prompt|模型|ai.?红队"
+        }
+      ],
+      "source": "craft-rebuild",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "9f5e75923ddd1dc6505692c2fbf470af81993f2f9c7ce81b7be58b98e76ad5cc",
+      "branch": "implementation",
+      "toolIds": [
+        "git",
+        "python",
+        "pytest"
+      ]
+    },
+    {
+      "id": "R48",
+      "name": "human-verification-review",
+      "skill": "human-verification-review",
+      "title": "人机验证集成测试",
+      "family": "application",
+      "keywords": [
+        "CAPTCHA",
+        "人机验证",
+        "验证码集成",
+        "验证证明",
+        "可访问验证"
+      ],
+      "classifications": [
+        "服务端绑定与可访问性"
+      ],
+      "matchRules": [
+        {
+          "must": "验证码|captcha|滑块|滑动.?拼图|拼图.?缺口|点选.?验证|图形.?点选|旋转.?验证|无感.?验证|人机.?验证|极验|geetest|hcaptcha|recaptcha|turning.?test|slide.?puzzle|jigsaw.?captcha|打码|行为.?验证",
+          "note": "验证码域：先判形态与失败层（答案/过程/环境/票据），识别件在 skill/captcha/scripts/"
+        },
+        {
+          "must": "数美|shumei|顶象|dingxiang|易盾|netease.?captcha|阿里.?滑块|腾讯.?验证",
+          "note": "厂商线索：验证码/风控挑战本身；挑战页/前置门归 R49"
+        }
+      ],
+      "source": "captcha",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "51e7650f29c4fe80fee372f592c122f5ea313762bd595d8bfee2dc235ba258c2",
+      "toolIds": [
+        "node",
+        "python"
+      ]
+    },
+    {
+      "id": "R49",
+      "name": "data-collection-review",
+      "skill": "data-collection-review",
+      "title": "数据采集与解析工程",
+      "family": "engineering",
+      "keywords": [
+        "爬虫",
+        "crawler",
+        "数据采集",
+        "网页采集",
+        "采集器",
+        "分页解析"
+      ],
+      "classifications": [
+        "数据来源与作业约束"
+      ],
+      "matchRules": [
+        {
+          "must": "爬虫|crawler|spider|爬取|采集|scrapy|翻页|分页.?采集|接口.?采集|代理池|proxy.?pool|字体反爬|字体.?加密|font.?anti|woff|前置防护|前置.?门|二次.?cookie|动态.?cookie|__jsl|acw_sc|反爬",
+          "note": "采集侧：反爬四层判定 + 字体反爬 + 前置门 + 采集工程；纯前端参数签名仍走 R3"
+        },
+        {
+          "must": "ja3|tls.?指纹|tls.?fingerprint|curl.?impersonate",
+          "note": "TLS 指纹属采集侧身份一致性（深度篇见 skill/webseep/references/protocol-analysis.md）"
+        }
+      ],
+      "source": "crawler",
+      "sourceCommit": "2d84c02",
+      "status": "integrated",
+      "sourceSkillSha256": "6a1b797f2030efa6dd2c83554f39699c3f908af374f0ecd413e13f3294effcb8",
+      "toolIds": [
+        "python",
+        "node"
+      ]
+    },
+    {
+      "id": "EXE",
+      "name": "exe-reverse",
+      "skill": "exe-reverse",
+      "title": "Windows PE 深度分析",
+      "family": "reverse",
+      "keywords": [
+        "PE文件",
+        "PE分析",
+        "Windows逆向",
+        ".exe",
+        ".dll",
+        "PE校验和",
+        "AOB"
+      ],
+      "classifications": [
+        "按发现选择 CWE"
+      ],
+      "matchRules": [],
+      "source": "original",
+      "sourceCommit": "811371a",
+      "status": "preserved",
+      "toolIds": [
+        "radare2",
+        "rabin2"
+      ]
+    },
+    {
+      "id": "APK",
+      "name": "apkseep",
+      "skill": "apkseep",
+      "title": "Android APK 深度分析",
+      "family": "reverse",
+      "keywords": [
+        "Android分析",
+        "APK分析",
+        "DEX",
+        "LSPosed",
+        "KernelSU",
+        "Magisk"
+      ],
+      "classifications": [
+        "按发现选择 CWE"
+      ],
+      "matchRules": [],
+      "source": "original",
+      "sourceCommit": "811371a",
+      "status": "preserved",
+      "toolIds": [
+        "jadx",
+        "apktool",
+        "frida"
+      ]
+    },
+    {
+      "id": "WEB",
+      "name": "webseep",
+      "skill": "webseep",
+      "title": "Web 与流媒体链路分析",
+      "family": "application",
+      "keywords": [
+        "m3u8",
+        "HLS",
+        "流媒体",
+        "spider",
+        "TVBox",
+        "CatVod"
+      ],
+      "classifications": [
+        "HTTP与播放链路证据"
+      ],
+      "matchRules": [],
+      "source": "original",
+      "sourceCommit": "811371a",
+      "status": "preserved",
+      "toolIds": [
+        "pwsh",
+        "ffmpeg"
+      ]
+    },
+    {
+      "id": "LICENSE",
+      "name": "client-license-validation-bypass",
+      "skill": "client-license-validation-bypass",
+      "title": "客户端许可验证分析",
+      "family": "reverse",
+      "keywords": [
+        "许可校验",
+        "授权验证",
+        "许可证",
+        "会员",
+        "激活",
+        "序列号",
+        "keygen"
+      ],
+      "classifications": [
+        "根因确认后选择 CWE（可能为 CWE-602）"
+      ],
+      "matchRules": [],
+      "source": "original",
+      "sourceCommit": "811371a",
+      "status": "preserved",
+      "toolIds": [
+        "radare2"
+      ]
+    },
+    {
+      "id": "JSMCP",
+      "name": "mcp-js-reverse-playbook",
+      "skill": "safe-skills/mcp-js-reverse-playbook",
+      "title": "JavaScript 调试工具联动",
+      "family": "application",
+      "keywords": [
+        "js-reverse-mcp",
+        "JSReverser",
+        "CDP调试"
+      ],
+      "classifications": [
+        "工具链与复现证据"
+      ],
+      "matchRules": [],
+      "source": "original",
+      "sourceCommit": "811371a",
+      "status": "preserved",
+      "toolIds": [
+        "js-reverse-mcp",
+        "node"
+      ]
+    },
+    {
+      "id": "TOOLS",
+      "name": "local-tools",
+      "skill": "local-tools",
+      "title": "本机工具库存与路径查询",
+      "family": "tooling",
+      "keywords": [
+        "本机工具",
+        "工具库存",
+        "工具速查",
+        "工具路径",
+        "登记工具",
+        "local-tools",
+        "tools inventory",
+        "tool inventory"
+      ],
+      "classifications": [
+        "本地库存与静态路径检查"
+      ],
+      "matchRules": [
+        {
+          "must": "工具.*(装在哪|在哪里|路径|登记|库存)|本机.*工具|装了哪些.*工具|local.?tools|tool.?inventory"
+        }
+      ],
+      "source": "local-tools",
+      "sourceCommit": "2d84c02",
+      "sourceSkillSha256": "2775abe6646abbbcd77141f7c86749ef3578b9d41686b076da0ccbd891e1416f",
+      "status": "integrated",
+      "toolIds": [
+        "pwsh"
+      ],
+      "manualRequirements": [
+        "库存查询只检查静态路径；脚本需要 Windows PowerShell 5.1 或 PowerShell 7。"
+      ]
+    },
+    {
+      "id": "LAB",
+      "name": "softseep",
+      "skill": "softseep",
+      "title": "多领域总控",
+      "family": "orchestration",
+      "keywords": [
+        "多领域工作台",
+        "Seep总控"
+      ],
+      "classifications": [
+        "任务目标与领域路由"
+      ],
+      "matchRules": [],
+      "source": "original",
+      "sourceCommit": "811371a",
+      "status": "preserved",
+      "toolIds": [
+        "python",
+        "node"
+      ]
+    }
+  ]
+}

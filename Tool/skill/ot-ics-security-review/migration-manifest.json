@@ -1,0 +1,69 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "ot-ics",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/ot-ics/SKILL.md",
+      "sha256": "bb8414816ddfdddcce3ae719a9a9363c468e6c1774cfc44abd83a1ef4bbd000d",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/ot-ics/references/_index.md",
+      "sha256": "32d0b1412e49b1ae94a03d99f5adc4c65a6d7435e658fce61eec9adbafd49518",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/ot-ics/references/ot-safe-assessment.md",
+      "sha256": "0c9eb6ea4d0a8116c813fd0fa9a3c914ba446c6500c674ea2bcf08955bd4edf3",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/_index.md",
+      "sha256": "68124a11a98fee7dc245fad006c5854eecb9abadf8ae040dd340c6b7f2253188",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "db4301b540a314e37f87be115059a4a70de9035c16d6b691ce0a98b25acb690b",
+      "mode": "integration",
+      "source": "Tool/skill/ot-ics/SKILL.md"
+    },
+    {
+      "path": "references/ot-safe-assessment.md",
+      "sha256": "0c9eb6ea4d0a8116c813fd0fa9a3c914ba446c6500c674ea2bcf08955bd4edf3",
+      "mode": "imported",
+      "source": "Tool/skill/ot-ics/references/ot-safe-assessment.md"
+    },
+    {
+      "path": "references/protocol-and-zone-analysis.md",
+      "sha256": "e257703cb877e345947e3e2d65bcac600249229bcca68273f5bce026bbd8c305",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "432f7ef419682339cf517fab4f0124a1a0da6546f4b98ca244bdf7b705c0c492",
+      "mode": "adapted",
+      "source": "Tool/skill/ot-ics/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "762ef3565a2ed54a422129c9b3b3356d92919f065ae4dc177e976f936115c8ca",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

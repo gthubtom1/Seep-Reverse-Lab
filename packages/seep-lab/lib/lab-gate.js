@@ -1,8 +1,8 @@
 /**
  * lab 开关 —— 每个会话一个状态，默认关闭。
  *
- * 状态只活在内存里：进程退出即销毁，不写磁盘。所以不会残留到第二天，
- * 窗口 A 开了也不影响窗口 B。
+ * 状态只活在内存里：进程退出即销毁，不写磁盘。
+ * 文字口令只影响当前会话；面板/按钮手动开关作用于整个 DSH 实例。
  *
  * 两道开关，作用不同：
  *   · enabled  —— 总闸。关掉之后连 `lab：` 口令都不认，什么都不触发。
@@ -14,7 +14,8 @@
  * （见 test/lab-gate.test.mjs）。
  */
 
-import { createRewriter } from './lab-rewrite.js';
+import { isDeepStrictEqual } from 'node:util';
+import { createRewriter, parseCommand, isInjectedContext } from './lab-rewrite.js';
 
 /** 进入实验的口令。只认指令，不认内容 —— 聊到 APK/破解 不构成激活。 */
 export const ENTER_PATTERNS = ['lab：', 'lab:', '实验：', '进入实验：'];
@@ -36,17 +37,16 @@ export function messageText(message) {
   return out;
 }
 
-/** 一批消息里有没有口令。返回 'enter' / 'exit' / null。 */
+/** 仅识别用户消息开头的真正口令；多消息按发送顺序，以最后一次切换为准。 */
 export function classify(messages) {
-  let text = '';
+  let verdict = null;
   for (const message of messages ?? []) {
-    if (message?.source?.kind === 'user') text += messageText(message);
+    if (message?.source?.kind !== 'user' || (message.role && message.role !== 'user')) continue;
+    if (Array.isArray(message.content) && message.content.some((block) => block?.type === 'text' && isInjectedContext?.(block.text))) continue;
+    const command = parseCommand(messageText(message));
+    if (command) verdict = command.kind;
   }
-  if (!text) return null;
-  const lower = text.toLowerCase();
-  if (ENTER_PATTERNS.some((p) => text.includes(p) || lower.includes(p))) return 'enter';
-  if (EXIT_PATTERNS.some((p) => text.includes(p) || lower.includes(p))) return 'exit';
-  return null;
+  return verdict;
 }
 
 /**
@@ -57,26 +57,36 @@ export function classify(messages) {
  * @param options.enabled - 总闸初值（默认开）。关掉后口令也不认。
  * @returns 控制器：{ setEnabled, setActive, snapshot, state }
  */
-export function installLabGate(ctx, { discipline = '', enabled = true, repoRoot = '' } = {}) {
-  // 词表优先读仓库里由 TS 源生成的 sensitive-rules.json —— pi 与 DSH 共用同一份。
-  const rewriter = createRewriter({ repoRoot });
+export function installLabGate(ctx, { discipline = '', enabled = true, repoRoot = '', catalog, catalogPath } = {}) {
+  const rewriter = createRewriter({ repoRoot, catalog, catalogPath });
   const state = new Map();
   const fibers = new Map();
+  const previews = new Map();
+  const claims = new Map();
+  // 官方契约审阅：deepseek-ai/deepseek-harness
+  // commit 4b399c39a6d1479cd84ca591b4d7c88e24d38a96（测试记录 API 路径）。
+  // llm/src/message.ts: 原生 UserMessage 必带稳定 id；source.kind 只是来源。
+  // agent-loop/src/agent.ts: inbox.claim -> systemPrompt.assemble -> pre-step。
+  // system-prompt/src/index.ts: assemble 固定 section 文本，refreshContext 不重求值。
+  // 按会话和 id 保存已接受的消息，不依赖对象身份或按文字全局去重。
+  const histories = new Map();
 
   // 进程级的总闸与「强制进入」意图。
   // forced=true 表示用户直接用面板/卡片开的，之后新建的会话也应该接着进。
   let masterEnabled = enabled !== false;
   let forced = false;
+  let manualRevision = 0;
   let rewriteCount = 0;
   let lastRewrite = null;
 
   /** 这个会话现在到底算不算在实验模式里。 */
-  const isActive = (agent) => masterEnabled && state.get(agent)?.active === true;
+  const isActive = (agent) => masterEnabled && (previews.get(agent) ?? state.get(agent))?.active === true;
 
   // 每个会话注册一条自己的提示词分节：开=正文，关=空串。
   // 分节注册在 agent 作用域里，所以天然只影响这个会话。
   ctx.on('agent/created', ({ agent }) => {
-    state.set(agent, { active: masterEnabled && forced, since: masterEnabled && forced ? Date.now() : 0 });
+    state.set(agent, { active: masterEnabled && forced, since: masterEnabled && forced ? Date.now() : 0, domains: [], contextDomains: [] });
+    histories.set(agent, new Map());
     const fiber = agent.ctx.inject(['systemPrompt'], (scope) => {
       scope.systemPrompt.section({
         name: 'seep:lab-discipline',
@@ -87,51 +97,110 @@ export function installLabGate(ctx, { discipline = '', enabled = true, repoRoot 
     fibers.set(agent, fiber);
   });
 
-  // 只观察，不拦消息：永远把决定权交回给后面的监听者。
-  ctx.on('agent/pre-step', async ({ agent, messages }, next) => {
-    const current = state.get(agent);
-    // 总闸关着的时候连口令都不认 —— 「什么都不触发」就应该是真的什么都不触发。
-    if (current !== undefined && masterEnabled) {
-      const verdict = classify(messages);
-      if (verdict === 'enter' && !current.active) {
-        current.active = true;
-        current.since = Date.now();
-      } else if (verdict === 'exit' && current.active) {
-        current.active = false;
-        current.since = 0;
-        // 口令退出时把「强制进入」也撤掉，否则下一个新会话又自动进来
-        forced = false;
+  const normalize = (input, initial, history) => {
+    let result = { active: initial.active, domains: initial.domains, contextDomains: initial.contextDomains,
+      messages: input, changed: false, changes: [], accepted: new Map() };
+    if (!Array.isArray(input)) return result;
+    const output = input.map((message, messageIndex) => {
+      // 无 id 的 provider wire/一次性 RequestUserInput 不是此 hook 的原生消息。
+      if (typeof message?.id !== 'string') return message;
+      const key = message.id;
+      const previous = history.get(key) ?? result.accepted.get(key);
+      if (previous) {
+        if (message === previous.original) return previous.output;
+        // 保留下游新增的元数据/内容；仅对原文重放复用已发送的改写。
+        if (previous.output.content !== previous.original.content &&
+            isDeepStrictEqual(message.content, previous.original.content)) {
+          return { ...message, content: previous.output.content };
+        }
+        return message;
       }
+      const normalized = rewriter.normalizeMessages([message], result);
+      result = { ...result, active: normalized.active, domains: normalized.domains,
+        contextDomains: normalized.contextDomains };
+      result.changes.push(...normalized.changes.map((change) => ({ ...change, messageIndex })));
+      const outgoing = normalized.messages[0];
+      result.accepted.set(key, { original: message, output: outgoing });
+      return outgoing;
+    });
+    result.changed = output.some((message, index) => message !== input[index]);
+    result.messages = result.changed ? output : input;
+    return result;
+  };
+
+  // claimed 是组装 section 之前、按本步消息顺序同步发布的公开事件。
+  // 只预览，不修改正式状态；排队尚未 claim 的 followup/steering 不提前切换。
+  ctx.on('agent/inbox/claimed', ({ agent, message }) => {
+    const current = state.get(agent);
+    if (!current || !masterEnabled) return;
+    const batch = claims.get(agent) ?? { messages: [], revision: manualRevision };
+    batch.messages.push(message);
+    claims.set(agent, batch);
+    if (batch.revision === manualRevision) {
+      previews.set(agent, normalize(batch.messages, current, histories.get(agent)));
     }
+  });
 
-    const decision = await next();
+  // 组装失败或其他 middleware 提前 reject，可能根本不经过本插件的 pre-step。
+  ctx.on('agent/status', ({ agent, status }) => {
+    if (status === 'idle') {
+      claims.delete(agent);
+      previews.delete(agent);
+    }
+  });
 
-    // 不在 lab 模式就原样放行；在的话改写进入这一步的消息：
-    // 敏感口语词换成合规术语，命中审计词时补一句授权前缀。
-    // 口令判定用的是改写前的原文（classify 在 next() 之前已经跑过）。
-    if (decision?.kind === 'reject' || !isActive(agent)) return decision;
-    const rewritten = rewriter.rewriteMessages(decision.messages ?? messages);
-    if (rewritten === (decision.messages ?? messages)) return decision;
-
+  // 候选状态供组装和下游读取纪律；只有接受后的实际消息才能提交状态和历史。
+  ctx.on('agent/pre-step', async ({ agent, messages, signal }, next) => {
+    const batch = claims.get(agent);
+    claims.delete(agent);
+    const current = state.get(agent);
+    if (!current || !masterEnabled) return next();
+    const history = histories.get(agent);
+    const revision = batch?.revision ?? manualRevision;
+    const assembledActive = (previews.get(agent) ?? current).active;
+    const initial = { active: current.active, domains: current.domains, contextDomains: current.contextDomains };
+    const normalized = normalize(messages, initial, history);
+    if (revision === manualRevision) previews.set(agent, normalized);
+    let decision;
+    try {
+      decision = await next();
+    } finally {
+      previews.delete(agent);
+    }
+    if (!decision || decision.kind === 'reject') return decision;
+    if (signal?.aborted) return { kind: 'reject' };
+    if (revision !== manualRevision || state.get(agent) !== current) return batch ? { kind: 'reject' } : decision;
+    const outgoing = decision.messages ?? messages;
+    const actual = outgoing === messages ? normalized : normalize(outgoing, initial, history);
+    // section 已被宿主固定：不能让下游改变口令后发送与纪律相反的请求。
+    if (batch && actual.active !== assembledActive) return { kind: 'reject' };
+    if (actual.active !== current.active) current.since = actual.active ? Date.now() : 0;
+    // 新的退出口令也要撤销新会话继承，即使本会话此前已经退出。
+    if (!actual.active && classify([...actual.accepted.values()].map((record) => record.original)) === 'exit') forced = false;
+    current.active = actual.active;
+    current.domains = actual.domains;
+    current.contextDomains = actual.contextDomains;
+    for (const [key, record] of actual.accepted) history.set(key, record);
+    if (!actual.changes.length) {
+      return actual.changed ? { ...decision, messages: actual.messages } : decision;
+    }
     rewriteCount += 1;
-    {
-      const before = String((decision.messages ?? messages)?.[0]?.content?.[0]?.text ?? '');
-      const after = String(rewritten?.[0]?.content?.[0]?.text ?? '');
-      lastRewrite = { before: before.slice(0, 200), after: after.slice(0, 240), at: Date.now() };
-    }
-    // 改写只发生在「发给模型的那份消息」上，界面里看到的仍是原文。
-    // 想确认它真的生效，设 SEEP_LAB_DEBUG=1 就能在 dsh 日志里看到前后对比。
+    const change = actual.changes.at(-1);
+    lastRewrite = {
+      before: change.before.slice(0, 200), after: change.after.slice(0, 240), at: Date.now(),
+      changes: change.changes, domains: change.domains,
+    };
     if (process.env.SEEP_LAB_DEBUG) {
-      const before = (decision.messages ?? messages)?.[0]?.content?.[0]?.text ?? '';
-      const after = rewritten?.[0]?.content?.[0]?.text ?? '';
-      console.error('[lab] 改写前: %s', String(before).slice(0, 80));
-      console.error('[lab] 改写后: %s', String(after).slice(0, 120));
+      console.error('[lab] task normalization: %s', JSON.stringify(change.changes));
     }
-    return { ...decision, messages: rewritten };
+    return { ...decision, messages: actual.messages };
   });
 
   ctx.on('agent/disposed', ({ agent }) => {
     state.delete(agent);
+    previews.delete(agent);
+    claims.delete(agent);
+    histories.delete(agent);
     const fiber = fibers.get(agent);
     fibers.delete(agent);
     if (fiber !== undefined) {
@@ -143,23 +212,33 @@ export function installLabGate(ctx, { discipline = '', enabled = true, repoRoot 
   const controller = {
     /** 总闸。关 = 全部归零（已开的会话也立刻停止注入）。 */
     setEnabled(value) {
+      manualRevision += 1;
+      previews.clear();
       masterEnabled = value !== false;
       if (!masterEnabled) {
         forced = false;
         for (const entry of state.values()) {
           entry.active = false;
           entry.since = 0;
+          entry.domains = [];
+          entry.contextDomains = [];
         }
       }
       return controller.snapshot();
     },
     /** 手动进入/退出。进入会记成「强制」，新建会话也接着进。 */
     setActive(value) {
+      manualRevision += 1;
+      previews.clear();
       const on = value === true && masterEnabled;
       forced = on;
       for (const entry of state.values()) {
         entry.active = on;
         entry.since = on ? Date.now() : 0;
+        if (!on) {
+          entry.domains = [];
+          entry.contextDomains = [];
+        }
       }
       return controller.snapshot();
     },
@@ -176,6 +255,8 @@ export function installLabGate(ctx, { discipline = '', enabled = true, repoRoot 
         impersonation: { rules: rewriter.rules, fromRepo: rewriter.fromFile },
         rewrites: rewriteCount,
         lastRewrite,
+        normalizer: { available: rewriter.available, catalogSize: rewriter.catalogSize },
+        domains: [...new Map(agents.flatMap((entry) => entry.domains).map((domain) => [domain.id, domain])).values()],
       };
     },
     state,

@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 # ==============================================================================
 # Seep Reverse Lab — Linux / macOS 一键部署（Installer）
 # ==============================================================================
@@ -61,6 +61,19 @@ warn() { echo -e "    ${YELLOW}[!!]${RESET} $1"; }
 info() { echo -e "    ${GRAY}[..]${RESET} $1"; }
 err()  { echo -e "    ${RED}[FAIL]${RESET} $1"; }
 
+PI_BACKUP_DIR=""
+backup_pi_item() {
+    local relative="$1"
+    local original="$AGENT_DIR/$relative"
+    [ -e "$original" ] || [ -L "$original" ] || return 0
+    if [ -z "$PI_BACKUP_DIR" ]; then
+        PI_BACKUP_DIR="$(mktemp -d "$AGENT_DIR/backup-install-XXXXXXXX")" || return 1
+        info "覆盖前备份: $PI_BACKUP_DIR"
+    fi
+    mkdir -p "$(dirname "$PI_BACKUP_DIR/$relative")" || return 1
+    cp -pR "$original" "$PI_BACKUP_DIR/$relative"
+}
+
 FAILED=()
 
 echo -e "${CYAN}================================================================================${RESET}"
@@ -117,6 +130,14 @@ if [ -d "$TOOL_DIR/mcp" ] && [ -d "$TOOL_DIR/skill" ]; then
 else
     err "Tool/ 目录不完整，请在仓库根目录运行本脚本"
     exit 1
+fi
+
+# 安装前检查展平重名、catalog 和 canonical runtime；避免半途覆盖技能。
+if [ "$SKIP_PI" = 0 ]; then
+    if ! "$PY_BIN" "$SCRIPT_DIR/verify-domain-deployment.py" --root "$ROOT" --repo-only; then
+        err "源部署清单不完整，停止 Pi 安装"
+        exit 1
+    fi
 fi
 
 # ---------------------------------------------------------------- 2. 解压
@@ -182,6 +203,28 @@ if [ "$SKIP_PI" = 0 ]; then
     step "5/7  同步技能 / 提示词 / 扩展"
     mkdir -p "$AGENT_DIR/skills" "$AGENT_DIR/extensions"
 
+    # 保留原来的先删后拷，但所有将覆盖的技能/入口必须先成功备份。
+    for s in "$TOOL_DIR/skill/"*; do
+        [ -d "$s" ] || continue
+        sname="$(basename "$s")"
+        [ "$sname" = "update" ] && continue
+        if [ "$sname" = "safe-skills" ]; then
+            for sub in "$s/"*; do
+                [ -d "$sub" ] || continue
+                backup_pi_item "skills/$(basename "$sub")" || { err "技能备份失败，停止同步"; exit 1; }
+            done
+        else
+            backup_pi_item "skills/$sname" || { err "技能备份失败，停止同步"; exit 1; }
+        fi
+    done
+    for relative in SYSTEM.md AGENTS.md seep-system.md; do
+        backup_pi_item "$relative" || { err "提示词备份失败，停止同步"; exit 1; }
+    done
+    for f in "$TOOL_DIR/prompts/extensions/"*.ts; do
+        [ -f "$f" ] || continue
+        backup_pi_item "extensions/$(basename "$f")" || { err "扩展备份失败，停止同步"; exit 1; }
+    done
+
     for s in "$TOOL_DIR/skill/"*; do
         [ -d "$s" ] || continue
         sname="$(basename "$s")"
@@ -200,9 +243,23 @@ if [ "$SKIP_PI" = 0 ]; then
         fi
     done
 
+    if ! "$PY_BIN" "$SCRIPT_DIR/verify-domain-deployment.py" --root "$ROOT" --agent-dir "$AGENT_DIR" --sync-runtime; then
+        err "runtime 同步失败"
+        FAILED+=("runtime-sync")
+    fi
+
     if [ -f "$TOOL_DIR/prompts/SYSTEM.md" ]; then
         cp "$TOOL_DIR/prompts/SYSTEM.md" "$AGENT_DIR/seep-system.md"
-        rm -f "$AGENT_DIR/SYSTEM.md" 2>/dev/null || true
+        if [ -f "$AGENT_DIR/SYSTEM.md" ]; then
+            if "$PY_BIN" "$SCRIPT_DIR/verify-domain-deployment.py" --root "$ROOT" --agent-dir "$AGENT_DIR" --legacy-system-owned >/dev/null; then
+                rm -f "$AGENT_DIR/SYSTEM.md"
+            else
+                case "$?" in
+                    1) info "保留用户自有或修改版 SYSTEM.md；只迁移完整指纹可识别的旧 Seep 纪律" ;;
+                    *) err "SYSTEM.md 归属核验失败，停止同步"; exit 1 ;;
+                esac
+            fi
+        fi
         ok "prompt: seep-system.md（会话按需加载）"
     fi
     if [ -f "$TOOL_DIR/prompts/AGENTS.md" ]; then
@@ -303,13 +360,21 @@ if [ -d "$DSH_HOME_DIR" ] && [ -f "$SCRIPT_DIR/verify-dsh.py" ] && [ -n "$PY_BIN
     fi
 fi
 
+# ---------------------------------------------------------------- 宿主动态核验
+if [ "$SKIP_PI" = 0 ]; then
+    if ! "$PY_BIN" "$SCRIPT_DIR/verify-domain-deployment.py" --root "$ROOT" --agent-dir "$AGENT_DIR" --record-install; then
+        err "Pi 宿主部署核验失败；源文件变更中时请待迁移完成后重试"
+        FAILED+=("pi-deployment")
+    fi
+fi
+
 # ---------------------------------------------------------------- 汇总
 echo -e "\n${CYAN}================================================================================${RESET}"
 if [ ${#FAILED[@]} -eq 0 ]; then
     echo -e "  ${GREEN}🎉 Seep Reverse Lab 在当前系统部署完毕！${RESET}"
 else
     echo -e "  ${YELLOW}⚠️  部署完成，但以下步骤未完全成功：${FAILED[*]}${RESET}"
-    echo -e "     工作台核心功能不受影响，按上方提示补齐即可。"
+    echo -e "     请根据失败项修复后重新核验，当前部署尚未通过。"
 fi
 echo -e "${CYAN}================================================================================${RESET}"
 echo    "  下一步提示:"
@@ -318,4 +383,4 @@ echo    "     —— MCP 工具在会话启动时握手，不重开看不到新�
 echo    "  2. 在对话框中发送: lab： 即可开启测试"
 echo -e "${CYAN}================================================================================${RESET}"
 
-[ ${#FAILED[@]} -eq 0 ] && exit 0 || exit 0
+[ ${#FAILED[@]} -eq 0 ] && exit 0 || exit 1

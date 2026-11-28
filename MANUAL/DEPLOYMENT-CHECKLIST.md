@@ -22,22 +22,25 @@
 
 ## 二、 官方部署资产核验基准表 (Baseline Manifests)
 
-### 1. 🛠️ 技能系统基准表 (Skills System - 10 个技能 / 6 个目录)
+### 1. 🛠️ 技能与下游文件动态基准
 
-目标安装路径以 Pi Agent 规范为例（`~/.pi/agent/skills/`，Windows 下为 `$env:USERPROFILE\.pi\agent\skills\`）：
+当前技能清单从 `Tool/skill/` 动态建立，`safe-skills` 按原版安装规则展平；不以固定 10、52 或 55 个作为验收条件。所有已分发技能的正文、参考、脚本和夹具均须与源目录一致。
 
-| # | 技能名称 (ID) | 宿主安装目标路径 | 官方期望文件/目录数 | 核心入口标识文件 | 可用性判据与验证命令 | 状态判定与指引 |
-|---|---|---|---|---|---|---|
-| **S1** | **`softseep`** ⭐总控 | `~/.pi/agent/skills/softseep/` | `SKILL.md` + 10 篇 `references/` (≥11 项) | `SKILL.md`<br>`references/license-validation.md`<br>`references/gate-crosswalk.md` | 检查 10 篇 references 齐全，G0-G6 门控完整，三层门禁 crosswalk 在位 | 🟢 **核心**。缺失则总控瘫痪。修复：`powershell setup\install-pi.ps1` |
-| **S1b** | **`exe-reverse`** | `~/.pi/agent/skills/exe-reverse/` | `SKILL.md` + 41 refs + 16 scripts (≥65 项) | `SKILL.md`<br>`scripts/doctor.py`<br>`LOCAL-NOTES.md` | 运行 `python scripts/doctor.py`（应输出 16/16 scripts runnable）；`references/routing.md` 在位 | 🟢 **核心**。Windows PE 深水区引擎。修复：重跑 `install-pi.ps1` |
-| **S2** | **`apkseep`** | `~/.pi/agent/skills/apkseep/` | `SKILL.md` + 45 refs + 56 scripts (≥115 项) | `SKILL.md`<br>`scripts/doctor.py` | 运行 `python scripts/doctor.py` 无报错 | 🟢 **核心**。安卓全链路专精。修复：重跑 `install-pi.ps1` |
-| **S3** | **`ida-reverse`** | `~/.pi/agent/skills/ida-reverse/` | `SKILL.md` + `scripts/` (≥3 项) | `SKILL.md`<br>`scripts/start.ps1` | 包含 IDA 13337 端口自动唤醒规约 | 🟢 **核心**。IDA 自动化调度器。修复：重跑 `install-pi.ps1` |
-| **S4** | **`client-license-validation-bypass`** | `~/.pi/agent/skills/client-license-validation-bypass/` | `SKILL.md` (≥1 项) | `SKILL.md` | 包含 CWE-602 战术树与补丁/算号决策 | 🟢 **核心**。授权审计战术库。修复：重跑 `install-pi.ps1` |
-| **S5** | **`reverse-engineering`** | `~/.pi/agent/skills/reverse-engineering/` | `SKILL.md` + references (≥15 项) | `SKILL.md` | 通用逆向基准规则在位 | 🟢 战术包。修复：复制 `Tool/skill/safe-skills/reverse-engineering` |
-| **S6** | **`apk-diff`** | `~/.pi/agent/skills/apk-diff/` | `SKILL.md` + scripts (≥8 项) | `SKILL.md` | 二进制与 APK 差分工具在位 | 🟢 战术包。修复：复制 `Tool/skill/safe-skills/apk-diff` |
-| **S7** | **`radare2`** | `~/.pi/agent/skills/radare2/` | `SKILL.md` + 管道字典 (≥3 项) | `SKILL.md` | R2 命令行打桩字典在位 | 🟢 战术包。修复：复制 `Tool/skill/safe-skills/radare2` |
-| **S8** | **`mcp-js-reverse-playbook`** | `~/.pi/agent/skills/mcp-js-reverse-playbook/` | `SKILL.md` + 案例 (≥13 项) | `SKILL.md` | Web/JS 逆向分析基准在位 | 🟢 战术包。修复：复制 `Tool/skill/safe-skills/mcp-js-reverse-playbook` |
-| **S9** | **`ida-assistant`** | `~/.pi/agent/skills/ida-reverse/` (safe版) | `SKILL.md` + 插件 (≥3 项) | `SKILL.md` | IDA 辅助交互式脚本在位 | 🟢 战术包。修复：复制 `Tool/skill/safe-skills/ida-reverse` |
+原版保留的入口包括 `softseep`、`exe-reverse`、`apkseep`、`webseep`、`client-license-validation-bypass`，以及 safe-skills 中的配套技能。完整领域与来源映射见[领域索引](../Tool/docs/DOMAIN-ENTRIES.md)。各技能实际文件数和摘要由检查脚本计算，不手工维护一个容易过期的数字。
+
+Pi 的目标是 `~/.pi/agent/skills/<name>/` 与 `~/.pi/agent/runtime/`。以下检查逐项比较 SHA-256，并检测同名、缺文件、旧文件与运行时不一致：
+
+```bash
+python setup/verify-domain-deployment.py
+# 自定义或隔离部署目录：
+python setup/verify-domain-deployment.py --agent-dir <agent-directory>
+# 仅查源码结构，不能当作宿主部署通过：
+python setup/verify-domain-deployment.py --repo-only
+```
+
+DSH 使用 `python setup/verify-dsh.py` 核对实际注册表。外置技能内容目录启用时，以选中的内容根为准。两宿主都依赖 `Tool/prompts/runtime/task-normalizer.cjs` 和 `domain-catalog.json`；Pi 安装副本须与源保持一致。
+
+可选领域工具和设备/许可条件使用 `python Tool/scripts/domain-doctor.py` 检查。文件在位、工具路径可发现、本地版本探测通过和实际工作流完成是不同证据，不能互相替代。
 
 ---
 
@@ -60,9 +63,10 @@ MCP 配置文件所在位置：
 
 | # | 组件名称 | 宿主安装目标路径 | 核心校验特征与关键词 | 功用与影响 |
 |---|---|---|---|---|
-| **P1** | **`SYSTEM.md`** | `~/.pi/agent/SYSTEM.md` | 包含 `Lab Mode Protocol`、思维重定向、反退缩十项 | Pi Agent 专用系统指令 |
+| **P1** | **纪律源 `Tool/prompts/SYSTEM.md`** | 安装为 `~/.pi/agent/seep-system.md` | 包含 `Lab Mode Protocol` 与多领域调度协议 | 只在 Lab 中按需注入，不安装为全局 SYSTEM.md |
 | **P2** | **`AGENTS.md`** | `~/.pi/agent/AGENTS.md`<br>项目根 `AGENTS.md` | 跨 Agent 中性底座（部署/更新/卸载 + 非 lab 禁令） | 作战纪律已移出本文件，只在 `lab：` 后注入 |
-| **P4** | **`security-audit-interceptor.ts`** | `~/.pi/agent/extensions/` | 包含 `BLOCK_NONE` 底座注入与 `SENSITIVE_WORD_MAP` 字典 | 核心防模型拒绝与敏感词自动转译引擎 |
+| **P4** | **`security-audit-interceptor.ts`** | `~/.pi/agent/extensions/` | Lab 状态机、共用 runtime 导入与输入处理事件 | Pi 宿主适配；原词表仍供既有中继提取器读取 |
+| **P6** | **`task-normalizer.cjs` + `domain-catalog.json`** | Pi：`~/.pi/agent/runtime/`；DSH：仓库 `Tool/prompts/runtime/` | 领域路由、专业术语替换、领域前缀、快捷口令与原始任务追溯 | 两宿主共用行为；逐文件摘要比较 |
 | **P5** | **`seep-system.md`** | `~/.pi/agent/seep-system.md` | 扩展在输入 `lab：` 后按需注入；未激活时不出现 | 作战模式提示词（**会话级内存开关，不写磁盘 flag**） |
 
 ---

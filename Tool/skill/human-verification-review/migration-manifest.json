@@ -1,0 +1,113 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "captcha",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/captcha/SKILL.md",
+      "sha256": "51e7650f29c4fe80fee372f592c122f5ea313762bd595d8bfee2dc235ba258c2",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/captcha/references/01-types-and-judgment.md",
+      "sha256": "1291692278833a8e9c2a62287d444e829b3971805f63b1ea6c3161b8d582a050",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/captcha/references/02-recognition.md",
+      "sha256": "6f8add4e24e762cbca5577c55c89439b44762d577a2a9788125dbd6e7ed342fd",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/captcha/references/03-trajectory.md",
+      "sha256": "aaa6b1dd630106d38cb8b6b83af5b2c975e6234d4757b27515e7f13067c67a52",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/captcha/references/04-evidence-ticket-pow.md",
+      "sha256": "939883a05d274a99a7ea054e81e1b280afd770423f39ac5636356ba9d65a027c",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/captcha/references/05-drift-and-monitoring.md",
+      "sha256": "8c77200645ac5a0c4652545b45157802505bc292c8ae25f48c9a107524a6fd5c",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/captcha/references/_index.md",
+      "sha256": "68a16a5af334d650b3fe1b3a1ff0b268fce79f0e26f0cb75a1e2a99dc667282b",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/01-types-and-judgment.md",
+      "sha256": "37165607e61570d36d585795df50ce586c8a906bfb4de2d0cb3d972bf760652d",
+      "mode": "adapted",
+      "source": "Tool/skill/captcha/references/01-types-and-judgment.md"
+    },
+    {
+      "path": "references/02-recognition.md",
+      "sha256": "929f63f35d1bdfe47926b0885d07ea72fc38d3fbab8bf8696b9aa67e77b452af",
+      "mode": "adapted",
+      "source": "Tool/skill/captcha/references/02-recognition.md"
+    },
+    {
+      "path": "references/03-trajectory.md",
+      "sha256": "ad1492d3fb9fa46b39bba263c39bb20c190cffa562d8ebe79d852070dc2ba1ff",
+      "mode": "adapted",
+      "source": "Tool/skill/captcha/references/03-trajectory.md"
+    },
+    {
+      "path": "references/04-evidence-ticket-pow.md",
+      "sha256": "51114063e6c113d8cf92c85fecd2b30c53a052ecfdacfa2bc84c5d6ff5d7f780",
+      "mode": "adapted",
+      "source": "Tool/skill/captcha/references/04-evidence-ticket-pow.md"
+    },
+    {
+      "path": "references/05-drift-and-monitoring.md",
+      "sha256": "11ab16336d6a0550139af8a3f1a4f78844b4e5dc4e7f154bec830e7944519d71",
+      "mode": "adapted",
+      "source": "Tool/skill/captcha/references/05-drift-and-monitoring.md"
+    },
+    {
+      "path": "references/_index.md",
+      "sha256": "ca8748abd65b16e015b59c2726679add93ee2bb77b74a8403fd2004365dbb057",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "dd2980837dc4b9ab8c60f150cacbfc6c8117498e1538daea4c45d874859beae4",
+      "mode": "integration",
+      "source": "Tool/skill/captcha/SKILL.md"
+    },
+    {
+      "path": "scripts/coordinate_check.py",
+      "sha256": "3d436d9fcb8453ba4ceb402ac036efb0373001728f923b892463af02bc819364",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "42f309c64894f130d9da9acdd5f057acec4cabd8bf2325dbb41b445bc2c6f5e1",
+      "mode": "adapted",
+      "source": "Tool/skill/captcha/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "93d90aed3e9a1630e801a5baea4d3e8e4a46c921888c5d9f87724b919f2a5b20",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

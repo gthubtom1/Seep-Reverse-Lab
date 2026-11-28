@@ -5,7 +5,7 @@
   设计原则：**只移除工作台自己装的东西，绝不碰你的数据。**
 
   卸载范围（精准白名单，逐项可关）：
-    · ~/.pi/agent/skills/<工作台技能>      —— 仅工作台自带的 9 大技能
+    · ~/.pi/agent/skills/<工作台技能>      —— 仅归属与完整文件哈希核验通过的技能
     · ~/.pi/agent/AGENTS.md / SYSTEM.md    —— 工作台写入的提示词
     · ~/.pi/agent/extensions/*.ts          —— 工作台扩展
     · ~/.pi/agent/mcp.json 中的 seep / js-reverse / playwright 条目
@@ -48,7 +48,7 @@ $OutputEncoding = [System.Text.Encoding]::UTF8
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $Root      = Split-Path -Parent $ScriptDir
-$AgentDir  = Join-Path $env:USERPROFILE '.pi\agent'
+$AgentDir  = if ($env:SEEP_AGENT_DIR) { $env:SEEP_AGENT_DIR } else { Join-Path $env:USERPROFILE '.pi\agent' }
 $SkillsDir = Join-Path $AgentDir 'skills'
 $ExtDir    = Join-Path $AgentDir 'extensions'
 $McpJson   = Join-Path $AgentDir 'mcp.json'
@@ -81,23 +81,7 @@ function Read-JsonFile([string]$path) {
 }
 
 # ---------------------------------------------------------------------------
-# 工作台「自有资产」清单 —— 与 install-pi.ps1 严格对齐
-# ---------------------------------------------------------------------------
-function Get-WorkbenchSkillNames {
-    $names = @()
-    $src = Join-Path $Root 'Tool\skill'
-    if (-not (Test-Path $src)) { return $names }
-    foreach ($s in (Get-ChildItem $src -Directory -ErrorAction SilentlyContinue)) {
-        if ($s.Name -eq 'safe-skills') {
-            foreach ($sub in (Get-ChildItem $s.FullName -Directory -ErrorAction SilentlyContinue)) {
-                $names += $sub.Name
-            }
-        } elseif ($s.Name -ne 'update') {
-            $names += $s.Name
-        }
-    }
-    return ($names | Select-Object -Unique)
-}
+# 技能、入口和 runtime 的归属由 verify-domain-deployment.py 核验。
 
 $WorkbenchPackages = @(
     'npm:pi-open-tui', 'npm:pi-web-access', 'npm:@juicesharp/rpiv-todo',
@@ -125,12 +109,12 @@ function Backup-Item([string]$src, [string]$backupRoot, [string]$label) {
     if (-not (Test-Path $src)) { return }
     $dst = Join-Path $backupRoot $label
     $parent = Split-Path -Parent $dst
-    if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force | Out-Null }
     try {
+        if (-not (Test-Path $parent)) { New-Item -ItemType Directory -Path $parent -Force -ErrorAction Stop | Out-Null }
         Copy-Item $src $dst -Recurse -Force -ErrorAction Stop
         Write-Info "已备份: $label"
     } catch {
-        Write-Warn2 "备份失败（不影响卸载）: $label"
+        throw "备份失败，停止卸载: $label"
     }
 }
 
@@ -189,28 +173,33 @@ if ($DryRun) { Write-Warn2 'DRY-RUN 模式：只预览，不做任何修改' }
 Write-Step '1/5  盘点将要移除的内容'
 $plan = [ordered]@{}
 
-$skillNames = Get-WorkbenchSkillNames
-$skillHits = @()
-if (-not $KeepSkills) {
-    foreach ($n in $skillNames) {
-        $p = Join-Path $SkillsDir $n
-        if (Test-Path $p) { $skillHits += $n }
-    }
+$ownershipPython = $null
+$pythonCandidates = @($env:SEEP_PYTHON, (Join-Path $AgentDir 'seep-venv\Scripts\python.exe'))
+foreach ($name in @('python', 'python3', 'py')) {
+    $cmd = Get-Command $name -ErrorAction SilentlyContinue
+    if ($cmd) { $pythonCandidates += $cmd.Source }
 }
+foreach ($candidate in ($pythonCandidates | Select-Object -Unique)) {
+    if (-not $candidate -or -not (Test-Path -LiteralPath $candidate)) { continue }
+    & $candidate -c "import sys" 2>$null | Out-Null
+    if ($LASTEXITCODE -eq 0) { $ownershipPython = $candidate; break }
+}
+if (-not $ownershipPython) { Write-Fail '归属核验需要 Python，未执行卸载'; exit 1 }
+$ownershipArgs = @('--root', $Root, '--agent-dir', $AgentDir)
+if ($KeepSkills) { $ownershipArgs += '--keep-skills' }
+if ($KeepPrompts) { $ownershipArgs += '--keep-prompts' }
+$ownershipScript = Join-Path $ScriptDir 'verify-domain-deployment.py'
+$ownershipRaw = & $ownershipPython $ownershipScript @ownershipArgs --uninstall-plan --json
+if ($LASTEXITCODE -ne 0) { Write-Fail "归属清单无效，未执行卸载: $ownershipRaw"; exit 1 }
+try { $ownership = ($ownershipRaw -join "`n") | ConvertFrom-Json -ErrorAction Stop }
+catch { Write-Fail '无法读取归属核验结果，未执行卸载'; exit 1 }
+$skillHits = @($ownership.skills)
+$promptHits = @($ownership.entry_files)
+$runtimeHits = @($ownership.runtime_files)
+foreach ($message in $ownership.preserved) { Write-Info "保留 (preserved): $message" }
 $plan['技能 (skills)'] = $skillHits
-
-$promptHits = @()
-if (-not $KeepPrompts) {
-    foreach ($f in @('AGENTS.md', 'SYSTEM.md')) {
-        if (Test-Path (Join-Path $AgentDir $f)) { $promptHits += $f }
-    }
-    if (Test-Path $ExtDir) {
-        foreach ($f in (Get-ChildItem $ExtDir -Filter '*.ts' -ErrorAction SilentlyContinue)) {
-            $promptHits += "extensions/$($f.Name)"
-        }
-    }
-}
 $plan['提示词与扩展'] = $promptHits
+$plan['托管 runtime'] = $runtimeHits
 
 $mcpCfg = Read-JsonFile $McpJson
 $mcpHits = @()
@@ -255,7 +244,7 @@ if ($userMcp.Count -gt 0) { Write-Ok "保留你自己的 MCP 条目: $($userMcp 
 $userSkills = @()
 if (Test-Path $SkillsDir) {
     foreach ($d in (Get-ChildItem $SkillsDir -Directory -ErrorAction SilentlyContinue)) {
-        if ($skillNames -notcontains $d.Name) { $userSkills += $d.Name }
+        if ($skillHits -notcontains $d.Name) { $userSkills += $d.Name }
     }
 }
 if ($userSkills.Count -gt 0) { Write-Ok "保留你自己安装的技能: $($userSkills -join ', ')" }
@@ -263,7 +252,7 @@ if ($userSkills.Count -gt 0) { Write-Ok "保留你自己安装的技能: $($user
 $totalToRemove = 0
 foreach ($k in $plan.Keys) { $totalToRemove += $plan[$k].Count }
 if ($totalToRemove -eq 0) {
-    Write-Host "`n[√] 没有发现需要移除的工作台内容，系统已是干净状态。" -ForegroundColor Green
+    Write-Host "`n[√] 没有可安全移除的工作台内容；已报告的保留项未改动。" -ForegroundColor Green
     exit 0
 }
 
@@ -284,16 +273,10 @@ if (-not $Yes) {
 Write-Step '3/5  备份受影响文件'
 $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
 $backupRoot = Join-Path $AgentDir "backup-uninstall-$stamp"
-New-Item -ItemType Directory -Path $backupRoot -Force | Out-Null
+New-Item -ItemType Directory -Path $backupRoot -Force -ErrorAction Stop | Out-Null
 Write-Info "备份目录: $backupRoot"
 
-foreach ($n in $skillHits)   { Backup-Item (Join-Path $SkillsDir $n) $backupRoot "skills/$n" }
-foreach ($f in @('AGENTS.md', 'SYSTEM.md')) {
-    if ($promptHits -contains $f) { Backup-Item (Join-Path $AgentDir $f) $backupRoot $f }
-}
-foreach ($f in (Get-ChildItem $ExtDir -Filter '*.ts' -ErrorAction SilentlyContinue)) {
-    if ($promptHits -contains "extensions/$($f.Name)") { Backup-Item $f.FullName $backupRoot "extensions/$($f.Name)" }
-}
+# 技能、入口、runtime 及凭据由核验器统一先备份后删除。
 if ($mcpHits.Count -gt 0 -or $pkgHits.Count -gt 0) {
     Backup-Item $McpJson $backupRoot 'mcp.json'
     Backup-Item $SetJson $backupRoot 'settings.json'
@@ -301,19 +284,9 @@ if ($mcpHits.Count -gt 0 -or $pkgHits.Count -gt 0) {
 if ($flagHits.Count -gt 0) { Backup-Item $LabFlag $backupRoot 'lab-mode.flag' }
 
 Write-Step '4/5  执行移除'
-foreach ($n in $skillHits) {
-    try {
-        Remove-Item (Join-Path $SkillsDir $n) -Recurse -Force -ErrorAction Stop
-        Write-Ok "已移除技能: $n"; $script:Removed++
-    } catch { Write-Fail "移除技能失败: $n"; $script:Failed++ }
-}
-foreach ($f in $promptHits) {
-    $p = Join-Path $AgentDir ($f -replace '/', '\')
-    try {
-        Remove-Item $p -Force -ErrorAction Stop
-        Write-Ok "已移除: $f"; $script:Removed++
-    } catch { Write-Fail "移除失败: $f"; $script:Failed++ }
-}
+& $ownershipPython $ownershipScript @ownershipArgs --uninstall-owned --backup-dir $backupRoot
+if ($LASTEXITCODE -ne 0) { Write-Fail '归属核验、备份或卸载失败，停止卸载'; exit 1 }
+$script:Removed += $skillHits.Count + $promptHits.Count + $runtimeHits.Count
 
 # MCP：外科手术式移除，保留用户其他条目
 if ($mcpHits.Count -gt 0) {

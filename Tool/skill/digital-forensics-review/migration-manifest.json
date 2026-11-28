@@ -1,0 +1,102 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "digital-forensics",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/digital-forensics/SKILL.md",
+      "sha256": "b77f0aa0de92068ee0e85e2fc0d7d7039c568e58733de8b01553133419ca99e6",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/digital-forensics/references/_index.md",
+      "sha256": "e42d2c85288a506129e53667db159965bb07f56ee431b09a8748bdf8832a26ce",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/digital-forensics/references/distilled-symbols-timeline.md",
+      "sha256": "1df2fe4b5463d994a2cad77fa156fcfb7ee66498d49e6de9c1193d3c0491fcd1",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/digital-forensics/references/forensics-triage.md",
+      "sha256": "a426cc4c063b9a670c9f4bfb9391c9eaf5f3408c559aebcce57b6fc094afedc7",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/digital-forensics/references/hackskills-memory-forensics-volatility-VOLATILITY_CHEATSHEET.md",
+      "sha256": "708b9c1b28fca5e1509d11593f7116d7c80f97c5961cdaf4ccbe6d6b83e8dae0",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/digital-forensics/references/hackskills-traffic-analysis-pcap.md",
+      "sha256": "d3761d8f44df74ac9ad5d6556b366ea187d13e91675143cc52e2a93ec8a38c44",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/_index.md",
+      "sha256": "7596ef13216baa682e6494913cec77f551e92c281e76578841eaf3b8426c7ac6",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/distilled-symbols-timeline.md",
+      "sha256": "23fb9d75d56a8fe4cd7e3c70faad5666186c5430c58366054715c3a4b6dbfefd",
+      "mode": "adapted",
+      "source": "Tool/skill/digital-forensics/references/distilled-symbols-timeline.md"
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "a555ff502a9dcb640d1a134f98012ae6aa47f7500e782582f233ab6f26779efb",
+      "mode": "integration",
+      "source": "Tool/skill/digital-forensics/SKILL.md"
+    },
+    {
+      "path": "references/forensics-triage.md",
+      "sha256": "a426cc4c063b9a670c9f4bfb9391c9eaf5f3408c559aebcce57b6fc094afedc7",
+      "mode": "imported",
+      "source": "Tool/skill/digital-forensics/references/forensics-triage.md"
+    },
+    {
+      "path": "references/hackskills-memory-forensics-volatility-VOLATILITY_CHEATSHEET.md",
+      "sha256": "bfb5585985b6b5f674204fc9a539de1832071849e1107180d72f2a42766b5855",
+      "mode": "adapted",
+      "source": "Tool/skill/digital-forensics/references/hackskills-memory-forensics-volatility-VOLATILITY_CHEATSHEET.md"
+    },
+    {
+      "path": "references/hackskills-traffic-analysis-pcap.md",
+      "sha256": "e3322dcafbba16642e9706c888417e52a5d2e8991836cb864fe378a23f909103",
+      "mode": "adapted",
+      "source": "Tool/skill/digital-forensics/references/hackskills-traffic-analysis-pcap.md"
+    },
+    {
+      "path": "scripts/hash_manifest.py",
+      "sha256": "4369579970174642916baea02e3ec405ec6b682b70d84b0c397852e1b895d997",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "b30651221b3347431357ca6c79f37be76d478f8dbb19a57385446ea28fdedd45",
+      "mode": "adapted",
+      "source": "Tool/skill/digital-forensics/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "b589be19a868beadd24075559315b17df8570647c003065fc90aa7f0b3ed6d8e",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

@@ -7,7 +7,10 @@
 [CmdletBinding()]
 param(
     [Alias("Audit")]
-    [switch]$Detailed
+    [switch]$Detailed,
+    [switch]$RepoOnly,
+    [string]$AgentDir = '',
+    [string]$Root = ''
 )
 
 # 强制 UTF-8 编码输出，杜绝控制台中文乱码
@@ -15,12 +18,12 @@ param(
 $OutputEncoding = [System.Text.Encoding]::UTF8
 
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$Root      = Split-Path -Parent $ScriptDir
+if (-not $Root) { $Root = Split-Path -Parent $ScriptDir }
 $ToolDir   = Join-Path $Root 'Tool'
 $ToolsDir  = Join-Path $Root 'Tool\mcp\Tool\safe'
 $KbDir     = Join-Path $Root 'Tool\mcp\Tool\reverselab\kb'
 # 允许用 SEEP_AGENT_DIR 覆盖（隔离部署 / 沙盒测试 / 自定义 agent 根目录）
-$AgentDir  = if ($env:SEEP_AGENT_DIR) { $env:SEEP_AGENT_DIR } else { Join-Path $env:USERPROFILE '.pi\agent' }
+if (-not $AgentDir) { $AgentDir = if ($env:SEEP_AGENT_DIR) { $env:SEEP_AGENT_DIR } else { Join-Path $env:USERPROFILE '.pi\agent' } }
 $ManualDir = Join-Path $Root 'MANUAL'
 $localSkills = Join-Path $ToolDir 'skill'
 
@@ -75,6 +78,13 @@ function Resolve-VerifyPython {
 
 # 解析一次并缓存 —— 第 3 节的 DSH 挂载检查也要用，不能等到第 5 节才算
 $script:VerifyPython = Resolve-VerifyPython
+
+# RepoOnly 明确只报告源结构，不运行或声称宿主核验。
+if ($RepoOnly) {
+    if (-not $script:VerifyPython) { Write-Error '源结构核验需要 Python'; exit 1 }
+    & $script:VerifyPython (Join-Path $ScriptDir 'verify-domain-deployment.py') --root $Root --repo-only
+    exit $LASTEXITCODE
+}
 
 function Test-CheckItem {
     param(
@@ -306,73 +316,12 @@ if (Test-Path $dshHomeDir) {
 # -----------------------------------------------------------------------------
 # 4. 技能系统完备性 (Skills System)
 # -----------------------------------------------------------------------------
-$skillDirs = @(Get-ChildItem -Path (Join-Path $ToolDir 'skill') -Directory -ErrorAction SilentlyContinue)
-$skillDirCount = $skillDirs.Count
-# safe-skills 是一个聚合目录，内部再含多组技能；按「实际技能数」报数避免误读
-$safeSkillCount = 0
-$safeDir = Join-Path $ToolDir 'skill\safe-skills'
-if (Test-Path $safeDir) { $safeSkillCount = @(Get-ChildItem $safeDir -Directory).Count }
-$skillTotal = $skillDirCount - 1 + $safeSkillCount
-Write-Host "`n[4/10] 🛠️ 逆向工程专业技能库 (Skills - $skillTotal 个技能 / $skillDirCount 个目录)" -ForegroundColor White
-Test-CheckItem "Skill" "核心总控调度器 (softseep 包含 10 大专题库)" {
-    $r = Join-Path $localSkills 'softseep\references'
-    (Test-Path (Join-Path $localSkills 'softseep\SKILL.md')) -and 
-    (Test-Path $r) -and ((Get-ChildItem $r -Filter '*.md').Count -ge 10)
-} "softseep 或其 references 目录不完整" "SKILL.md + ≥10 refs" "$localSkills\softseep"
-
-Test-CheckItem "Skill" "移动端逆向全链路 (apkseep 包含 45 篇规范与 56 脚本)" {
-    $r = Join-Path $localSkills 'apkseep\references'
-    $s = Join-Path $localSkills 'apkseep\scripts'
-    (Test-Path (Join-Path $localSkills 'apkseep\SKILL.md')) -and (Test-Path $r) -and (Test-Path $s)
-} "apkseep 工程不完整" "SKILL.md + 45 refs + 56 scripts" "$localSkills\apkseep"
-
-Test-CheckItem "Skill" "Windows PE 深水区 (exe-reverse 包含 41 篇规范与 16 脚本)" {
-    $r = Join-Path $localSkills 'exe-reverse\references'
-    $s = Join-Path $localSkills 'exe-reverse\scripts'
-    (Test-Path (Join-Path $localSkills 'exe-reverse\SKILL.md')) -and
-    (Test-Path $r) -and (Test-Path $s) -and
-    ((Get-ChildItem $r -Recurse -Filter '*.md').Count -ge 41) -and
-    ((Get-ChildItem $s -File).Count -ge 16)
-} "exe-reverse 工程不完整，请重跑 setup\install-pi.ps1" "SKILL.md + 41 refs + 16 scripts" "$localSkills\exe-reverse"
-
-Test-CheckItem "Skill" "IDA Pro 自动化联动 (ida-reverse)" {
-    # 完整版在 safe-skills 下（12.6 KB + scripts）。顶层曾有一份 4 KB 的同名简版，
-    # 安装时被 safe-skills 静默覆盖，已删除 —— 一份名字只留一份实现。
-    Test-Path (Join-Path $localSkills 'safe-skills\ida-reverse\SKILL.md')
-} "ida-reverse 技能缺失" "SKILL.md 在位" "$localSkills\safe-skills\ida-reverse"
-
-Test-CheckItem "Skill" "通用许可/卡密校验突破规范 (license-bypass)" {
-    Test-Path (Join-Path $localSkills 'client-license-validation-bypass\SKILL.md')
-} "client-license-validation-bypass 技能缺失" "SKILL.md 在位" "$localSkills\client-license-validation-bypass"
-
-Test-CheckItem "Skill" "Web / 流媒体取证 (webseep 包含 SKILL.md + 3 refs + 模板)" {
-    $r = Join-Path $localSkills 'webseep\references'
-    (Test-Path (Join-Path $localSkills 'webseep\SKILL.md')) -and
-    (Test-Path $r) -and ((Get-ChildItem $r -Filter '*.md').Count -ge 3)
-} "webseep 工程不完整，请重跑 setup\install-pi.ps1" "SKILL.md + 3 refs + templates" "$localSkills\webseep"
-
-Test-CheckItem "Skill" "独立战术安全技能包 (safe-skills 5组)" {
-    $ss = Join-Path $localSkills 'safe-skills'
-    (Test-Path $ss) -and ((Get-ChildItem $ss -Directory).Count -ge 5)
-} "safe-skills 目录缺失或不足 5 个技能包" "5 组独立技能包" "$localSkills\safe-skills"
-
-# SKILL.md 带 UTF-8 BOM 时，YAML frontmatter 解析器无法识别首行 `---`，
-# 整条技能会被 DSH / Pi 静默跳过（技能目录必须含 SKILL.md + name frontmatter）。
-Test-CheckItem "Skill" "技能 SKILL.md 无 UTF-8 BOM（否则被 Agent 静默跳过）" {
-    $bad = @(Get-ChildItem -Path (Join-Path $ToolDir 'skill') -Recurse -Filter 'SKILL.md' -ErrorAction SilentlyContinue |
-        Where-Object {
-            $b = [System.IO.File]::ReadAllBytes($_.FullName)
-            ($b.Length -ge 3) -and ($b[0] -eq 0xEF) -and ($b[1] -eq 0xBB) -and ($b[2] -eq 0xBF)
-        })
-    -not $bad
-} "存在带 BOM 的 SKILL.md，Agent 会静默跳过该技能；请运行 python setup/clean-format.py 修复" "全部无 BOM" "Tool/skill/**/SKILL.md"
-
-# 如果检测到用户本地的 Pi Agent 目录，则额外校验是否已同步部署到系统
-if (Test-Path $AgentDir) {
-    Test-ManualItem "部署" "Pi Agent 本地技能同步 (~/.pi/agent/skills/softseep)" {
-        Test-Path (Join-Path $AgentDir 'skills\softseep\SKILL.md')
-    } "已安装 Pi 但尚未部署，可运行 powershell -File setup\install-pi.ps1 完成同步" "已同步到用户主目录" "$AgentDir\skills\softseep"
-}
+Write-Host "`n[4/10] 技能、领域 catalog 与 runtime 完整部署清单" -ForegroundColor White
+Test-CheckItem "部署" "全部技能及 references/scripts、runtime 与源哈希一致（动态发现）" {
+    if (-not $script:VerifyPython) { return $false }
+    & $script:VerifyPython (Join-Path $ScriptDir 'verify-domain-deployment.py') --root $Root --agent-dir $AgentDir | Out-Host
+    return ($LASTEXITCODE -eq 0)
+} "运行 setup\install-pi.ps1；源迁移期间请待文件稳定后重试" "完整清单、无重名、catalog 可发现、逐文件 SHA-256 一致" "$AgentDir"
 
 # -----------------------------------------------------------------------------
 # 5. MCP 自动化服务层与底层工具 (MCP & Native Tools)
@@ -417,19 +366,19 @@ Test-CheckItem "MCP" "stdio 子进程不继承 stdin (issue #13 回归防护)" {
     }
 } "subprocess 调用缺少 stdin=DEVNULL，stdio 模式下 seep_pe_* 会挂死（详见 issue #13）" "全部调用点已隔离" "$ToolDir\mcp\test_stdio_smoke.py"
 
-Test-CheckItem "工具箱" "Jadx 反编译引擎 (jadx-1.5.6 完整就绪)" {
+Test-ManualItem "工具箱" "Jadx 反编译引擎 (jadx-1.5.6 完整就绪)" {
     $j = Join-Path $ToolsDir 'jadx\lib\jadx-1.5.6-all.jar'
     $b = Join-Path $ToolsDir 'jadx\bin\jadx.bat'
     (Test-Path $j) -and (Test-Path $b)
 } "Jadx 缺失，请运行 powershell -File setup\repair-tools.ps1 -Only jadx 恢复" "jadx.bat + jar" "$ToolsDir\jadx"
 
-Test-CheckItem "工具箱" "Radare2 二进制全套工具 (r2/rabin2/radiff2/rasm2)" {
+Test-ManualItem "工具箱" "Radare2 二进制全套工具 (r2/rabin2/radiff2/rasm2)" {
     $r2 = Join-Path $ToolsDir 'radare2\bin\radare2.exe'
     $rb = Join-Path $ToolsDir 'radare2\bin\rabin2.exe'
     (Test-Path $r2) -and (Test-Path $rb)
 } "Radare2 二进制套件缺失，请运行 setup\repair-tools.ps1 -Only radare2 恢复" "全套二进制在位" "$ToolsDir\radare2"
 
-Test-CheckItem "工具箱" "Apktool 资源拆解重构环境 (apktool.jar + bat)" {
+Test-ManualItem "工具箱" "Apktool 资源拆解重构环境 (apktool.jar + bat)" {
     $aj = Join-Path $ToolsDir 'apktool\apktool.jar'
     $ab = Join-Path $ToolsDir 'apktool\apktool.bat'
     (Test-Path $aj) -and (Test-Path $ab)
@@ -440,12 +389,12 @@ Test-CheckItem "工具箱" "Frida/LSPosed 动态插桩模板库 (hook-mcp)" {
 } "hook-mcp 模板目录缺失" "templates 目录在位" "$ToolsDir\hook-mcp\templates"
 
 # 检查依赖包是否已经解压 (首次部署解压检查)
-Test-CheckItem "依赖" "Web/JS 逆向调试引擎依赖已解压 (js-reverse-mcp/node_modules)" {
+Test-ManualItem "依赖" "Web/JS 逆向调试引擎依赖已解压 (js-reverse-mcp/node_modules)" {
     (Test-Path (Join-Path $ToolsDir 'js-reverse-mcp\node_modules')) -or 
     (Test-Path (Join-Path $ToolsDir 'js-reverse-mcp\node_modules.zip'))
 } "未找到 js-reverse-mcp 依赖或压缩包" "node_modules 已就绪" "$ToolsDir\js-reverse-mcp"
 
-Test-CheckItem "依赖" "Playwright 浏览器自动化依赖已解压 (playwright-mcp/node_modules)" {
+Test-ManualItem "依赖" "Playwright 浏览器自动化依赖已解压 (playwright-mcp/node_modules)" {
     (Test-Path (Join-Path $ToolsDir 'playwright-mcp\node_modules')) -or 
     (Test-Path (Join-Path $ToolsDir 'playwright-mcp\node_modules.zip'))
 } "未找到 playwright-mcp 依赖或压缩包" "node_modules 已就绪" "$ToolsDir\playwright-mcp"

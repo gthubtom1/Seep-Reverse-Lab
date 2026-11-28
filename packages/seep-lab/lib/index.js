@@ -43,7 +43,7 @@ export const Config = z.object({
     .default('')
     .volatile()
     .description('能 import mcp 的 python 解释器。留空则用 PATH 里的 python。'),
-  enableSkills: z.boolean().default(true).volatile().description('在 DSH 里列出工作台的 10 个技能。'),
+  enableSkills: z.boolean().default(true).volatile().description('在 DSH 里列出工作台可用的技能。'),
   labGate: z
     .boolean()
     .default(true)
@@ -105,7 +105,7 @@ function readConfig(config = {}) {
 const MIN_REPO_VERSION = '1.14.0';
 
 /** 必需的工具目录（缺了工具就跑不起来）。 */
-const REQUIRED_DIRS = ['Tool/mcp', 'Tool/mcp/Tool/safe', 'Tool/skill'];
+const REQUIRED_DIRS = ['Tool/mcp', 'Tool/mcp/Tool/safe', 'Tool/skill', 'Tool/prompts/runtime'];
 
 /** 作战纪律正文的仓库内位置（和 pi / Claude Code / Codex 共读同一个文件）。 */
 const DISCIPLINE_FILE = 'Tool/prompts/SYSTEM.md';

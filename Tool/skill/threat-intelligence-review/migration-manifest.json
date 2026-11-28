@@ -1,0 +1,107 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "threat-intelligence",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/threat-intelligence/SKILL.md",
+      "sha256": "5a225fd101386050224f7e99bd3d0c0ac4d21e96a0f0c25bb92831569e2279b3",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/threat-intelligence/references/_index.md",
+      "sha256": "24ca33b82ffb8457cc1d4abddba691d815e02d0fe8b8c3c5f74298f46f50c2bb",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/threat-intelligence/references/seep-cti-source-and-confidence.md",
+      "sha256": "ad1bbd9fedff92e94c756edae3c78fb8c2a083cd55c28f6525990771185babe3",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/threat-intelligence/references/seep-hunt-data-readiness.md",
+      "sha256": "8a4cd6af4d96f9fb500e6051080de3078f65bfed45465e45356617cb8ab03900",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/threat-intelligence/references/seep-sigma-attack-coverage-evidence.md",
+      "sha256": "3054e851901230c24c8bd04704f4230b4f27873553a1be5b26dcd93b6c8ad390",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/threat-intelligence/references/seep-stix-taxii-intake-review.md",
+      "sha256": "f760bf509ef8e2a9c2c0811483bd9f36a80d59dba826a666b0ef280a4ed4f691",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/threat-intelligence/references/x-public-intelligence.md",
+      "sha256": "ee26ab99963600c4ad8e5684bd28cc1adb2b4f9151bbb69040a34ca2f9d69708",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/_index.md",
+      "sha256": "45a4105f71d0f4c1f711c90377411956f6fe88135be3df639ade0e155750cf21",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "c9149f58ddbfb72576b903cae705095e7e16e93a7c8942ddf82adeff50827771",
+      "mode": "integration",
+      "source": "Tool/skill/threat-intelligence/SKILL.md"
+    },
+    {
+      "path": "references/seep-cti-source-and-confidence.md",
+      "sha256": "ad1bbd9fedff92e94c756edae3c78fb8c2a083cd55c28f6525990771185babe3",
+      "mode": "imported",
+      "source": "Tool/skill/threat-intelligence/references/seep-cti-source-and-confidence.md"
+    },
+    {
+      "path": "references/seep-hunt-data-readiness.md",
+      "sha256": "8a4cd6af4d96f9fb500e6051080de3078f65bfed45465e45356617cb8ab03900",
+      "mode": "imported",
+      "source": "Tool/skill/threat-intelligence/references/seep-hunt-data-readiness.md"
+    },
+    {
+      "path": "references/seep-sigma-attack-coverage-evidence.md",
+      "sha256": "3054e851901230c24c8bd04704f4230b4f27873553a1be5b26dcd93b6c8ad390",
+      "mode": "imported",
+      "source": "Tool/skill/threat-intelligence/references/seep-sigma-attack-coverage-evidence.md"
+    },
+    {
+      "path": "references/seep-stix-taxii-intake-review.md",
+      "sha256": "f760bf509ef8e2a9c2c0811483bd9f36a80d59dba826a666b0ef280a4ed4f691",
+      "mode": "imported",
+      "source": "Tool/skill/threat-intelligence/references/seep-stix-taxii-intake-review.md"
+    },
+    {
+      "path": "references/x-public-intelligence.md",
+      "sha256": "46d038abd5be7376596c59b3497ff7c5a20fa209ce97651599ca86990a7f9e31",
+      "mode": "adapted",
+      "source": "Tool/skill/threat-intelligence/references/x-public-intelligence.md"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "9162f45d8e341e8d34157b3ec77a0818ea110bdc73df646678fdfbb36ec6a234",
+      "mode": "adapted",
+      "source": "Tool/skill/threat-intelligence/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "8e59184651a41f0c574307cb6ee058bc9c8c22e744acce9dfd526cf40418abbd",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

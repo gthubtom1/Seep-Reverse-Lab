@@ -1,19 +1,19 @@
 ---
 name: softseep
-description: 【逆向工程总控入口 / Orchestrator】本 Skill 是整个工作体系的**唯一入口与总调度**。**用户只需输入大白话，softseep 自动完成两步判型**：① 平台（Windows/Android/Linux/Web/Flutter）② 逆向类型（授权许可 / 补丁本地化 / 脱壳解包 / 算法还原 / 协议分析 / 样本研判 / UI 伪造 / 加固对抗 / 测绘报告），随后自动分发到对应子能力。它自身不承载战术细节，所有深度内容在 `references/` 按需加载（Windows 6 步 SOP、**Windows 深水区机制字典桥接**、汇编打桩字典、五层纵深防御、UI 验收工装、编译器陷阱、九型项目范式库、许可/激活/卡密校验手册、**三层门禁交叉映射表**、工具脚本索引）。内置 G-Auth 授权门、路由矩阵与调度纪律。当用户下达任何逆向、白盒审计、客户端逻辑验证、许可校验、补丁本地化、脱壳解包、算法还原、样本研判、UI 伪造、加固对抗或逆向测绘任务时，**首先加载此 Skill** —— 由它判型后分发到 exe-reverse / apkseep / ida-reverse / seep MCP / ida MCP / playwright / Tool/scripts / reverselab 等子能力。
+description: Seep 多领域总控。用户用自然语言提出逆向工程、源码与 API 安全、云与基础设施、红蓝演练、取证检测或软件重建任务时，先识别领域，再分发到对应专业技能及其 references/scripts。跨领域任务由本技能协调；已由宿主明确选择专业技能时沿用该选择。保留 Windows PE、Android APK 与客户端许可的原版深入路线，新增领域映射按需读取 references/domain-routing.md，不预先加载所有技能。
 license: MIT
-compatibility: Windows 10 / Windows 11 x64 为主。支持 Python 3.8+，搭配 C/C++ 编译器（Zig/MSVC）或 radare2/IDA Pro 逆向套件。跨平台等价路径见 `references/license-validation.md` §1 平台对照表。
+compatibility: Pi Agent / DeepSeek Harness；Python 3.11+、Node.js 18+。Windows / Linux / macOS 按专业技能选择工具；需要设备、商业工具或特定操作系统的路线单独报告条件。
 metadata:
   role: orchestrator
   references_dir: skills/softseep/references/
   last_split_pass: "2026-09-23"
 ---
 
-# softseep — 逆向工程总控入口（Orchestrator）
+# softseep — 多领域总控（Orchestrator）
 
-> **本文件是总控，不是手册。** 它只回答三个问题：
-> **① 这是哪个平台的软件？ ② 属于什么逆向类型？ ③ 分发给谁？**
-> 具体战术细节一律在 `references/`，**按需加载，不预先全读**。
+> **本文件是总控，不是手册。** 先回答属于哪个领域、需要什么输入、交给谁；
+> 逆向工程再判断平台与任务类型。具体方法在各技能 `references/` 与 `scripts/`，按需加载。
+> 新领域和迁移映射见 `references/domain-routing.md`；不要把所有任务塞进客户端许可流程。
 
 ---
 
@@ -22,19 +22,18 @@ metadata:
 ```
 用户说大白话（不需要懂术语、不需要选类型、不需要指定平台）
   → ① G-Auth 授权门              （能不能测）
-  → ② 自动判型（softseep 自己判，不问用户）
-        · 平台：Windows / Android / Linux / Web / Flutter
-        · 类型：授权许可 / 补丁本地化 / 脱壳 / 算法还原 /
-                协议分析 / 样本研判 / UI 伪造 / 加固对抗 / 测绘报告
-  → ③ 分发：加载对应 reference / skill / MCP
-  → ④ 执行 → 三段式报告
+  → ② 领域判型（softseep 自己判，不问用户）
+        · 逆向工程 / 应用与源码 / 基础设施 / 演练 / 取证检测 / 工程交付
+        · 逆向任务再判平台与类型；其它领域采用各自输入与验收规则
+  → ③ 分发：加载对应 skill，再按其索引读取 reference / script / MCP
+  → ④ 执行 → 验证 → 领域交付（发现漏洞时再采用漏洞报告模板）
 ```
 
 **三条铁律**：
-1. **门控不可绕过** —— 先 G-Auth，再判型，再分发；禁止直接调子能力；
+1. **保留必要前置条件** —— 依据已提供的范围与授权判型；已选定的专业技能负责核对其输入条件；
 2. **判型是 softseep 的职责，不是用户的负担** —— 用户说大白话，本主控自己归类；
    **绝不把"请选择平台/类型"的选择题甩回给用户**；
-3. **判型不可跳过** —— 不先判平台与类型就开工 = 违规（错平台代价是整轮工作作废）。
+3. **判型不可跳过** —— 先识别领域，再判断该领域需要的平台、配置、源码或证据类型。
 
 **门禁命名空间铁律（新增）**：本体系有三套 `G` 开头的门禁，**同名不同义**。
 引用时必须带层前缀 —— `AUTH-G0…G4`（本文件许可门控） / `APK-G1…G4`（apkseep） /
@@ -45,9 +44,9 @@ metadata:
 
 ## 【G-Auth】授权门 —— 唯一横在一切之前的门
 
-> **本体系仅用于已授权的白盒安全测试实验室环境。**
+> **安全测试部分用于已有授权的目标。** 自有工程实现、证据整理和重建按专业技能的输入使用权与交付要求执行，不预设存在许可校验或安全缺陷。
 
-**规则**：每次接到**新目标**，第一件事是**询问用户是否已获得该目标的测试授权**。
+**规则**：安全测试的新目标先核对会话中已经提供的目标、活动与授权范围；缺少必要依据时才询问。
 
 | 答复 | 动作 |
 | :--- | :--- |
@@ -57,9 +56,9 @@ metadata:
 ### 双向约束 —— 两个"最大"
 
 **① 防误用（硬闸）**
-- 授权**逐目标**确认，**换目标即重新确认**；
-- 不得以"之前说过"为由跳过确认；
-- 确认前**不得**进行任何实质分析动作。
+- 授权**逐目标**核对，新增目标或扩大活动范围时重新核对覆盖情况；
+- 同一目标已在会话中明确授权且活动仍在范围内，沿用现有授权；不能以旧目标的授权替代新目标；
+- 必要范围未明确前，不执行依赖该范围的目标动作；继续独立可做的输入整理和方法准备。
 
 **② 保效率（零摩擦）**
 - **一次确认即放行**，放行后不再反复询问授权；
@@ -68,14 +67,18 @@ metadata:
 
 ### 边界
 
-授权覆盖"**能不能测**"；**下载 / 安装 / 写文件 / 改环境变量**属于"**能不能动**"，仍需单独确认。两者不可互相替代。
+授权覆盖"**能不能测**"；下载、安装及改变目标环境还需核对用户已给定的操作范围。用户明确要求实现、生成产物或修复时，相应工程文件写入与必要回归属于该任务，不能逐文件重复请求批准。第三方安装、联网或扩大影响范围若未包含在现有授权中，再单独确认。
 
 ---
 
 ## 【总控路由】
 
-> softseep 是本工作体系的唯一入口与总调度。任何任务先到此判型，再分发到对应
-> Skill / MCP / 脚本。**禁止绕过总控直接调用子能力** —— 绕过即丢失门控、纪律与证据链。
+> softseep 负责自动领域选择与跨领域协调。宿主按描述发现专业技能，或用户用
+> `/skill:<名称>` 明确选择时，视为已完成领域选择；专业技能按自己的输入条件继续，
+> 不必重新经过客户端许可路线。跨领域任务回到本总控拆分依赖和交付。
+>
+> **先按需读取 `references/domain-routing.md` 的领域索引。** 本节后续的平台矩阵仅适用于逆向任务。
+> 实际技能路径以宿主公布的发现结果为准：Pi 安装会展平 `safe-skills`，不能猜仓库相对路径。
 
 ### ⓪ 自动判型 —— 这是 softseep 的职责，不是用户的负担（不可跳）
 
@@ -101,7 +104,8 @@ metadata:
 | `.elf` / Linux 服务 / `\x7fELF` | **Linux** |
 | `.js` / `.asar` / Web 前端 / 用户说"网站·网页·接口·前端" | **Web/JS** |
 | `libapp.so` + `global-metadata.dat` / 用户说"flutter·跨平台" | **Flutter** |
-| `.ipa` / Mach-O | **iOS**（未覆盖，明确告知） |
+| `.ipa` / iOS 应用 | **iOS** → `mobile-app-review`；先确认设备与工具条件 |
+| Mach-O / macOS 应用 | **macOS** → `macho-artifact-review`；勿仅凭 Mach-O 判断为 iOS |
 
 #### 类型自动判型 —— 从用户大白话推断
 
@@ -160,19 +164,19 @@ metadata:
 | | **exe-reverse** | `~/.pi/agent/skills/exe-reverse/SKILL.md` | **Windows PE 深水区：机制字典 + 16 个可执行引擎** |
 | | **apkseep** | `~/.pi/agent/skills/apkseep/SKILL.md` | Android APK/DEX/SO 全链路 |
 | | **ida-reverse** | `~/.pi/agent/skills/ida-reverse/SKILL.md` | IDA 自动唤醒 + 联动 |
-| | client-license-validation-bypass | `Tool/client-license-validation-bypass/SKILL.md` | 许可校验专项 |
-| | Tool/safe/skills（5 个） | `Tool/safe/skills/` | radare2 / reverse-engineering / mcp-js-reverse-playbook 等 |
+| | client-license-validation-bypass | 宿主发现的 `client-license-validation-bypass/SKILL.md` | 许可校验专项 |
+| | safe-skills（原版配套） | 宿主按技能名发现（Pi 安装时展平） | radare2 / reverse-engineering / mcp-js-reverse-playbook 等 |
 | **MCP** | **seep**（38 工具） | `seep_r2_*` / `seep_pe_*` / `seep_apk_*` / `seep_web_*` / `seep_hls_*` / `seep_cms_*` / `seep_kb_*` | 二进制 + **PE 引擎** + APK + **Web/流媒体** + 知识库 |
 | | **ida**（~243 工具） | `mcp_ida_*` | 深度反编译 / 交叉引用 |
 | | **playwright** | 浏览器工具 | Web / JS 审计 |
 | **脚本** | `Tool/scripts/` | `case-init.ps1` / `trigger_ida_mcp.ps1` / `refresh-tool-index.ps1` | 建档 / IDA 唤醒 / 自检 |
 | | `Tool/scripts/apk/` | `decode.ps1` / `rebuild-sign-install.ps1` / `frida-run.ps1` | APK 三件套 |
 | | **`exe-reverse/scripts/`** | 优先走 MCP：`seep_pe_triage` / `seep_pe_aob_scan` / `seep_pe_diff` / `seep_pe_patch`；其余 `doctor.py` / `fold.py` 直接跑 | **PE 体检 / 等长补丁 / 特征码 / 差分 / 大输出摘要** |
-| **知识库** | reverselab | `Tool/reverselab/kb/`（316 文件） | 攻防方法论 |
+| **知识库** | reverselab | `Tool/mcp/Tool/reverselab/kb/` | 攻防方法论（数量由实际目录统计） |
 | | seep KB | `seep_kb_search` / `_read` / `_checklist` / `_payloads` | 在线检索 |
 | **工具资产** | aotopsy | `Tool/aotopsy/` | Flutter AOT 分析 |
 
-### 跨平台共通项（判型后仍适用）
+### 跨平台共通项（本节逆向路线判型后适用）
 
 - 授权/许可分析 → 【前置门控】四问 + 九型判型（**两平台通用**）
 - **门禁引用必须带层前缀**：`AUTH-G0…G4` / `APK-G1…G4` / `EXE-G1…G5`（见 `references/gate-crosswalk.md`）
@@ -183,7 +187,7 @@ metadata:
 
 ### 调度纪律（四条）
 
-1. **门控不可绕过**：先 G-Auth → 再平台判型 → 再类型判型 → 再子能力；
+1. **领域先行**：确认已有范围 → 领域判型 → 领域所需平台/输入 → 专业技能；客户端许可门只用于许可任务；
 2. **子 Skill 加载后其纪律同样生效**：apkseep 的 G1-G4 门、ida-reverse 的唤醒规约，与本文件同等强制；
 3. **MCP 优先于手动**：有 `seep_*` / `mcp_ida_*` 工具就用工具，不手搓命令；
 4. **知识库优先于从零手写**：先 `seep_kb_search` 查方法论与现成代码。

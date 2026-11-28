@@ -1,0 +1,69 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "wifi-wireless",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/wifi-wireless/SKILL.md",
+      "sha256": "58255d2b0d539bf32b1e83fe38a305f615a55c9f72275fa22ec41d10a67bd981",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/wifi-wireless/references/_index.md",
+      "sha256": "c7b42528f1e2a7358e57256c31b7eef4b4d0233cf75c70d62476c5ffdac1497a",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/wifi-wireless/references/wireless-lab-rules.md",
+      "sha256": "352cf65ea6fd0c1d959749da7c0d0bfe32a1a698d92c7d44877c6f94f15a5dae",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/_index.md",
+      "sha256": "19aec8648756e29b3fe0d9bcc964dff7e9b42b1f37b133ae01017842eed9eabc",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "eaf27a71a0b3e4d3ba57cce69cb7e35ad4df421ac5e861c06f89fe07bed3e89b",
+      "mode": "integration",
+      "source": "Tool/skill/wifi-wireless/SKILL.md"
+    },
+    {
+      "path": "references/rsn-eap-and-segmentation.md",
+      "sha256": "a4c185dfdaf4bf235ec5afdf414a0b084e19b35ad070686ff71169d7dd8521cd",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/wireless-lab-rules.md",
+      "sha256": "352cf65ea6fd0c1d959749da7c0d0bfe32a1a698d92c7d44877c6f94f15a5dae",
+      "mode": "imported",
+      "source": "Tool/skill/wifi-wireless/references/wireless-lab-rules.md"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "014b5062eaea8ce728f08ebb552f0c8b64aafe8941be83df4b4ab34ffee1eb2f",
+      "mode": "adapted",
+      "source": "Tool/skill/wifi-wireless/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "1f6e89a4fcdf2c4447b63a90c091a6dce0fde1b4ce2e25a7226e69afdfcadc3e",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

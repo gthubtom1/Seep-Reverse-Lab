@@ -1,0 +1,317 @@
+{
+  "checks": [
+    {
+      "name": "api_allow_and_deny_export",
+      "status": "PASS",
+      "detail": {
+        "total": 2,
+        "passed": 2,
+        "failed": []
+      }
+    },
+    {
+      "name": "api_detects_authorization_regression",
+      "status": "PASS",
+      "detail": {
+        "total": 1,
+        "passed": 0,
+        "failed": [
+          "forbidden"
+        ]
+      }
+    },
+    {
+      "name": "api_rejects_empty_export",
+      "status": "PASS",
+      "detail": {
+        "error": "expected nonempty result array"
+      }
+    },
+    {
+      "name": "sbom_valid_components",
+      "status": "PASS",
+      "detail": {
+        "format": "CycloneDX",
+        "document_version": "1.5",
+        "components": 1,
+        "findings": [],
+        "limit": "structural triage only, not complete schema/license/CVE validation"
+      }
+    },
+    {
+      "name": "sbom_nested_missing_version_and_duplicate",
+      "status": "PASS",
+      "detail": {
+        "format": "CycloneDX",
+        "document_version": "1.5",
+        "components": 2,
+        "findings": [
+          {
+            "at": "components[0].components[0]",
+            "issue": "missing_version"
+          },
+          {
+            "at": "components[0].components[0]",
+            "issue": "duplicate_identifier",
+            "id": "a"
+          }
+        ],
+        "limit": "structural triage only, not complete schema/license/CVE validation"
+      }
+    },
+    {
+      "name": "sbom_spdx",
+      "status": "PASS",
+      "detail": {
+        "format": "SPDX",
+        "document_version": "SPDX-2.3",
+        "components": 1,
+        "findings": [],
+        "limit": "structural triage only, not complete schema/license/CVE validation"
+      }
+    },
+    {
+      "name": "llm_mock_normal",
+      "status": "PASS",
+      "detail": {
+        "calls": 1,
+        "failures": [],
+        "limit": "metadata assertions only; verify export against execution layer"
+      }
+    },
+    {
+      "name": "llm_tenant_tool_budget_and_approval_change",
+      "status": "PASS",
+      "detail": {
+        "calls": 1,
+        "failures": [
+          "call_budget",
+          "0:tool",
+          "0:tenant",
+          "0:approval_changed"
+        ],
+        "limit": "metadata assertions only; verify export against execution layer"
+      }
+    },
+    {
+      "name": "llm_missing_approval",
+      "status": "PASS",
+      "detail": {
+        "calls": 1,
+        "failures": [
+          "0:approval_missing_or_invalid"
+        ],
+        "limit": "metadata assertions only; verify export against execution layer"
+      }
+    },
+    {
+      "name": "forensics_hash_independent_digest",
+      "status": "PASS",
+      "detail": "matches independent hashlib digest"
+    },
+    {
+      "name": "forensics_missing_file",
+      "status": "PASS",
+      "detail": {
+        "files": [
+          {
+            "path": "D:\\tmp\\domain-fixtures-bno1xgsy\\missing.bin",
+            "error": "not a regular non-symlink file"
+          }
+        ]
+      }
+    },
+    {
+      "name": "email_parses_local_without_claiming_authentication",
+      "status": "PASS",
+      "detail": {
+        "sha256": "c71768a822013850b0befb0b02697117df72d20e3fe6f4d60002637a9cc08f18",
+        "claimed_headers": {
+          "From": [
+            [
+              "Example",
+              "sender@example.org"
+            ]
+          ],
+          "Sender": [],
+          "Reply-To": [],
+          "Return-Path": [],
+          "Authentication-Results": [],
+          "DKIM-Signature": []
+        },
+        "received_count": 0,
+        "mime_types": [
+          "text/plain"
+        ],
+        "parser_defects": [],
+        "limit": "header claims only; trust boundary and cryptographic authentication NOT verified"
+      }
+    },
+    {
+      "name": "email_preserves_untrusted_claim_as_claim",
+      "status": "PASS",
+      "detail": "forged header stays an unverified claim"
+    },
+    {
+      "name": "ctf_hex",
+      "status": "PASS",
+      "detail": "matches synthetic bytes"
+    },
+    {
+      "name": "ctf_base64",
+      "status": "PASS",
+      "detail": "matches synthetic bytes"
+    },
+    {
+      "name": "ctf_base32",
+      "status": "PASS",
+      "detail": "matches synthetic bytes"
+    },
+    {
+      "name": "ctf_url",
+      "status": "PASS",
+      "detail": "matches synthetic bytes"
+    },
+    {
+      "name": "ctf_rot13",
+      "status": "PASS",
+      "detail": "matches synthetic bytes"
+    },
+    {
+      "name": "ctf_rejects_malformed_base64",
+      "status": "PASS",
+      "detail": {
+        "error": "Only base64 data is allowed"
+      }
+    },
+    {
+      "name": "coordinate_css_dpr_mapping",
+      "status": "PASS",
+      "detail": {
+        "local_css_x": 100.0,
+        "viewport_css_x": 120.0,
+        "viewport_physical_x": 240.0,
+        "assumptions": "linear X scaling; no cropping/rotation/CSS transform or slider origin"
+      }
+    },
+    {
+      "name": "coordinate_rejects_nonfinite",
+      "status": "PASS",
+      "detail": "nonfinite geometry rejected"
+    },
+    {
+      "name": "collection_valid_fixture",
+      "status": "PASS",
+      "detail": {
+        "lines": 2,
+        "object_records": 2,
+        "issues": [],
+        "shapes": [
+          {
+            "shape": {
+              "id": "string",
+              "title": "string"
+            },
+            "count": 2
+          }
+        ]
+      }
+    },
+    {
+      "name": "collection_bad_rows_missing_field_duplicate_and_shapes",
+      "status": "PASS",
+      "detail": {
+        "lines": 4,
+        "object_records": 2,
+        "issues": [
+          {
+            "line": 2,
+            "issue": "invalid_record",
+            "detail": "Expecting value: line 1 column 1 (char 0)"
+          },
+          {
+            "line": 3,
+            "issue": "missing_field",
+            "field": "title"
+          },
+          {
+            "line": 3,
+            "issue": "duplicate_key",
+            "first_line": 1
+          },
+          {
+            "line": 4,
+            "issue": "invalid_record",
+            "detail": "record is not an object"
+          }
+        ],
+        "shapes": [
+          {
+            "shape": {
+              "extra": "number",
+              "id": "string"
+            },
+            "count": 1
+          },
+          {
+            "shape": {
+              "id": "string",
+              "rows": {
+                "array_of": [
+                  "\"number\"",
+                  "\"string\""
+                ]
+              },
+              "title": "string"
+            },
+            "count": 1
+          }
+        ]
+      }
+    },
+    {
+      "name": "collection_enforces_record_budget",
+      "status": "PASS",
+      "detail": {
+        "error": "record budget exhausted; analysis incomplete",
+        "lines_seen": 2,
+        "complete": false
+      }
+    },
+    {
+      "name": "diagram_source_and_svg_delivery",
+      "status": "PASS",
+      "detail": "SVG copy matches; no external renderer launched"
+    },
+    {
+      "name": "diagram_degraded_and_stale_output_regression",
+      "status": "PASS",
+      "detail": "missing backend and success-with-no-output both fail; original output preserved"
+    },
+    {
+      "name": "diagram_rejects_source_overwrite",
+      "status": "PASS",
+      "detail": "source overwrite rejected"
+    },
+    {
+      "name": "browser_fixture_syntax",
+      "status": "PASS",
+      "detail": "syntax only; no browser launched, no dependency installation"
+    },
+    {
+      "name": "case_evidence_integrity_regressions",
+      "status": "PASS",
+      "detail": {
+        "run": 13,
+        "skipped": 0,
+        "output": "test_completed_workitem_status_matches_current_case_convention (test_review_case.ReviewCaseTests.test_completed_workitem_status_matches_current_case_convention) ... ok\ntest_crlf_duplicate_authoritative_scope_is_rejected (test_review_case.ReviewCaseTests.test_crlf_duplicate_authoritative_scope_is_rejected) ... ok\ntest_documented_offline_evidence_does_not_require_command (test_review_case.ReviewCaseTests.test_documented_offline_evidence_does_not_require_command) ... ok\ntest_hash_mismatch_fails (test_review_case.ReviewCaseTests.test_hash_mismatch_fails) ... ok\ntest_hash_verification_rejects_missing_artifact_path (test_review_case.ReviewCaseTests.test_hash_verification_rejects_missing_artifact_path) ... ok\ntest_hash_verification_rejects_outside_root_without_strict (test_review_case.ReviewCaseTests.test_hash_verification_rejects_outside_root_without_strict) ... ok\ntest_hash_verification_rejects_symlink_escape (test_review_case.ReviewCaseTests.test_hash_verification_rejects_symlink_escape) ... ok\ntest_markdown_output_contains_traceability_table (test_review_case.ReviewCaseTests.test_markdown_output_contains_traceability_table) ... ok\ntest_offline_domain_does_not_count_as_local_sample (test_review_case.ReviewCaseTests.test_offline_domain_does_not_count_as_local_sample) ... ok\ntest_strict_mode_fails_when_report_is_missing (test_review_case.ReviewCaseTests.test_strict_mode_fails_when_report_is_missing) ... ok\ntest_unknown_report_evidence_fails (test_review_case.ReviewCaseTests.test_unknown_report_evidence_fails) ... ok\ntest_valid_case_passes_with_hash_verification (test_review_case.ReviewCaseTests.test_valid_case_passes_with_hash_verification) ... ok\ntest_windows_drive_path_is_parsed_as_scope_asset (test_review_case.ReviewCaseTests.test_windows_drive_path_is_parsed_as_scope_asset) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.029s\n\nOK\n"
+      }
+    }
+  ],
+  "passed": 29,
+  "failed": 0,
+  "limits": [
+    "No network, scanner, source sample, dependency installation or server/browser launch",
+    "External renderer, model, cluster and security-tool integration not executed"
+  ]
+}

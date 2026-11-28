@@ -1,0 +1,118 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "code-audit",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/code-audit/SKILL.md",
+      "sha256": "4484d923856e02be9c2c3ed9b1db0989304bce82befbd2740a06a413bc0acf96",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/code-audit/references/_index.md",
+      "sha256": "5d6bdfb032cbe6afa3dc6715a776d705b3146f327338292a5113065324f54aa1",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/code-audit/references/sast-review-checklist.md",
+      "sha256": "3d603986a782f6ebdcb899d32bce2e668d06c19745df7a45e8fa5ccee6cf7d09",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/code-audit/references/seep-asvs-scope-and-architecture.md",
+      "sha256": "f9116f62a0c2618ffb225d8a206a3f1e3a5f4193a426f63c2b39c49ca234b9fa",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/code-audit/references/seep-authorization-policy-and-effects.md",
+      "sha256": "2b833e9a5a46f199f3207dcc787d786f71c7ce5be3a4043313f05e196164cfbc",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/code-audit/references/seep-deserialization-trust-and-schema.md",
+      "sha256": "bd02de68987ec512aa4aca7502f681dea20b53a63857a87a8ed6b0193408773b",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/code-audit/references/seep-interpreter-boundary-review.md",
+      "sha256": "ab225e4f7335df776748f22c6c606b5a4e89d6494b1e42d7b7514249c523c971",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/code-audit/references/seep-sast-root-cause-triage.md",
+      "sha256": "9b77a79a6b487294b94315ad33cf64822befddc30b6503783d63273bd172fe7e",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/_index.md",
+      "sha256": "d234c181f64715bb1e4e68bfb25d91eb9d814b0309a3a18111176aa12b3230a4",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "aae555d857b38c8070f6ec1bcb46e92b1115abe14e798d9c11bb4472b07b980f",
+      "mode": "integration",
+      "source": "Tool/skill/code-audit/SKILL.md"
+    },
+    {
+      "path": "references/sast-review-checklist.md",
+      "sha256": "3d603986a782f6ebdcb899d32bce2e668d06c19745df7a45e8fa5ccee6cf7d09",
+      "mode": "imported",
+      "source": "Tool/skill/code-audit/references/sast-review-checklist.md"
+    },
+    {
+      "path": "references/seep-asvs-scope-and-architecture.md",
+      "sha256": "f9116f62a0c2618ffb225d8a206a3f1e3a5f4193a426f63c2b39c49ca234b9fa",
+      "mode": "imported",
+      "source": "Tool/skill/code-audit/references/seep-asvs-scope-and-architecture.md"
+    },
+    {
+      "path": "references/seep-authorization-policy-and-effects.md",
+      "sha256": "2b833e9a5a46f199f3207dcc787d786f71c7ce5be3a4043313f05e196164cfbc",
+      "mode": "imported",
+      "source": "Tool/skill/code-audit/references/seep-authorization-policy-and-effects.md"
+    },
+    {
+      "path": "references/seep-deserialization-trust-and-schema.md",
+      "sha256": "bd02de68987ec512aa4aca7502f681dea20b53a63857a87a8ed6b0193408773b",
+      "mode": "imported",
+      "source": "Tool/skill/code-audit/references/seep-deserialization-trust-and-schema.md"
+    },
+    {
+      "path": "references/seep-interpreter-boundary-review.md",
+      "sha256": "ab225e4f7335df776748f22c6c606b5a4e89d6494b1e42d7b7514249c523c971",
+      "mode": "imported",
+      "source": "Tool/skill/code-audit/references/seep-interpreter-boundary-review.md"
+    },
+    {
+      "path": "references/seep-sast-root-cause-triage.md",
+      "sha256": "9b77a79a6b487294b94315ad33cf64822befddc30b6503783d63273bd172fe7e",
+      "mode": "imported",
+      "source": "Tool/skill/code-audit/references/seep-sast-root-cause-triage.md"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "b1a242479d47855c94f8838ab7f509ef891e447a32f6227730471c8300ca501b",
+      "mode": "adapted",
+      "source": "Tool/skill/code-audit/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "40ae643dc2f8777d3e4392bc830d3220fce87ba49f14041b4fd0e9a1f76eada3",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

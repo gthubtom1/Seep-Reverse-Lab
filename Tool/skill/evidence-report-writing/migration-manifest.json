@@ -1,0 +1,85 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "docs-generator",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/docs-generator/SKILL.md",
+      "sha256": "e768588d939946708af41dbaf18adf9148a9a701ed3cf794f90b9b039c8ee25c",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/docs-generator/references/_index.md",
+      "sha256": "ea65ee31f7a5f0e287aca197febf389ffa2f84c51614830a2d2e8653a7dba8f4",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/docs-generator/references/security-report-templates.md",
+      "sha256": "b4093349a1e44a52026928f896f01afdd70826dcbc388acba938339628e65a11",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/docs-generator/references/templates.md",
+      "sha256": "03cedfb2b2f63bc33e0b6547fa168c8ea99e19dce30404127c2e74e686d74a7f",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/docs-generator/references/vendor-report-rules.md",
+      "sha256": "7a9f3c6de3e53d8c403d6728285402d1d7dd7b0239f91a915298bbf2bd6856a7",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/_index.md",
+      "sha256": "ce9aa41d2db6ba4e809c7c4a1618fc72f775cade4af507852d475d48609c3bc3",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "6ad29bcd881e8de59aae46a6f30fde88d77b33ecbcb7b6f17038bcfdae3c4d6b",
+      "mode": "integration",
+      "source": "Tool/skill/docs-generator/SKILL.md"
+    },
+    {
+      "path": "references/security-report-templates.md",
+      "sha256": "12940d35294ed93c7a6acb9d90942372ff7cadbfa51aacb34de29b00278bd188",
+      "mode": "adapted",
+      "source": "Tool/skill/docs-generator/references/security-report-templates.md"
+    },
+    {
+      "path": "references/templates.md",
+      "sha256": "bdc8794aa4f6323dc2ae5e576b15d3beb7f226766113ea5718d097a1e85b0da4",
+      "mode": "adapted",
+      "source": "Tool/skill/docs-generator/references/templates.md"
+    },
+    {
+      "path": "references/vendor-report-rules.md",
+      "sha256": "41cb7279eb2f0a0dfede8690df239a710802e7ecb01126a86b4fd200f7d83460",
+      "mode": "adapted",
+      "source": "Tool/skill/docs-generator/references/vendor-report-rules.md"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "7bfc5ea9431b5d13c0fe77c031d08451ac314fe9a4f38d0b0c3d5fea564d0118",
+      "mode": "adapted",
+      "source": "Tool/skill/docs-generator/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "7cd6f1c2bc3e76aff46c94b59bbfb09008019f58eaa7c0fffdb97040b21417a7",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

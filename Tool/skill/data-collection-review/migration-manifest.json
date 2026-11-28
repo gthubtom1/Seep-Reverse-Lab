@@ -1,0 +1,123 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "crawler",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/crawler/SKILL.md",
+      "sha256": "6a1b797f2030efa6dd2c83554f39699c3f908af374f0ecd413e13f3294effcb8",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/crawler/references/01-anti-crawl-layers.md",
+      "sha256": "58b0dd8a28af64911b6dd3deb8d6b6c058f4440110fa7e305b994174c03b067b",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/crawler/references/02-font-anti-crawler.md",
+      "sha256": "e5a851136fa3f095d5e9c2ae4544471a8e2cd3fcf1724856bd5b2cd0dc19f63b",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/crawler/references/04-collection-engineering.md",
+      "sha256": "d2d1044eb4b3784444effee096fa684dfcde4f34613257f2c0ce2df89576862e",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/crawler/references/05-drift-and-regression.md",
+      "sha256": "d81ffe51b4e074230a9841d1d44353622b09064f8641ffb4b648debe25299b67",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/crawler/references/_index.md",
+      "sha256": null,
+      "role": "absent_in_source; local index created from SKILL and reference listing"
+    },
+    {
+      "path": "Tool/skill/crawler/scripts/_common.py",
+      "sha256": "60e18659954c0963ca81de55ce9ad4fb2774f0d5c44fb2ac0952e7314d427704",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/crawler/scripts/dedup.py",
+      "sha256": "8ce1cc5b1eacbb26db7df5785f7c4153b1e7d7f2e9ded17da336617e8bc48529",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/crawler/scripts/field_audit.py",
+      "sha256": "b6a92ec81fd529c65efab71713356e0dc6653ab23607200f45eac3401a85ac7c",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "examples/records.jsonl",
+      "sha256": "0682b84791730df547c4e38c6c859de38294b9ecf1ce1beb18285050191caf3b",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/01-anti-crawl-layers.md",
+      "sha256": "cd87191bbce15d9fdc1da414d73a901328bc0b6616147a4043986bc3ca125d23",
+      "mode": "adapted",
+      "source": "Tool/skill/crawler/references/01-anti-crawl-layers.md"
+    },
+    {
+      "path": "references/02-font-anti-crawler.md",
+      "sha256": "4fc306febfe3bab9cc15fde6d40a7de9c86b81c6fc1a7124c36658b0e16e0548",
+      "mode": "adapted",
+      "source": "Tool/skill/crawler/references/02-font-anti-crawler.md"
+    },
+    {
+      "path": "references/04-collection-engineering.md",
+      "sha256": "9e21230829d2dd4100734a4584bd08856be9dd526eb22518745ce1792f8e47ee",
+      "mode": "adapted",
+      "source": "Tool/skill/crawler/references/04-collection-engineering.md"
+    },
+    {
+      "path": "references/05-drift-and-regression.md",
+      "sha256": "d0d6b5c3e3f625c684e6a3faf2c4633a3a76ea8595bd32fe88119dd588745dee",
+      "mode": "adapted",
+      "source": "Tool/skill/crawler/references/05-drift-and-regression.md"
+    },
+    {
+      "path": "references/_index.md",
+      "sha256": "924d3feb3b676507d0eeb3f216b6f3ebbd7a5101b869b9e7c3b2aee67da7e8de",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "31783743594770ea006569d086072a05074c7ccb20df74a056829e4944da98b2",
+      "mode": "integration",
+      "source": "Tool/skill/crawler/SKILL.md"
+    },
+    {
+      "path": "scripts/collection_quality.py",
+      "sha256": "ee8e2cb389983e0f716fe6e59abbf5bf68a43950533aa0bedca4f663a86885d7",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "d682e56facff4d4c36ef59b1ee130e9a6fee944529eb6a23e50f386b168e34b7",
+      "mode": "adapted",
+      "source": "Tool/skill/crawler/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "4ffc62f68ccef029f55784adbd0859a0c89c0c98e862020c54b2ad8f099321ae",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

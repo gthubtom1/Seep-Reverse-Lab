@@ -5,7 +5,7 @@
 #  设计原则：只移除工作台自己装的东西，绝不碰你的数据。
 #
 #  卸载范围（逐项可关）：
-#    · ~/.pi/agent/skills/<工作台技能>      —— 仅工作台自带的 9 大技能
+#    · ~/.pi/agent/skills/<工作台技能>      —— 仅归属与完整文件哈希核验通过的技能
 #    · ~/.pi/agent/AGENTS.md / SYSTEM.md    —— 工作台写入的提示词
 #    · ~/.pi/agent/extensions/*.ts          —— 工作台扩展
 #    · ~/.pi/agent/mcp.json 中的 seep / js-reverse / playwright 条目
@@ -50,7 +50,7 @@ done
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
-AGENT_DIR="$HOME/.pi/agent"
+AGENT_DIR="${SEEP_AGENT_DIR:-$HOME/.pi/agent}"
 SKILLS_DIR="$AGENT_DIR/skills"
 EXT_DIR="$AGENT_DIR/extensions"
 MCP_JSON="$AGENT_DIR/mcp.json"
@@ -73,23 +73,7 @@ fail()  { echo -e "    ${RED}[FAIL]${RESET} $*"; }
 REMOVED=0; FAILED=0
 
 # ---------------------------------------------------------------------------
-# 工作台自有资产清单（与 install.sh / install-pi.ps1 严格对齐）
-# ---------------------------------------------------------------------------
-workbench_skill_names() {
-    local src="$ROOT/Tool/skill" d sub
-    [ -d "$src" ] || return 0
-    {
-        for d in "$src"/*/; do
-            [ -d "$d" ] || continue
-            local name; name="$(basename "$d")"
-            if [ "$name" = "safe-skills" ]; then
-                for sub in "$d"*/; do [ -d "$sub" ] && basename "$sub"; done
-            elif [ "$name" != "update" ]; then
-                echo "$name"
-            fi
-        done
-    } | awk '!seen[$0]++'
-}
+# 技能、入口和 runtime 的归属由 verify-domain-deployment.py 核验。
 
 WORKBENCH_PACKAGES=(
     "npm:pi-open-tui" "npm:pi-web-access" "npm:@juicesharp/rpiv-todo"
@@ -198,26 +182,27 @@ echo -e "${MAGENTA}╚═══════════════════�
 # ---------------------------------------------------------------- 1. 盘点
 step '1/5  盘点将要移除的内容'
 
-SKILL_NAMES=$(workbench_skill_names)
-SKILL_HITS=()
-if [ "$KEEP_SKILLS" = "0" ]; then
-    while IFS= read -r n; do
-        [ -z "$n" ] && continue
-        [ -d "$SKILLS_DIR/$n" ] && SKILL_HITS+=("$n")
-    done <<< "$SKILL_NAMES"
+OWNERSHIP_PYTHON=""
+for candidate in "${SEEP_PYTHON:-}" "$AGENT_DIR/seep-venv/bin/python" "$AGENT_DIR/seep-venv/Scripts/python.exe" python3 python py; do
+    [ -n "$candidate" ] || continue
+    if "$candidate" -c 'import sys' >/dev/null 2>&1; then OWNERSHIP_PYTHON="$candidate"; break; fi
+done
+[ -n "$OWNERSHIP_PYTHON" ] || { fail '归属核验需要 Python，未执行卸载'; exit 1; }
+OWNERSHIP_ARGS=(--root "$ROOT" --agent-dir "$AGENT_DIR")
+[ "$KEEP_SKILLS" = 1 ] && OWNERSHIP_ARGS+=(--keep-skills)
+[ "$KEEP_PROMPTS" = 1 ] && OWNERSHIP_ARGS+=(--keep-prompts)
+OWNERSHIP_SCRIPT="$SCRIPT_DIR/verify-domain-deployment.py"
+if ! OWNERSHIP_JSON=$(PYTHONIOENCODING=utf-8 "$OWNERSHIP_PYTHON" "$OWNERSHIP_SCRIPT" "${OWNERSHIP_ARGS[@]}" --uninstall-plan --json); then
+    fail "归属清单无效，未执行卸载: $OWNERSHIP_JSON"; exit 1
 fi
-
-PROMPT_HITS=()
-if [ "$KEEP_PROMPTS" = "0" ]; then
-    for f in AGENTS.md SYSTEM.md; do
-        [ -f "$AGENT_DIR/$f" ] && PROMPT_HITS+=("$f")
-    done
-    if [ -d "$EXT_DIR" ]; then
-        for f in "$EXT_DIR"/*.ts; do
-            [ -f "$f" ] && PROMPT_HITS+=("extensions/$(basename "$f")")
-        done
-    fi
-fi
+ownership_values() {
+    "$OWNERSHIP_PYTHON" -c 'import json,sys; sys.stdout.reconfigure(encoding="utf-8", newline="\n"); print("\n".join(json.load(sys.stdin)[sys.argv[1]]))' "$1" <<< "$OWNERSHIP_JSON"
+}
+SKILL_HITS=(); PROMPT_HITS=(); RUNTIME_HITS=()
+while IFS= read -r n; do [ -z "$n" ] || SKILL_HITS+=("$n"); done < <(ownership_values skills)
+while IFS= read -r n; do [ -z "$n" ] || PROMPT_HITS+=("$n"); done < <(ownership_values entry_files)
+while IFS= read -r n; do [ -z "$n" ] || RUNTIME_HITS+=("$n"); done < <(ownership_values runtime_files)
+while IFS= read -r message; do [ -z "$message" ] || info "保留 (preserved): $message"; done < <(ownership_values preserved)
 
 MCP_HITS=()
 if [ "$KEEP_MCP" = "0" ] && [ -f "$MCP_JSON" ]; then
@@ -248,6 +233,7 @@ report_plan() {  # report_plan <label> <count> <joined>
 }
 report_plan '技能 (skills)'        "${#SKILL_HITS[@]}"  "$(IFS=', '; echo "${SKILL_HITS[*]:-}")"
 report_plan '提示词与扩展'          "${#PROMPT_HITS[@]}" "$(IFS=', '; echo "${PROMPT_HITS[*]:-}")"
+report_plan '托管 runtime'           "${#RUNTIME_HITS[@]}" "${RUNTIME_HITS[*]:-}"
 report_plan 'MCP 条目'             "${#MCP_HITS[@]}"    "$(IFS=', '; echo "${MCP_HITS[*]:-}")"
 report_plan 'settings packages'    "${#PKG_HITS[@]}"    "$(IFS=', '; echo "${PKG_HITS[*]:-}")"
 report_plan '实验环境标志'          "${#FLAG_HITS[@]}"   "$(IFS=', '; echo "${FLAG_HITS[*]:-}")"
@@ -269,14 +255,16 @@ if [ -d "$SKILLS_DIR" ]; then
     for d in "$SKILLS_DIR"/*/; do
         [ -d "$d" ] || continue
         n="$(basename "$d")"
-        echo "$SKILL_NAMES" | grep -qx "$n" || USER_SKILLS+=("$n")
+        local_selected=0
+        for selected in "${SKILL_HITS[@]:-}"; do [ "$selected" != "$n" ] || local_selected=1; done
+        [ "$local_selected" = 1 ] || USER_SKILLS+=("$n")
     done
 fi
 [ "${#USER_SKILLS[@]}" -gt 0 ] && ok "保留你自己安装的技能: $(IFS=', '; echo "${USER_SKILLS[*]}")"
 
-TOTAL=$(( ${#SKILL_HITS[@]} + ${#PROMPT_HITS[@]} + ${#MCP_HITS[@]} + ${#PKG_HITS[@]} + ${#FLAG_HITS[@]} ))
+TOTAL=$(( ${#SKILL_HITS[@]} + ${#PROMPT_HITS[@]} + ${#RUNTIME_HITS[@]} + ${#MCP_HITS[@]} + ${#PKG_HITS[@]} + ${#FLAG_HITS[@]} ))
 if [ "$TOTAL" -eq 0 ]; then
-    echo -e "\n${GREEN}[√] 没有发现需要移除的工作台内容，系统已是干净状态。${RESET}"
+    echo -e "\n${GREEN}[√] 没有可安全移除的工作台内容；已报告的保留项未改动。${RESET}"
     exit 0
 fi
 
@@ -297,16 +285,18 @@ fi
 step '3/5  备份受影响文件'
 STAMP="$(date +%Y%m%d-%H%M%S)"
 BACKUP_ROOT="$AGENT_DIR/backup-uninstall-$STAMP"
-mkdir -p "$BACKUP_ROOT"
+mkdir -p "$BACKUP_ROOT" || { fail '无法创建卸载备份目录，停止卸载'; exit 1; }
 info "备份目录: $BACKUP_ROOT"
 
 backup_item() {  # backup_item <src> <rel-label>
     [ -e "$1" ] || return 0
-    mkdir -p "$BACKUP_ROOT/$(dirname "$2")"
-    cp -r "$1" "$BACKUP_ROOT/$2" 2>/dev/null && info "已备份: $2" || warn "备份失败: $2"
+    mkdir -p "$BACKUP_ROOT/$(dirname "$2")" || { fail "备份失败，停止卸载: $2"; exit 1; }
+    if ! cp -r "$1" "$BACKUP_ROOT/$2" 2>/dev/null; then
+        fail "备份失败，停止卸载: $2"; exit 1
+    fi
+    info "已备份: $2"
 }
-for n in "${SKILL_HITS[@]:-}";  do [ -n "$n" ] && backup_item "$SKILLS_DIR/$n" "skills/$n"; done
-for f in "${PROMPT_HITS[@]:-}"; do [ -n "$f" ] && backup_item "$AGENT_DIR/$f" "$f"; done
+# 技能、入口、runtime 及凭据由核验器统一先备份后删除。
 if [ "${#MCP_HITS[@]}" -gt 0 ] || [ "${#PKG_HITS[@]}" -gt 0 ]; then
     backup_item "$MCP_JSON" 'mcp.json'
     backup_item "$SET_JSON" 'settings.json'
@@ -314,16 +304,10 @@ fi
 [ "${#FLAG_HITS[@]}" -gt 0 ] && backup_item "$LAB_FLAG" 'lab-mode.flag'
 
 step '4/5  执行移除'
-for n in "${SKILL_HITS[@]:-}"; do
-    [ -z "$n" ] && continue
-    if rm -rf "$SKILLS_DIR/$n" 2>/dev/null; then ok "已移除技能: $n"; REMOVED=$((REMOVED+1))
-    else fail "移除技能失败: $n"; FAILED=$((FAILED+1)); fi
-done
-for f in "${PROMPT_HITS[@]:-}"; do
-    [ -z "$f" ] && continue
-    if rm -f "$AGENT_DIR/$f" 2>/dev/null; then ok "已移除: $f"; REMOVED=$((REMOVED+1))
-    else fail "移除失败: $f"; FAILED=$((FAILED+1)); fi
-done
+if ! PYTHONIOENCODING=utf-8 "$OWNERSHIP_PYTHON" "$OWNERSHIP_SCRIPT" "${OWNERSHIP_ARGS[@]}" --uninstall-owned --backup-dir "$BACKUP_ROOT"; then
+    fail '归属核验、备份或卸载失败，停止卸载'; exit 1
+fi
+REMOVED=$((REMOVED+${#SKILL_HITS[@]}+${#PROMPT_HITS[@]}+${#RUNTIME_HITS[@]}))
 
 # MCP：外科手术式移除，保留用户其他条目
 if [ "${#MCP_HITS[@]}" -gt 0 ]; then

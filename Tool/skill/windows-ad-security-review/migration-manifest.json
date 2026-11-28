@@ -1,0 +1,96 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "windows-ad",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/windows-ad/SKILL.md",
+      "sha256": "b28fa68a844bf53221eb1bb66fb3888ec6c43c3bb9d54dd50c08ef117893928e",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/windows-ad/references/_index.md",
+      "sha256": "8bbe5046cc11bdf43c958a7dc13ad094f63e6c165659f66160b80b86527f505e",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/windows-ad/references/defensive-ad-control-baseline.md",
+      "sha256": "1bc171b6dbf4b1797d25d88babd13a3f1d2fc1ba933cb634e4dacd2ae4e7f11b",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/windows-ad/references/defensive-directory-change-evidence.md",
+      "sha256": "7ba7be143aa107e020b6f5c5b50e4608d36e9e284e393d27c3d4b31bed3cf06c",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/windows-ad/references/defensive-kerberos-ticket-telemetry.md",
+      "sha256": "5e14c6779f8727960b57db950142d9c15671c0ef48ccec354fe0bc48444413ec",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/windows-ad/references/defensive-protected-users-rollout.md",
+      "sha256": "1252894cffea9673ade8aad3cbf2a7cecbfd293b402eb53688fb8fb295dad3e7",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/_index.md",
+      "sha256": "6f035ace67461f7a48672d20651880e29ff0702bf560cd6e93c929f09f81bd12",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/defensive-ad-control-baseline.md",
+      "sha256": "1bc171b6dbf4b1797d25d88babd13a3f1d2fc1ba933cb634e4dacd2ae4e7f11b",
+      "mode": "imported",
+      "source": "Tool/skill/windows-ad/references/defensive-ad-control-baseline.md"
+    },
+    {
+      "path": "references/defensive-directory-change-evidence.md",
+      "sha256": "7ba7be143aa107e020b6f5c5b50e4608d36e9e284e393d27c3d4b31bed3cf06c",
+      "mode": "imported",
+      "source": "Tool/skill/windows-ad/references/defensive-directory-change-evidence.md"
+    },
+    {
+      "path": "references/defensive-kerberos-ticket-telemetry.md",
+      "sha256": "5e14c6779f8727960b57db950142d9c15671c0ef48ccec354fe0bc48444413ec",
+      "mode": "imported",
+      "source": "Tool/skill/windows-ad/references/defensive-kerberos-ticket-telemetry.md"
+    },
+    {
+      "path": "references/defensive-protected-users-rollout.md",
+      "sha256": "1252894cffea9673ade8aad3cbf2a7cecbfd293b402eb53688fb8fb295dad3e7",
+      "mode": "imported",
+      "source": "Tool/skill/windows-ad/references/defensive-protected-users-rollout.md"
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "a8e3a567addd386cd00dc7f368e06ac60c03ebc9ae1bfe58ec35a2b33988b88f",
+      "mode": "integration",
+      "source": "Tool/skill/windows-ad/SKILL.md"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "347841c6643271d8e11ef502d678fc04674dffdd363bfa63e5fc306052e30647",
+      "mode": "adapted",
+      "source": "Tool/skill/windows-ad/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "847e3372bf9cdfccd9d2feb3e79f539622ff9dbf93197eb36560d49a45ecf993",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

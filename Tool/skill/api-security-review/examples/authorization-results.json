@@ -1,0 +1,16 @@
+[
+  {
+    "id": "own-read",
+    "expected": "allow",
+    "actual": "allow",
+    "state_ok": true,
+    "evidence": "synthetic:own-read"
+  },
+  {
+    "id": "cross-tenant",
+    "expected": "deny",
+    "actual": "deny",
+    "state_ok": true,
+    "evidence": "synthetic:cross-tenant"
+  }
+]

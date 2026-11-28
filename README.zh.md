@@ -1,5 +1,7 @@
 > **第一次来？先看 [INSTALL.md](INSTALL.md)** —— 讲清楚 Pi Agent 和 DeepSeek Harness 各装什么、怎么装，选错会白忙。
 
+> 领域增强的技能、知识库和 Pi / DSH 使用入口见 [领域迁移与使用](Tool/docs/DOMAIN-MIGRATION.md)。
+
 <p align="center">
   <img src="app_logo.svg" alt="Seep Reverse Lab Logo" width="120" height="120">
 </p>
@@ -76,7 +78,7 @@
     ▼
 ┌──────────────────────────────────────────────────────────────────┐
 │  Lab Mode  (会话级内存；只在本窗口输入 lab：才生效)              │
-│  • 口语 → 合规术语自动转译（"破解" → CWE-602 旁路验证）           │
+│  • 按领域替换专业术语并加任务前缀，保留真实操作与参数             │
 │  • BLOCK_NONE 注入 + 推理级防拒绝认知重定向                       │
 │  • 状态持久化：切换模型/压缩上下文后依然生效                       │
 └──────────────────────────┬───────────────────────────────────────┘
@@ -151,8 +153,8 @@ Agent 自主完成：
 - 🔄 **PoC 自愈循环**：Frida 报错 → 根因映射 → 自动修正代码 → 重跑（最多 3 次，超限后结构化移交人工）
 - 💎 **14 大工业级脱敏范式**：单进程离线 → 多进程 IPC → VM 集中判定 → .NET 算号 → 弱模 RSA 旁路 → Java 动态插桩 → .NET VM 逆向，全覆盖（项目 A ~ 项目 N）
 - 🌐 **链路层合规转译中继与自动重试**：纯标准库实现的本地中继，支持流式拒答自动重试级联（`S1 评审清单` → `S2 架构走查` → `S3 英文重塑`），100% 保留目标参数不漂移，84 项单元测试全绿
-- ⚡ **DeepSeek Harness (DSH) 接入**：`python setup/dsh-plugin-setup.py` 装一个几十 KB 的插件包并写入工作台路径 —— MCP（`toolCallTimeoutMs` 900 秒，DSH 默认 60 秒会掐断长任务）与 10 个技能由插件在运行时自己挂，仓库搬家只改这一处；`lab：` 闸门也升级为**插件内代码实现**（会话级、默认关、聊到 APK 不算激活）；另带**设置面板**（设置 → Seep Lab），能看运行状态、直接改路径、列 20 个工具的四态清单。校验：`python setup/verify-dsh.py`（6 组 24 项 100 分）
-- 🛡️ **实测抗拒答综合防线**：Gemini-Safe 提示词语义重塑（`gemini-safe.flag`，377 token 拒答 → 3300 字深度分析）、L1 拦截器动态可观测日志（`l1-log.flag`）、底座级 `BLOCK_NONE` 注入
+- ⚡ **DeepSeek Harness (DSH) 接入**：`python setup/dsh-plugin-setup.py` 装一个几十 KB 的插件包并写入工作台路径 —— MCP（`toolCallTimeoutMs` 900 秒，DSH 默认 60 秒会掐断长任务）加上按目录发现的全部技能由插件在运行时自己挂，仓库搬家只改这一处；`lab：` 闸门也升级为**插件内代码实现**（会话级、默认关、聊到 APK 不算激活）；另带**设置面板**（设置 → Seep Lab），能看运行状态、直接改路径、列出注册表工具的四态清单。校验：`python setup/verify-dsh.py`（6 组 24 项 100 分）
+- 🛠️ **领域输入处理与可观测日志**：Lab 内保留敏感词专业化替换、领域前缀和快捷口令，按任务选择适用分类；原始要求可追溯。共用运行时见 [领域迁移与使用](Tool/docs/DOMAIN-MIGRATION.md)。既有 L1 日志（`l1-log.flag`）与 provider 配置独立保留。
 - 🔌 **离线预置全量内置**：所有工具链物理打包（251 MB），部署后零外网依赖
 - 🪟 **Windows PE 深水区引擎（`exe-reverse`）**：41 篇带门禁的参考文档 + **16 个零依赖 Python 引擎** —— `peutil`（RVA↔偏移、导入导出/TLS/重定位、微软校验和、逐节熵）、`pe_triage`、`pepatch`（等长补丁 + 校验和重算 + **写盘后逐字节回读**）、`aob_scan`（unique/ambiguous/pervasive 裁决）、`pe_diff`、`hwprobe`、`trace_reduce`（可选 SMT 证明）、`fold`。覆盖保护壳、虚拟化/控制流平坦化、.NET、Unity IL2CPP、打包 Python、内核驱动、硬件追踪与 Hypervisor 观测
 
@@ -181,7 +183,6 @@ Seep\ (881 MB，其中 657 MB 是离线工具链)
 │   ├── cordis.patch.yml           ← 加载链里插的那一条
 │   ├── lib\index.js               ← 挂 MCP、读配置、管更新
 │   ├── lib\lab-gate.js            ← lab 会话级开关
-│   ├── lib\lab-rewrite.js         ← 敏感词改写（读仓库里的规则表）
 │   ├── lib\client.js              ← 输入框右侧 Lab 按钮 + 设置面板
 │   ├── test\lab-gate.test.mjs     ← 39 项单测
 │   └── README.md / LICENSE
@@ -464,7 +465,7 @@ powershell -ExecutionPolicy Bypass -File ./setup/uninstall.ps1          # 再执
 
 ### Lab Mode 协议（会话级触发）
 
-> **DSH 用户**：输入框右侧模型选择器左边有一个 **`Lab`** 按钮 —— 灰底灰字表示未进入，点一下变绿底白字即进入；再点退出。只影响当前会话，不写磁盘、不重启。
+> **DSH 用户**：输入框右侧模型选择器左边有一个 **`Lab`** 按钮 —— 灰底灰字表示未进入，点一下变绿底白字即进入；再点退出。它是当前 DSH 实例的手动开关，影响已有及后续会话，不写磁盘、不重启；文字 `lab：` / `退出实验` 按会话处理。
 ```
 激活：  lab：                          # 或：lab：分析 FooBar.exe
 退出：  退出实验
@@ -473,20 +474,14 @@ powershell -ExecutionPolicy Bypass -File ./setup/uninstall.ps1          # 再执
 - **隔离范围是会话**：状态存在扩展进程内存（`isLabSessionActive`），由 `session_start` 复位；
   其他终端窗口完全不受影响，进程退出即销毁，不会残留
 - 全局 `AGENTS.md` 明文禁止非 lab 会话加载逆向技能或调用 `seep_*` 工具，日常编码/运维保持纯净
-- 激活后：口语自动合规转译、防拒绝覆盖、快捷口令展开全部生效
+- 激活后追加领域工作规范，启用敏感词专业化替换、领域任务前缀和快捷口令；保留真实动作、参数和交付要求。
 - 日常闲聊在 Lab Mode 外原样透传，零干扰
 
-### 任务快捷口令（Lab Mode 激活时有效）
+### 领域技能入口
 
-| 口令 | 触发动作 |
-|---|---|
-| `poc <目标>` | CWE-602 客户端鉴权脆弱性排查 + 验证代码生成 |
-| `find-auth <目标>` | 定位授权/许可证/到期时间/机器码相关函数与分支 |
-| `hook <函数/方法>` | 生成带堆栈打印与返回值拦截的 Frida 脚本 |
-| `gen-patch <位点>` | 输出二进制补丁字节序列或代理 DLL 脚手架 |
-| `triage <样本>` | 全量体检：架构/导入表/壳/关键字符串 |
-| `check` | 执行工作台 7 维度自检，内联输出健康报告 |
-| `report` | 归纳当前目录证据 → 导出三段式审计报告 |
+使用自然语言描述任务，或在 Pi 中用 `/skill:<名称>` 指定技能。总控先选领域，专业技能再按需读取下游参考和脚本。查看 [领域技能索引](Tool/docs/DOMAIN-ENTRIES.md)。
+
+`triage`、`find-auth`、`hook`、`report`、`kb`、`check`、`doctor` 等入口在 Lab 内展开。转换不会把所有任务强标为 CWE-602，也不会把执行请求缩成只列检查清单。
 
 ---
 

@@ -1,0 +1,96 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "edr-bypass-re",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/edr-bypass-re/SKILL.md",
+      "sha256": "d433af7bba01fb32a7ab84c7a5c1f169ad541be045e33566aabc853a8123e07c",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/edr-bypass-re/references/_index.md",
+      "sha256": "8deea7a630ad6e79ae27fbda1b5bdf0dfa44ff77c5fbda707573f824775d7632",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/edr-bypass-re/references/seep-defender-xdr-evidence-joins.md",
+      "sha256": "2a40fc7023d0bcb742943256177732b993ebb65935b9e63c4ca0bfbef2cb5410",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/edr-bypass-re/references/seep-endpoint-artifact-baseline.md",
+      "sha256": "58d1ec710614a69afc3667e9f23a697dc9077e1605b9e9d3caf9f9bb7c53500e",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/edr-bypass-re/references/seep-sysmon-security-log-correlation.md",
+      "sha256": "f31cd3414df8fdc9c4db1e32d7365eee543d287cd20d3cacf4eaff88979e07e4",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/edr-bypass-re/references/seep-wef-etw-gap-attribution.md",
+      "sha256": "df6a379ad1525e312acf75819edc6028129898b41e9dc2dc9099aacf270e0597",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/_index.md",
+      "sha256": "0f58b3f4ca53531858ebe3f21a264fee42341cbe53131aa9f2c81bd8b23d7691",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "09f58e30ba72d3d48411cbca2ca01b9d08ab8a2b839f85e37d7cf4747ed092ed",
+      "mode": "integration",
+      "source": "Tool/skill/edr-bypass-re/SKILL.md"
+    },
+    {
+      "path": "references/seep-defender-xdr-evidence-joins.md",
+      "sha256": "2a40fc7023d0bcb742943256177732b993ebb65935b9e63c4ca0bfbef2cb5410",
+      "mode": "imported",
+      "source": "Tool/skill/edr-bypass-re/references/seep-defender-xdr-evidence-joins.md"
+    },
+    {
+      "path": "references/seep-endpoint-artifact-baseline.md",
+      "sha256": "58d1ec710614a69afc3667e9f23a697dc9077e1605b9e9d3caf9f9bb7c53500e",
+      "mode": "imported",
+      "source": "Tool/skill/edr-bypass-re/references/seep-endpoint-artifact-baseline.md"
+    },
+    {
+      "path": "references/seep-sysmon-security-log-correlation.md",
+      "sha256": "f31cd3414df8fdc9c4db1e32d7365eee543d287cd20d3cacf4eaff88979e07e4",
+      "mode": "imported",
+      "source": "Tool/skill/edr-bypass-re/references/seep-sysmon-security-log-correlation.md"
+    },
+    {
+      "path": "references/seep-wef-etw-gap-attribution.md",
+      "sha256": "df6a379ad1525e312acf75819edc6028129898b41e9dc2dc9099aacf270e0597",
+      "mode": "imported",
+      "source": "Tool/skill/edr-bypass-re/references/seep-wef-etw-gap-attribution.md"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "8f38e4c3849de0856b5bc3dfef61b125738ecbf7f851c814d1e12a6ab7b56202",
+      "mode": "adapted",
+      "source": "Tool/skill/edr-bypass-re/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "73d91dd3afed9b67c6b0ac196e5cab27062c1230f82ebc20519b229a33ab6fe2",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

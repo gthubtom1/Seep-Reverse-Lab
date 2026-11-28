@@ -1,0 +1,86 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "llm-security",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/llm-security/SKILL.md",
+      "sha256": "cc32f7d1624fc244f89607134e6d3fc7b4b1597999d50377b62dcb4edf9354f2",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/llm-security/references/_index.md",
+      "sha256": "936fbc98358c3b43eb33ec44a4030a6a2314a4aa5e83870a8fc91831165af384",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/llm-security/references/agent-security-testing.md",
+      "sha256": "bb63477f428acc9bf69233d5389b81bb995b04d83788c85a9e723cb65c5ddcc8",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/llm-security/references/owasp-llm-top10.md",
+      "sha256": "377bcf373c2f07916af795c2b3237e7522b22d476ff48355a9a201b914b19377",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "examples/trace.json",
+      "sha256": "1c13f0d96de666dc4a9732cbf1fcadfbfb22b79c634e327b729217000e0157bc",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/_index.md",
+      "sha256": "4ccae90ebd86197e6c7e284adbd17ffefd7c8819c56eed114f6a95419649295f",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/agent-security-testing.md",
+      "sha256": "ec4cafb2192802ebf4860c2b58229a2fb6e06d013073a244e5d7273f3178b2bc",
+      "mode": "adapted",
+      "source": "Tool/skill/llm-security/references/agent-security-testing.md"
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "cefb3547858b2abe9c60a49981f46a883c2d2c6f6a6299f54de12868539c84f6",
+      "mode": "integration",
+      "source": "Tool/skill/llm-security/SKILL.md"
+    },
+    {
+      "path": "references/owasp-llm-top10.md",
+      "sha256": "1f436e7377258b140a21aa2358050f90d178ab172aba4cf0d95f6eadd525ed1d",
+      "mode": "adapted",
+      "source": "Tool/skill/llm-security/references/owasp-llm-top10.md"
+    },
+    {
+      "path": "scripts/check_trace.py",
+      "sha256": "5e22fc75a58e34baf08d45981571ed72bc3a20dd64666ba0a49a47b26f9bc3e1",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "d03dd363e70367187c7722f6e547a28901c1c3140eb5caf8c47c9631de16597c",
+      "mode": "adapted",
+      "source": "Tool/skill/llm-security/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "9ae93d572f909a17336e4c6086513b3f61fbe74d50bce8cff8d8edf88099d690",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

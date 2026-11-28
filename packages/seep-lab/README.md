@@ -27,8 +27,9 @@ dsh plugin --profile web add file:<仓库>/packages/seep-lab
 | :--- | :--- |
 | 开机自检 | 路径对不对、仓库全不全、版本够不够；缺什么直接说怎么补 |
 | 挂 MCP | `seep`（38 工具，超时 900s）+ `js-reverse`（24 工具，超时 600s） |
-| 挂技能 | DSH 的 skill 图层（默认关）+ 两个技能根 → 10 个技能 |
-| lab 开关 | 会话级、默认关；消息里出现 `lab：` 才注入作战纪律 |
+| 挂技能 | DSH 的 skill 图层（默认关）+ 扫描两个技能根目录 |
+| lab 开关 | 会话级、默认关；以命令输入 `lab：` 后注入工作规范，启用专业术语替换与领域前缀 |
+| 共用转换运行时 | 从配置仓库的 `Tool/prompts/runtime/` 读取；与 Pi 使用同一套领域目录 |
 | 设置面板 | 设置 → Seep Lab：状态 / 改路径 / 工具四态清单 |
 
 ## 配置
@@ -39,7 +40,7 @@ dsh plugin --profile web add file:<仓库>/packages/seep-lab
 | :--- | :--- | :--- |
 | `repoRoot` | 空 | 工作台仓库路径。留空则读环境变量 `SEEP_ROOT` |
 | `pythonPath` | 空 | 能 `import mcp` 的解释器。留空按 `setup/tool-registry.json` 的候选链自动找 |
-| `enableSkills` | `true` | 是否在 DSH 里列出 10 个技能 |
+| `enableSkills` | `true` | 是否在 DSH 里列出工作台可用的技能 |
 | `labGate` | `true` | 关掉则永不注入纪律正文（排查用） |
 
 > 四个字段都是 **volatile**：DSH 只把 volatile 字段投影到设置表单，
@@ -67,7 +68,8 @@ dsh plugin --profile web add file:<仓库>/packages/seep-lab
 ## 开发
 
 ```bash
-node packages/seep-lab/test/lab-gate.test.mjs   # lab 开关单测，25 项，不需要 DSH
+node packages/seep-lab/test/lab-gate.test.mjs   # Lab 与输入处理单测，不需要 DSH
+node --test Tool/prompts/runtime/test/task-normalizer.test.mjs # 两宿主共用运行时测试
 ```
 
 面板格式是 DSH 客户端模块系统的懒加载 CJS 工厂，**不需要打包器** ——

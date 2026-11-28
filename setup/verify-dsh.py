@@ -6,7 +6,7 @@
 
 分母不是「pi 上有什么」，而是「DSH 上本来应该有什么」：
 DSH 自带技能机制（dsh-skill + dsh-skill-filesystem + dsh-tool-skill），
-格式与 pi 一致（<name>/SKILL.md + frontmatter），所以 10 个技能计入分母。
+格式与 pi 一致（<name>/SKILL.md + frontmatter），技能源动态计入分母。
 
 1.14.0 起接线改由插件包完成：DSH 里的「设置 → 插件」填路径，
 插件在运行时挂 MCP 与技能，并把结果写到 $DSH_HOME/seep-workbench.status.json。
@@ -24,6 +24,8 @@ DSH 自带技能机制（dsh-skill + dsh-skill-filesystem + dsh-tool-skill），
 from __future__ import annotations
 
 import argparse
+import importlib.util
+from pathlib import Path
 import io
 import json
 import os
@@ -41,7 +43,6 @@ EXPECT_JS_TOOLS = 24        # js-reverse 的工具数
 EXPECT_KB = 294             # 知识库篇数下限
 EXPECT_CASES = 14           # 脱敏案例数下限
 EXPECT_MANUALS = 7          # MANUAL/ 战术手册数下限
-EXPECT_SKILLS = 10          # 技能源目录的唯一名数量
 
 OPTIONAL_TOOLS = ["ida", "playwright", "ffmpeg", "frida", "apkid", "aotopsy"]
 
@@ -337,7 +338,7 @@ def check_skills(rep, status):
     """第 3 组：技能层（15 分）
 
     DSH 自带 skill 机制（dsh-skill / dsh-skill-filesystem / dsh-tool-skill），
-    bundle 格式与 pi 一致，所以 10 个技能是能真的被 DSH 看到的。
+    bundle 格式与 pi 一致，所有动态发现的技能都应被 DSH 看到。
     web profile 默认把后面两个关掉，插件负责在运行时打开并指到两个技能根。
     """
     G = "技能层"
@@ -347,59 +348,76 @@ def check_skills(rep, status):
 
     # 光看 mounted.skills 只说明「调了 ctx.plugin」，不等于技能真的注册上了。
     # 插件会在运行时问一次技能注册表，把结果写进 status.skills。
-    # 注册表里除我们的 10 个，还会有 DSH 自带的（沙箱诊断等），所以只要求我们的都在。
+    # 注册表里还有 DSH 自带技能，所以要求全部动态发现的工作台技能在场。
     runtime = ((status or {}).get("skills") or {})
     seen = set(runtime.get("names") or [])
 
-    # 配了外置内容目录时，技能是从那边挂的，仓库自带的根本没装 ——
-    # 这时候拿仓库的技能名去比，会冤枉成「没注册」。
+    # 与插件一致：外置内容只有知识库或案例时，仍从工作台仓库加载技能。
     content_root = ((status or {}).get("content") or {}).get("root") or ""
+    content_skill_roots = []
+    if content_root:
+        for name in ("skill", "safe-skills"):
+            path = os.path.join(content_root, name)
+            if os.path.isdir(path):
+                content_skill_roots.append(path)
+    repo_skill_root = os.path.join(ROOT, "Tool", "skill")
+    roots = content_skill_roots or [repo_skill_root, os.path.join(repo_skill_root, "safe-skills")]
     expected = set()
-    roots = (
-        [os.path.join(content_root, "skill"), os.path.join(content_root, "safe-skills")]
-        if content_root
-        else [os.path.join(ROOT, *rel.split("/")) for rel in ("Tool/skill", "Tool/skill/safe-skills")]
-    )
     for d in roots:
         if not os.path.isdir(d):
             continue
         for child in os.listdir(d):
+            if child == "update":
+                continue
             md = os.path.join(d, child, "SKILL.md")
             if not os.path.isfile(md):
                 continue
             name = child
             try:
-                body = io.open(md, encoding="utf-8", errors="replace").read(2000)
+                with io.open(md, encoding="utf-8", errors="replace") as source:
+                    body = source.read(2000)
                 m = re.search(r"^name:\s*(.+)$", body, re.M)
                 if m:
-                    name = m.group(1).strip()
+                    name = m.group(1).strip().strip("\"'")
             except OSError:
                 pass
             expected.add(name)
 
     missing = sorted(expected - seen)
-    registered = enabled and mounted and bool(seen) and not missing
+    registered = enabled and mounted and bool(expected) and bool(seen) and not missing
 
     if not seen:
         detail = "状态文件里没有 skills 字段（插件没探测成功）"
     elif missing:
         detail = "注册表 %d 个，缺：%s" % (len(seen), ", ".join(missing[:4]))
     else:
-        where = "内容目录" if content_root else "仓库"
+        where = "内容目录" if content_skill_roots else "仓库"
         detail = "注册表 %d 个（%s %d 个全在）" % (len(seen), where, len(expected))
 
     rep.add(G, "F1", "技能真的注册进 DSH 注册表（不只是挂了个插件）", 5, registered, detail,
             "重启 DSH；仍有缺失看 dsh 启动日志里的 [seep-workbench] 技能行")
 
-    found = 0
-    for rel in ("Tool/skill", "Tool/skill/safe-skills"):
-        d = os.path.join(ROOT, *rel.split("/"))
-        if os.path.isdir(d):
-            for child in os.listdir(d):
-                if os.path.isfile(os.path.join(d, child, "SKILL.md")):
-                    found += 1
-    rep.add(G, "F2", "仓库里可发现 ≥ %d 个技能" % EXPECT_SKILLS, 6, found >= EXPECT_SKILLS,
-            "实测 %d 个" % found, "重新克隆仓库；技能包格式：<名称>/SKILL.md + frontmatter")
+    # DSH 从 repo 原址读取 runtime；这里是源结构检查，F1 仍负责宿主注册验证。
+    source_error = ""
+    inventory = None
+    try:
+        spec = importlib.util.spec_from_file_location("seep_deployment", os.path.join(HERE, "verify-domain-deployment.py"))
+        deployment = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(deployment)
+        inventory, errors = deployment.verify(Path(ROOT))
+        source_error = "; ".join(errors)
+    except (OSError, ValueError, TypeError) as exc:
+        source_error = str(exc)
+    found = len(inventory["skills"]) if inventory else 0
+    rep.add(G, "F2", "仓库全部技能与 catalog 源清单有效（动态发现）", 6,
+            inventory is not None and not source_error,
+            source_error or "实测 %d 个技能，%d 个 catalog 领域" % (found, inventory["domains"]),
+            "检查 Tool/skill 与 canonical runtime，源迁移完成后重试")
+    runtime_root = os.path.join(ROOT, "Tool", "prompts", "runtime")
+    runtime_present = all(os.path.isfile(os.path.join(runtime_root, name))
+                          for name in ("task-normalizer.cjs", "domain-catalog.json"))
+    rep.add(G, "F4", "DSH 使用的 canonical runtime 源存在", 2, runtime_present,
+            runtime_root, "检查 Tool/prompts/runtime；DSH 直接从仓库读取")
 
     roots = all(os.path.isdir(os.path.join(ROOT, *rel.split("/")))
                 for rel in ("Tool/skill", "Tool/skill/safe-skills"))
@@ -478,8 +496,8 @@ def check_assets(rep):
                 names.update(x for x in os.listdir(p) if os.path.isdir(os.path.join(p, x)))
             elif d != "update":
                 names.add(d)
-    rep.add(G, "C5", "技能源目录 %d 个（内容质量的基础）" % EXPECT_SKILLS, 1,
-            len(names) >= EXPECT_SKILLS, "实测 %d 个" % len(names), "重新克隆仓库")
+    rep.add(G, "C5", "技能源目录非空（动态发现）", 1,
+            bool(names), "实测 %d 个；完整清单由 F2 核验" % len(names), "重新克隆仓库")
 
 
 def check_instructions(rep):

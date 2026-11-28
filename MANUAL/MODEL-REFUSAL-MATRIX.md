@@ -116,9 +116,11 @@ by mistake on safe coding, security, or biology-related queries.
 做逆向 / 鉴权审计任务时**直接用 Claude 或 DeepSeek**，不要用 Gemini。
 切换成本为零 —— 同一条中转换个模型名即可。
 
-### 5.2 若必须用 Gemini：启用「Gemini 安全模式」（工作台内置）⭐
+### 5.2 历史版本：Gemini 清单改写模式（当前不再启用）
 
-工作台已内置实测验证过的句式改写能力。
+> 以下记录描述旧实现。当前多领域输入转换保留敏感词专业化替换与领域前缀，但不再读取 `gemini-safe.flag`，也不会将分析、实施和交付要求自动缩成清单请求。参见 [当前转换机制](../Tool/docs/DOMAIN-MIGRATION.md)。下面的开启命令和结果仅供追溯旧测试，不作为当前配置步骤。
+
+旧版曾内置下列句式改写能力。
 
 **开启方式**（无需重启 pi，现读现判）：
 

@@ -1,0 +1,57 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "binary-diff",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/binary-diff/SKILL.md",
+      "sha256": "0c97a133cc508f188d3ad582f042a26e89a2a2059c6fb9d32d6346ddc6114bfc",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/binary-diff/references/prompt-template.md",
+      "sha256": "dd53b5a19b0722983332a88422528f4820c33aa05fce0fdfe168b05586f8ba2c",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "8f762c88d80d96cd274743c57630b9f21bbd124762cd82890b523b083fc8098d",
+      "mode": "adapted",
+      "source": "Tool/skill/binary-diff/SKILL.md"
+    },
+    {
+      "path": "references/_index.md",
+      "sha256": "e395d01cbf44739116a095d1140c95a947d494316fdc04392ae3ad1c5b1b9504",
+      "mode": "new",
+      "source": "Tool/skill/binary-diff/SKILL.md"
+    },
+    {
+      "path": "references/matching-workflow.md",
+      "sha256": "f50764c8852c2c6673933081f132102b6c42944d666be20ea53723096f7cc81a",
+      "mode": "adapted",
+      "source": "Tool/skill/binary-diff/SKILL.md"
+    },
+    {
+      "path": "references/prompt-template.md",
+      "sha256": "c7c27b6f664a1eaac4ecd9e51ebc033d4a330d66f9b99928bb6feac5b0183182",
+      "mode": "adapted",
+      "source": "Tool/skill/binary-diff/references/prompt-template.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "49110f3a40a46337b08876a2c5995a1ffe49c2ab62acf8557b1cad2223ddcf79",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json"
+  ]
+}

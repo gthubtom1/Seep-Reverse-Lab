@@ -1,0 +1,113 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "ctf-sandbox",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/ctf-sandbox/SKILL.md",
+      "sha256": "a6f4c1844e8e69e5967a07e7ae54064b2fe7e666b3f43bcdff425564489d81e6",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/ctf-sandbox/references/_index.md",
+      "sha256": "dc47a81bea8a0dea146dc94c9ac71ce606c3c58ebb17494865316d4d8312faad",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/ctf-sandbox/references/ctfskills-ctf-crypto-classic-ciphers.md",
+      "sha256": "5fa075138a5e47b94af5e472c0b606af5dc84fb0794815172b250d711c658451",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/ctf-sandbox/references/ctfskills-ctf-misc-encodings.md",
+      "sha256": "c2af4b927337d5b0abd6df7b1e2e5d97a759dd987d2dc9388d2ab6c9946c714d",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/ctf-sandbox/references/seep-ctf-isolation-review.md",
+      "sha256": "38a8d61f8e3c35ad6ef73bcee78ef3b66d99ec586acf1fc35091fce18f0212fe",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/ctf-sandbox/references/seep-offline-image-and-transform-evidence.md",
+      "sha256": "7850ce6a455d5dfa18258ca76c40b8ee6d995fe30ff855696d012a1f117d2ddf",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/ctf-sandbox/references/seep-offline-pcap-evidence.md",
+      "sha256": "081f6a42f3ee14d98ee50ac0d97542ea7d93f1112a17ee9f274ab1352b1b221a",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/_index.md",
+      "sha256": "ec34afbe8a08864ee90bb0777a682481ae329788a0a8ce3692b369f18d8c4ada",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/ctfskills-ctf-crypto-classic-ciphers.md",
+      "sha256": "23694b00128af8d40250b3846077371c6b519c67231b698b621d3aa3c63bd2c7",
+      "mode": "adapted",
+      "source": "Tool/skill/ctf-sandbox/references/ctfskills-ctf-crypto-classic-ciphers.md"
+    },
+    {
+      "path": "references/ctfskills-ctf-misc-encodings.md",
+      "sha256": "9d2d8994ca5c7d4e821d4b4c398406b27e092539c08cbd2c42d28dfb18d7d80c",
+      "mode": "adapted",
+      "source": "Tool/skill/ctf-sandbox/references/ctfskills-ctf-misc-encodings.md"
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "fef99efa19d59a242aac3a1b9dc21b90699e471b12497ca7fe670407fd83c52d",
+      "mode": "integration",
+      "source": "Tool/skill/ctf-sandbox/SKILL.md"
+    },
+    {
+      "path": "references/seep-ctf-isolation-review.md",
+      "sha256": "38a8d61f8e3c35ad6ef73bcee78ef3b66d99ec586acf1fc35091fce18f0212fe",
+      "mode": "imported",
+      "source": "Tool/skill/ctf-sandbox/references/seep-ctf-isolation-review.md"
+    },
+    {
+      "path": "references/seep-offline-image-and-transform-evidence.md",
+      "sha256": "7850ce6a455d5dfa18258ca76c40b8ee6d995fe30ff855696d012a1f117d2ddf",
+      "mode": "imported",
+      "source": "Tool/skill/ctf-sandbox/references/seep-offline-image-and-transform-evidence.md"
+    },
+    {
+      "path": "references/seep-offline-pcap-evidence.md",
+      "sha256": "081f6a42f3ee14d98ee50ac0d97542ea7d93f1112a17ee9f274ab1352b1b221a",
+      "mode": "imported",
+      "source": "Tool/skill/ctf-sandbox/references/seep-offline-pcap-evidence.md"
+    },
+    {
+      "path": "scripts/decode_layers.py",
+      "sha256": "28919f63f2cac28deffee61379207172ce7b2ed2e1f6a08595f572e37998d9bd",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "45be888fb76c001b95d7599d8a7b2e8415b4ad99fac79ff48b57c7d82224a633",
+      "mode": "adapted",
+      "source": "Tool/skill/ctf-sandbox/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "53bcbf311a83cb4d17ca9a145cc60b4f88349a32234fbe7c0ea96619436f25ce",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

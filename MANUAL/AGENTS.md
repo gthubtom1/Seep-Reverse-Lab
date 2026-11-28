@@ -17,7 +17,7 @@
 | 技能怎么进来 | 启动时扫 `~/.pi/agent/skills`（副本） | 插件挂 `SkillFilesystem`，**直接指**仓库两个目录 |
 | 纪律注入 | `~/.pi/agent/seep-system.md` + 扩展 | 插件里的 `systemPrompt.section` |
 | lab 闸门 | `Tool/prompts/extensions/security-audit-interceptor.ts` | `packages/seep-lab/lib/lab-gate.js` |
-| 词替换 | 同一个 TS 扩展 | `packages/seep-lab/lib/lab-rewrite.js` |
+| 词替换与领域前缀 | 共用 `Tool/prompts/runtime/`（安装副本 `~/.pi/agent/runtime/`） | `lab-rewrite.js` 从配置仓库加载同一运行时 |
 | 设置面板 | 无 | 有（设置 → Seep Lab + 输入框旁小圆点） |
 | 校验命令 | `setup/verify.ps1` | `setup/verify-dsh.py`（24 项 / 100 分） |
 | 换路径怎么办 | 重跑 `install-pi.ps1` | 面板改 / `--root`，然后**重启 DSH** |
@@ -31,8 +31,9 @@
 <仓库>/
 ├── Tool/mcp/                     MCP 服务端（seep 38 个工具）
 ├── Tool/mcp/Tool/safe/           工具本体 561MB（jadx/apktool/radare2/…）
-├── Tool/skill/                   5 个主技能
-├── Tool/skill/safe-skills/       5 个安全技能
+├── Tool/skill/                   主技能与新增领域（正文和下游按需加载）
+├── Tool/skill/safe-skills/       原版配套技能（Pi 安装时展平）
+├── Tool/prompts/runtime/         两宿主共用的领域目录与输入转换
 ├── Tool/mcp/Tool/reverselab/kb/  知识库 294 篇
 ├── Tool/cases/                   14 个脱敏案例
 └── Tool/prompts/                 SYSTEM.md（纪律正文）/ AGENTS.md（指令底座）

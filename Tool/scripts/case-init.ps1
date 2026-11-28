@@ -1,11 +1,11 @@
 ﻿#Requires -Version 5.1
-# Initialize work/<case>/ with scope, timeline, workitems (reverse-skill ops contract).
+# Initialize work/<case>/ with scope, timeline, workitems (local case-evidence contract).
 # Bare invocation keeps pending/offline defaults.
 # Ready-to-act example:
-#   powershell -File skills/scripts/case-init.ps1 -Hint "web pentest" -CaseName my-case `
+#   powershell -File Tool/scripts/case-init.ps1 -Hint "web pentest" -CaseName my-case `
 #     -AuthGranted -TargetUrl "https://app.example/" -NetworkProfile authorized_target_only
 # Offline sample ready-to-act example:
-#   powershell -File skills/scripts/case-init.ps1 -Hint "offline apk" -CaseName my-sample `
+#   powershell -File Tool/scripts/case-init.ps1 -Hint "offline apk" -CaseName my-sample `
 #     -Preset offline-sample -Sample ".\app.apk"
 param(
     [string] $Hint = '',
@@ -270,7 +270,7 @@ $assetsBlock
 
 ## deliverables
 - report: true
-- field_journal: true
+- field_journal: false
 - diagrams: true
 - timeline: true
 
@@ -286,14 +286,13 @@ $assetsBlock
   - $checkScope in_scope.assets non-empty OR offline sample path set
   - $checkNet network_profile.mode chosen
   - [ ] out_of_scope reviewed
-  - [ ] roles assigned (see skills/ops/role-map.md)
+  - [ ] roles assigned in meta.lead_role / meta.specialist_roles
 
 ## ops_refs
-- skills/ops/scope-contract.md
-- skills/ops/evidence-finding-path.md
-- skills/ops/role-map.md
-- skills/ops/timeline-workitem.md
-- skills/ops/IDENTITY.md
+- skills/case-evidence-review/references/ops-scope-contract.md
+- skills/case-evidence-review/references/ops-evidence-finding-path.md
+- skills/case-evidence-review/references/ops-timeline-workitem.md
+- skills/case-evidence-review/references/case-format.md
 "@
 
 $timeline = @"
@@ -301,7 +300,7 @@ $timeline = @"
 
 ## $created | lead | init
 - action: case-init
-- command_or_ref: skills/scripts/case-init.ps1
+- command_or_ref: case-init.ps1 (repository: Tool/scripts/case-init.ps1; installed: scripts/case-init.ps1)
 - result_summary: $timelineSummary
 - artifacts: [scope.md, workitems.md]
 - evidence_ids: []
@@ -321,14 +320,14 @@ $workitems = @"
 - [ ] Recon/analysis complete for in_scope assets
 - [ ] Critical/High candidates triaged (or N/A for pure RE)
 - [ ] Validated findings have Evidence (E-*)
-- [ ] Path documented (attack/call/solve)
+- [ ] Path documented (attack/callflow/solve)
 - [ ] Timeline continuous across major phases
-- [ ] Report via docs-generator
-- [ ] field-journal anonymized
+- [ ] Report via skills/evidence-report-writing/SKILL.md
+- [ ] Reusable observations recorded manually in notes/ with sensitive data removed
 
 ## Refs
-- skills/ops/timeline-workitem.md
-- skills/ops/evidence-finding-path.md
+- skills/case-evidence-review/references/ops-timeline-workitem.md
+- skills/case-evidence-review/references/ops-evidence-finding-path.md
 "@
 
 $utf8 = New-Object System.Text.UTF8Encoding $true
@@ -341,20 +340,20 @@ $readmeNext = if ($ready) {
 1. Scope is ready_for_act=true (auth granted + in_scope set)
 2. Open primary skill: skills/$primary
 3. Append ``timeline.md``; update ``workitems.md``
-4. Append Evidence: ``skills/scripts/append-evidence.ps1 -CaseRoot <this dir> ...``
-5. Promote findings with Evidence chain (skills/ops/evidence-finding-path.md)
-6. Report via docs-generator; journal via field-journal
+4. Manually record ``evidence/E-<id>.md`` using skills/case-evidence-review/references/case-format.md
+5. Promote supported findings using skills/case-evidence-review/references/ops-evidence-finding-path.md
+6. Write the report using skills/evidence-report-writing/SKILL.md; keep reusable notes in ``notes/``
 "@
 } else {
     @"
-1. Edit ``scope.md`` — set auth.status=granted and in_scope
-   - network target: re-run with ``-AuthGranted -TargetUrl <url>``
-   - local sample: re-run with ``-Preset offline-sample -Sample <path>``
-2. Set ready_for_act when checklist complete
+1. Edit ``scope.md`` with the actual auth.status, authorization reference and in_scope assets
+   - network target: record the authorized target and allowed network_profile.mode
+   - local sample: record the readable local path and retain offline mode
+2. Set ready_for_act only when the existing auth/scope checklist is satisfied
 3. Open primary skill: skills/$primary
-4. Append ``timeline.md``; update ``workitems.md``
-5. Promote findings with Evidence chain (skills/ops/evidence-finding-path.md)
-6. Report via docs-generator; journal via field-journal
+4. Append ``timeline.md`` and Evidence records manually; update ``workitems.md``
+5. Promote supported findings using skills/case-evidence-review/references/ops-evidence-finding-path.md
+6. Write the report using skills/evidence-report-writing/SKILL.md; keep reusable notes in ``notes/``
 "@
 }
 
@@ -362,6 +361,20 @@ $readme = @"
 # Case $CaseName
 
 $readmeNext
+
+## Manual records and review
+
+``skills/`` denotes the host skill directory; repository sources are under ``Tool/skill/``.
+Use skills/case-evidence-review/references/case-format.md for the supported Markdown fields.
+Evidence uses a matching E-* filename/heading, severity, status, content_hash, artifact_path,
+linked_workitem and repro_command. Hash actual bytes and keep hashed artifacts inside this case.
+For observations without artifacts use content_hash: n/a; repro_command: n/a also needs notes
+explaining the offline limitation. Findings cite existing evidence_ids; paths use attack/callflow/solve.
+Record real commands/results and Evidence IDs in the timeline and work item evidence column.
+Review with skills/case-evidence-review/scripts/review_case.py <this dir> --verify-hashes --strict.
+A new case has no Evidence or report; pending scope and missing deliverables must remain reported
+as incomplete. Review PASS checks fields/links/hashes, not authorization or behavioral correctness.
+Do not rerun initialization over an existing case to update records; edit and append them manually.
 "@
 [System.IO.File]::WriteAllText((Join-Path $caseRoot 'README.md'), $readme, $utf8)
 

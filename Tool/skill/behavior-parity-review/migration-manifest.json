@@ -1,0 +1,316 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "reconstruction+craft-rebuild",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/craft-rebuild/SKILL.md",
+      "sha256": "9f5e75923ddd1dc6505692c2fbf470af81993f2f9c7ce81b7be58b98e76ad5cc",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/craft-rebuild/references/workflow.md",
+      "sha256": "2066fe6b6131ea2a9cbc3e247307f8bfd4f319e95d2837650012ad56a6cab84e",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/SKILL.md",
+      "sha256": "8ff95d8d4441c9127cd284ebc62f81ad9d757d6b3041a83e428c3def8b5d6831",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/README.md",
+      "sha256": "ab13979533aeeaff5356fa6e65865c3cf4d48166e0965fdf626c79f69a5efa39",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/evidence/E-001.md",
+      "sha256": "bba87d682e91975ff89d5d3a64b31cd1f7ded7cf5fb13c2de95e0373417bc0c8",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/evidence/observation.md",
+      "sha256": "0c24a7f8fd0a0d81ac48bc94947e87ceeedba1ea7b42ed9d1b827ac941f7ca97",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/evidence/synthetic-bundle.json",
+      "sha256": "1ac05397a2b39bc66c3b537249288972cb0461e49747f0e0bb78ed6e4f9f7116",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/evidence/synthetic-obligations.json",
+      "sha256": "1d14f1713cbf2b3a7c9b5e2cf2bd6421dbd6254f7942321aba1475dff7476223",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/notes/evidence-handoff.md",
+      "sha256": "460cf02c49239c51b4a7bd81061ad9def4d5a09acb044fd8f56e712d254664ff",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/notes/handoff-manifest.json",
+      "sha256": "1dfb488e0be84d8ceec048e2feb018238e826f43486157c26bd690970cb2aecb",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/report/evidence-handoff.md",
+      "sha256": "fdaa64f828adf1ea526f11fed71b3b281f95b66858f3149179f4cbd017cba8ee",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/scope.md",
+      "sha256": "85285480417a705e4c3c11a3fc2b5eea7b11c86b8d07c78563a2591bb16ce75c",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/timeline.md",
+      "sha256": "091ad6b1355cbe21e3ff1961ae1268ee8ff67787ececfa13d9bb25f58e95ae61",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/workitems.md",
+      "sha256": "2316bdb4d61b6ac9dd03bda2255e39f9eb8b3bdcd6996b153335b8df47a63c0b",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/specs/001-literal-v1/plan.md",
+      "sha256": "716cbfef78912e8b4619632ee31e1a2dadb7b2e7c825583b934d8d9cd0628180",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/specs/001-literal-v1/spec.md",
+      "sha256": "4e0e3f2b78279e5399a834e21da3a1bd87abbf5ee9b2c77be9726331b64a33a2",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/examples/synthetic-project/specs/001-literal-v1/tasks.md",
+      "sha256": "a82cc54345885cf01c79ce8b520021f68eccee087f2e0d82bcc0dfa857633b4e",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/references/differential-validation.md",
+      "sha256": "63bfc90b1ff3cdea4c901d30b07ecae5e2830850329c48c1053fbff4320ed9cc",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/references/evidence-to-spec.md",
+      "sha256": "1c82528e440707b6751d79ec034d7524463d49835e9ffb157e4a45f4772bfb23",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/references/handoff-manifest.md",
+      "sha256": "1d64d223c7e855b47ee3970b42b63b2ad1b256e30852b6ca185412ca59f95d33",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/references/upstream-follow-update.md",
+      "sha256": "90c9a1ee0ee93a899ae3c8abe01f0f565535b13f434f647858ff9177aa1f17d5",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/scripts/check_handoff.py",
+      "sha256": "69cc08c3e814ac0f35a4da046ace10ccd22aad48a161c31b49b04dff51d941c8",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/reconstruction/references/spec-kit-workflow.md",
+      "sha256": "ac1b7432fbe50246fd0015518741897e40a3b679aa9439d3967c1ae0ffb2a632",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/field-journal/2026-08-01_nextjs-cdk-contract-faithful-local-reconstruction.md",
+      "sha256": "4c6b159ca4a7896e98d63a07d85e5a79f7cf7dac0ce318a2fcd121487174d8d1",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "SKILL.md",
+      "sha256": "6aaab7407fb8889a48b9df0efc5e2707f5d9d3def2ec1d28e035955e47c91b3d",
+      "mode": "adapted",
+      "source": "Tool/skill/reconstruction/SKILL.md",
+      "additional_sources": [
+        "Tool/skill/craft-rebuild/SKILL.md"
+      ]
+    },
+    {
+      "path": "examples/synthetic-project/README.md",
+      "sha256": "cfe9b6398c3d6d7353c548a6594a9e0e2c4c78ca1624bd689cfb86cc48cb0487",
+      "mode": "adapted",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/README.md"
+    },
+    {
+      "path": "examples/synthetic-project/case-fixture/demo/evidence/E-001.md",
+      "sha256": "bba87d682e91975ff89d5d3a64b31cd1f7ded7cf5fb13c2de95e0373417bc0c8",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/evidence/E-001.md"
+    },
+    {
+      "path": "examples/synthetic-project/case-fixture/demo/evidence/observation.md",
+      "sha256": "0c24a7f8fd0a0d81ac48bc94947e87ceeedba1ea7b42ed9d1b827ac941f7ca97",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/evidence/observation.md"
+    },
+    {
+      "path": "examples/synthetic-project/case-fixture/demo/evidence/synthetic-bundle.json",
+      "sha256": "1ac05397a2b39bc66c3b537249288972cb0461e49747f0e0bb78ed6e4f9f7116",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/evidence/synthetic-bundle.json"
+    },
+    {
+      "path": "examples/synthetic-project/case-fixture/demo/evidence/synthetic-obligations.json",
+      "sha256": "1d14f1713cbf2b3a7c9b5e2cf2bd6421dbd6254f7942321aba1475dff7476223",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/evidence/synthetic-obligations.json"
+    },
+    {
+      "path": "examples/synthetic-project/case-fixture/demo/notes/evidence-handoff.md",
+      "sha256": "460cf02c49239c51b4a7bd81061ad9def4d5a09acb044fd8f56e712d254664ff",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/notes/evidence-handoff.md"
+    },
+    {
+      "path": "examples/synthetic-project/case-fixture/demo/notes/handoff-manifest.json",
+      "sha256": "1dfb488e0be84d8ceec048e2feb018238e826f43486157c26bd690970cb2aecb",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/notes/handoff-manifest.json"
+    },
+    {
+      "path": "examples/synthetic-project/case-fixture/demo/report/evidence-handoff.md",
+      "sha256": "fdaa64f828adf1ea526f11fed71b3b281f95b66858f3149179f4cbd017cba8ee",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/report/evidence-handoff.md"
+    },
+    {
+      "path": "examples/synthetic-project/case-fixture/demo/scope.md",
+      "sha256": "85285480417a705e4c3c11a3fc2b5eea7b11c86b8d07c78563a2591bb16ce75c",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/scope.md"
+    },
+    {
+      "path": "examples/synthetic-project/case-fixture/demo/timeline.md",
+      "sha256": "091ad6b1355cbe21e3ff1961ae1268ee8ff67787ececfa13d9bb25f58e95ae61",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/timeline.md"
+    },
+    {
+      "path": "examples/synthetic-project/case-fixture/demo/workitems.md",
+      "sha256": "2316bdb4d61b6ac9dd03bda2255e39f9eb8b3bdcd6996b153335b8df47a63c0b",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/case-fixture/demo/workitems.md"
+    },
+    {
+      "path": "examples/synthetic-project/specs/001-literal-v1/plan.md",
+      "sha256": "716cbfef78912e8b4619632ee31e1a2dadb7b2e7c825583b934d8d9cd0628180",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/specs/001-literal-v1/plan.md"
+    },
+    {
+      "path": "examples/synthetic-project/specs/001-literal-v1/spec.md",
+      "sha256": "4e0e3f2b78279e5399a834e21da3a1bd87abbf5ee9b2c77be9726331b64a33a2",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/specs/001-literal-v1/spec.md"
+    },
+    {
+      "path": "examples/synthetic-project/specs/001-literal-v1/tasks.md",
+      "sha256": "a82cc54345885cf01c79ce8b520021f68eccee087f2e0d82bcc0dfa857633b4e",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/examples/synthetic-project/specs/001-literal-v1/tasks.md"
+    },
+    {
+      "path": "references/_index.md",
+      "sha256": "fdfac2e9a3c42dc095922b6406c7a9bb07fe9ad1277220f5f93795301bb18a6b",
+      "mode": "new",
+      "source": "Tool/skill/reconstruction/SKILL.md",
+      "additional_sources": [
+        "Tool/skill/craft-rebuild/SKILL.md"
+      ]
+    },
+    {
+      "path": "references/craft-workflow.md",
+      "sha256": "d2045f9f9869602aa5a987bdb1535a3e259d8563542149197277dfeab2e1d0e8",
+      "mode": "adapted",
+      "source": "Tool/skill/craft-rebuild/SKILL.md",
+      "additional_sources": [
+        "Tool/skill/craft-rebuild/references/workflow.md"
+      ]
+    },
+    {
+      "path": "references/differential-validation.md",
+      "sha256": "3240fc86836de2fdd2f9606566a65f4d0309efafbf0c5ca3c7bfce25950ec041",
+      "mode": "adapted",
+      "source": "Tool/skill/reconstruction/references/differential-validation.md",
+      "additional_sources": [
+        "Tool/skill/field-journal/2026-08-01_nextjs-cdk-contract-faithful-local-reconstruction.md"
+      ]
+    },
+    {
+      "path": "references/evidence-to-spec.md",
+      "sha256": "15cbd8056b57eaef224e0981e979223919ca58920d99aed03664a73431f3a49c",
+      "mode": "adapted",
+      "source": "Tool/skill/reconstruction/references/evidence-to-spec.md",
+      "additional_sources": [
+        "Tool/skill/reconstruction/references/spec-kit-workflow.md"
+      ]
+    },
+    {
+      "path": "references/handoff-manifest.md",
+      "sha256": "9e41561f61c500e94deb4a893e7d72d930ef424fc299764a1c2fcedef6b81942",
+      "mode": "adapted",
+      "source": "Tool/skill/reconstruction/references/handoff-manifest.md"
+    },
+    {
+      "path": "references/upstream-follow-update.md",
+      "sha256": "52019361d4f2fc50c5dabcad43de9f3a45659120b3c42ff1a2d425d88a91642d",
+      "mode": "adapted",
+      "source": "Tool/skill/reconstruction/references/upstream-follow-update.md"
+    },
+    {
+      "path": "scripts/check_handoff.py",
+      "sha256": "69cc08c3e814ac0f35a4da046ace10ccd22aad48a161c31b49b04dff51d941c8",
+      "mode": "verbatim",
+      "source": "Tool/skill/reconstruction/scripts/check_handoff.py"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "728dc8e8073c939293c11b6b85fb855e6875472a3e954e2404c9be4492198976",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json"
+  ],
+  "related_artifacts": [
+    {
+      "path": "Tool/scripts/case-init.ps1",
+      "path_base": "repository_root",
+      "sha256": "f95f5e0ce6753d34e32f75b7d0688f39dffdeb551c32c521bdc9a88f7c70904b",
+      "mode": "adapted",
+      "before_sha256": "c386aeba66b9f569b6fd3747212ffbe8536946ffc7e64f9ca677e3dd487c2d6c",
+      "source": "existing worktree at start of this repair"
+    },
+    {
+      "path": "Tool/mcp/Tool/reverselab/kb/field_journal__index.md",
+      "path_base": "repository_root",
+      "sha256": "d7d7d923ea3bafc350d2ebd88f81a7c85d66d9f2a063bb10d89aadfccc5b0b96",
+      "mode": "adapted",
+      "before_sha256": "2d92e47620b0bebc51875ac29061569a17bd97c24abf75801619e3c5e5b4d8da",
+      "source": "existing worktree at start of this repair"
+    },
+    {
+      "path": "setup/test_case_init_links.py",
+      "path_base": "repository_root",
+      "sha256": "bb709e9dcf9a748c9cf88c63ed7f8ca0c9b3a08049838efbc04915a24118f33d",
+      "mode": "new",
+      "before_sha256": null,
+      "source": null
+    }
+  ]
+}

@@ -1,0 +1,108 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "attack-chain",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/attack-chain/SKILL.md",
+      "sha256": "01501cfe009c2ca2ac7a2520639a9d4f06ebb1d6080698ddd07aeda6c27dfc0e",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/attack-chain/references/_index.md",
+      "sha256": "59d7d3de994b61d2326d195e799a7cb87d3928c77aa224a6a156d5e5363168e4",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/attack-chain/references/defensive-detection-coverage-map.md",
+      "sha256": "4f5a81664a4146494b0ba804b279c04a80e8fba8a2f63710b37f3a964f076a0c",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/attack-chain/references/defensive-event-logging-acceptance.md",
+      "sha256": "e79a0ee989e48bb6adbe0f5b84570867868595b8ad459643104be933af9d8f04",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/attack-chain/references/defensive-incident-evidence-timeline.md",
+      "sha256": "b60de4fd8d1f309ea8df1c948cbbeaecf9fe76e6e54539764723cc5f5e93667f",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/attack-chain/references/defensive-incident-response-checkpoints.md",
+      "sha256": "cfbf7ac639bf1e4eb41683a913c3c1a8d24554e0b33d8a89eec58d45028f6896",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "evidence/migration-check-results.json",
+      "sha256": "4a2bcb9fa74b8987fa38aa5d7809bd2a82be57c4130ed10d90ba7586ae47122c",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/_index.md",
+      "sha256": "c3acb22a2e69e2b9f8e45858b5241ae7bb343e3e6f877443b87b7380090fc62f",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/defensive-detection-coverage-map.md",
+      "sha256": "4f5a81664a4146494b0ba804b279c04a80e8fba8a2f63710b37f3a964f076a0c",
+      "mode": "imported",
+      "source": "Tool/skill/attack-chain/references/defensive-detection-coverage-map.md"
+    },
+    {
+      "path": "references/defensive-event-logging-acceptance.md",
+      "sha256": "e79a0ee989e48bb6adbe0f5b84570867868595b8ad459643104be933af9d8f04",
+      "mode": "imported",
+      "source": "Tool/skill/attack-chain/references/defensive-event-logging-acceptance.md"
+    },
+    {
+      "path": "references/defensive-incident-evidence-timeline.md",
+      "sha256": "b60de4fd8d1f309ea8df1c948cbbeaecf9fe76e6e54539764723cc5f5e93667f",
+      "mode": "imported",
+      "source": "Tool/skill/attack-chain/references/defensive-incident-evidence-timeline.md"
+    },
+    {
+      "path": "references/defensive-incident-response-checkpoints.md",
+      "sha256": "cfbf7ac639bf1e4eb41683a913c3c1a8d24554e0b33d8a89eec58d45028f6896",
+      "mode": "imported",
+      "source": "Tool/skill/attack-chain/references/defensive-incident-response-checkpoints.md"
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "3d15a1c957e22e67255aba1d926b075782ab91fc93bfbd4b98f8e68efb113344",
+      "mode": "integration",
+      "source": "Tool/skill/attack-chain/SKILL.md"
+    },
+    {
+      "path": "references/migration-validation.md",
+      "sha256": "ccdd8111a715ddcde6c4ead4747ce55bbb5e1a78c1abc6be55bf8358fc0727d8",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "347a9e9a2505e9c2f9391b6e36fdbc62ef9a62d155c265b8ad1370953db8ad09",
+      "mode": "adapted",
+      "source": "Tool/skill/attack-chain/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "966bc08a6196267571b0cc5c0fc28c40fbdb0dd59b9b04a9fb3dd6b0bbc2c00e",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

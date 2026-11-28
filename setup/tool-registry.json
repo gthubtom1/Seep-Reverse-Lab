@@ -471,6 +471,371 @@
       },
       "expect": "PowerShell 7+",
       "fix": "Linux: apt install powershell / brew install powershell；Windows 无需安装（仅在 Unix 上才判为必需）"
-    }
+    },
+      {
+        "id": "semgrep",
+        "kind": "optional",
+        "purpose": "源码规则与数据流扫描",
+        "env": "SEEP_SEMGREP",
+        "path_names": [
+          "semgrep"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "--version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.semgrep 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "codeql",
+        "kind": "optional",
+        "purpose": "源码数据流与查询分析",
+        "env": "SEEP_CODEQL",
+        "path_names": [
+          "codeql"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.codeql 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "tshark",
+        "kind": "optional",
+        "purpose": "离线抓包解析",
+        "env": "SEEP_TSHARK",
+        "path_names": [
+          "tshark"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "--version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.tshark 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "trivy",
+        "kind": "optional",
+        "purpose": "镜像、依赖与 IaC 检查",
+        "env": "SEEP_TRIVY",
+        "path_names": [
+          "trivy"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "--version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.trivy 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "syft",
+        "kind": "optional",
+        "purpose": "软件物料清单生成",
+        "env": "SEEP_SYFT",
+        "path_names": [
+          "syft"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.syft 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "gitleaks",
+        "kind": "optional",
+        "purpose": "仓库密钥泄露检查",
+        "env": "SEEP_GITLEAKS",
+        "path_names": [
+          "gitleaks"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.gitleaks 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "kubectl",
+        "kind": "optional",
+        "purpose": "Kubernetes 配置与权限检查",
+        "env": "SEEP_KUBECTL",
+        "path_names": [
+          "kubectl"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "version",
+            "--client",
+            "--output=json"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.kubectl 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "aws",
+        "kind": "optional",
+        "purpose": "AWS 身份与配置检查",
+        "env": "SEEP_AWS",
+        "path_names": [
+          "aws"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "--version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.aws 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "nmap",
+        "kind": "optional",
+        "purpose": "范围内服务识别",
+        "env": "SEEP_NMAP",
+        "path_names": [
+          "nmap"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "--version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.nmap 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "binwalk",
+        "kind": "optional",
+        "purpose": "固件布局与文件系统识别",
+        "env": "SEEP_BINWALK",
+        "path_names": [
+          "binwalk"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "--help"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.binwalk 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "yara",
+        "kind": "optional",
+        "purpose": "本地样本规则匹配",
+        "env": "SEEP_YARA",
+        "path_names": [
+          "yara"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "--version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.yara 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "gdb",
+        "kind": "optional",
+        "purpose": "本地程序调试",
+        "env": "SEEP_GDB",
+        "path_names": [
+          "gdb"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "--version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.gdb 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "dotnet",
+        "kind": "optional",
+        "purpose": "托管程序集分析运行时",
+        "env": "SEEP_DOTNET",
+        "path_names": [
+          "dotnet"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "--info"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.dotnet 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "ilspycmd",
+        "kind": "optional",
+        "purpose": ".NET 反编译",
+        "env": "SEEP_ILSPYCMD",
+        "path_names": [
+          "ilspycmd"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "--version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.ilspycmd 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "volatility3",
+        "kind": "optional",
+        "purpose": "内存镜像分析",
+        "env": "SEEP_VOLATILITY3",
+        "path_names": [
+          "vol",
+          "vol.py",
+          "volatility3"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "--help"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.volatility3 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "graphviz",
+        "kind": "optional",
+        "purpose": "技术图表导出",
+        "env": "SEEP_GRAPHVIZ",
+        "path_names": [
+          "dot"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "-V"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.graphviz 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "7zip",
+        "kind": "optional",
+        "purpose": "本地归档识别与解包",
+        "env": "SEEP_7ZIP",
+        "path_names": [
+          "7z",
+          "7zz"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "i"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.7zip 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "git",
+        "kind": "optional",
+        "purpose": "源码版本与差分取证",
+        "env": "SEEP_GIT",
+        "path_names": [
+          "git"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "--version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.git 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "pytest",
+        "kind": "optional",
+        "purpose": "本地回归验收",
+        "env": "SEEP_PYTEST",
+        "path_names": [
+          "pytest"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "--version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.pytest 指定本机可执行文件；不自动安装"
+      },
+      {
+        "id": "openssl",
+        "kind": "optional",
+        "purpose": "证书和密码学元数据检查",
+        "env": "SEEP_OPENSSL",
+        "path_names": [
+          "openssl"
+        ],
+        "verify": {
+          "kind": "version",
+          "args": [
+            "version"
+          ],
+          "timeout": 12
+        },
+        "expect": "路径发现与版本验证分开报告；领域工作流按实际依赖使用",
+        "fix": "安装相应工具，或在 setup/tool-paths.local.json 的 tools.openssl 指定本机可执行文件；不自动安装"
+      }
   ]
 }

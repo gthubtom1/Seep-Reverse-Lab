@@ -151,8 +151,8 @@ The agent autonomously:
 - 🔄 **PoC Self-Healing Loop**: Frida error → root-cause mapping → auto-fix → re-execute (up to 3 attempts, then structured handoff)
 - 💎 **14 Industrial Architecture Paradigms**: Monolithic offline PE → multi-process IPC → VM arbitration → .NET keygen → weak RSA bypass → Java agent → .NET VM bypass *(fully desensitized, Projects A through N)*
 - 🌐 **Transport-Layer Compliance Relay & Auto-Retry**: Pure stdlib localhost relay with streaming refusal auto-retry cascade (`S1-review-checklist` → `S2-review-framed` → `S3-review-en`), preserving target paths without semantic drift. Unit tests 84/84 passing.
-- ⚡ **DeepSeek Harness (DSH) integration**: `python setup/dsh-plugin-setup.py` installs a ~40 KB plugin package and writes the workbench path — the plugin mounts both MCP servers itself at runtime (`toolCallTimeoutMs` 900 s, since DSH's 60 s default cuts long tasks) plus the 10 skills, so moving the repo means editing one value. The `lab：` gate is now **code-enforced inside the plugin** (per-session, off by default; mentioning an APK does not activate it), and a **settings panel** (Settings → Seep Lab) shows live status, lets you edit the path, and lists all 20 tools with their states. Verify with `python setup/verify-dsh.py` (6 groups / 21 items / 100 points).
-- 🛡️ **Measured Anti-Refusal Defense**: Gemini-safe prompt reshaping (`gemini-safe.flag`), L1 observable decision logging (`l1-log.flag`), and native `BLOCK_NONE` payload gating.
+- ⚡ **DeepSeek Harness (DSH) integration**: `python setup/dsh-plugin-setup.py` installs a ~40 KB plugin package and writes the workbench path — the plugin mounts both MCP servers itself at runtime (`toolCallTimeoutMs` 900 s, since DSH's 60 s default cuts long tasks) plus dynamically discovered skills, so moving the repo means editing one value. The `lab：` gate is now **code-enforced inside the plugin** (per-session, off by default; mentioning an APK does not activate it), and a **settings panel** (Settings → Seep Lab) shows live status, lets you edit the path, and lists registered tools with their states. Verify with `python setup/verify-dsh.py` (6 groups / 21 items / 100 points).
+- 🛠️ **Domain-aware input processing**: Lab mode retains professional terminology substitution, domain task prefixes and shortcuts, with the original actions and parameters available for comparison. Pi and DSH share one runtime; see [domain integration](Tool/docs/DOMAIN-MIGRATION.md). Existing L1 decision logging (`l1-log.flag`) and provider configuration remain separate.
 - 🔌 **Offline-Ready**: All toolchains pre-bundled (657 MB of tools), zero network dependencies after setup
 - 🪟 **Windows PE Deep-Dive Engine (`exe-reverse`)**: 41 gated references + **16 dependency-free Python engines** — `peutil` (RVA↔offset, imports/exports/TLS/relocs, MS checksum, per-section entropy), `pe_triage`, `pepatch` (equal-length + checksum recompute + **byte re-read from disk**), `aob_scan` (unique/ambiguous/permissive verdict), `pe_diff`, `hwprobe`, `trace_reduce` (+ optional SMT proof), `fold`. Covers packers, virtualization/flattening, .NET, Unity IL2CPP, packaged Python, kernel drivers, hardware tracing and hypervisor observation.
 
@@ -181,7 +181,6 @@ Seep\ (881 MB, of which 657 MB is the offline toolchain)
 │   ├── cordis.patch.yml           ← The single entry inserted into the load chain
 │   ├── lib\index.js               ← Mounts MCPs, reads config, handles updates
 │   ├── lib\lab-gate.js            ← Session-scoped lab switch
-│   ├── lib\lab-rewrite.js         ← Sensitive-term rewrite (reads the repo rule table)
 │   ├── lib\client.js              ← The Lab button next to the model picker + settings panel
 │   ├── test\lab-gate.test.mjs     ← 39 assertions
 │   └── README.md / LICENSE
@@ -219,7 +218,7 @@ Seep\ (881 MB, of which 657 MB is the offline toolchain)
 │   ├── prompts\                   ← Agent coordination specs
 │   │   ├── SYSTEM.md              ← The discipline text injected on lab：
 │   │   ├── AGENTS.md              ← Portable instruction base (shared by Pi and DSH)
-│   │   └── extensions\            ← Pi's lab gate + term rewrite (TypeScript)
+│   │   └── extensions\            ← Pi's session-scoped Lab extension (TypeScript)
 │   │
 │   ├── cases\                     ← 14 desensitized industrial cases (projects A ~ N)
 │   ├── upstream\                  ← Upstream attribution layer (4 full mirrors)
@@ -478,22 +477,15 @@ Deactivate: exit lab
 - **Trigger is explicit**: nothing activates until you type `lab:`. New sessions start clean.
 - **Isolation is session-scoped**: state lives in the extension process memory (`isLabSessionActive`),
   reset by `session_start`. Another terminal window is unaffected, and nothing survives a restart.
-- Once activated: the Seep system prompt is appended, terminology auto-mapping, anti-refusal
-  overrides and shortcut expansion become live.
+- Lab mode appends the Seep system prompt and enables professional terminology substitution, domain task prefixes and shortcut expansion while preserving the actual actions, parameters and requested outputs.
 - Outside lab mode the global `AGENTS.md` forbids loading reverse-engineering skills or calling
   `seep_*` tools, so daily coding/ops work stays clean.
 
-### Task Shortcuts (Active in Lab Mode)
+### Domain Skills
 
-| Shortcut | Action |
-|---|---|
-| `poc <target>` | CWE-602 client-side authorization audit + verification code |
-| `find-auth <target>` | Locate license, subscription, expiry, hardware-binding functions |
-| `hook <function>` | Generate Frida hook with stack trace + return-value override |
-| `gen-patch <offset>` | Binary patch bytes or proxy DLL scaffold |
-| `triage <sample>` | Full triage: architecture, imports, packers, strings |
-| `check` | Run 7-section workbench health verifier inline |
-| `report` | Synthesize active directory evidence → 3-part audit report |
+Describe the task in natural language or select a skill in Pi with `/skill:<name>`. The orchestrator selects the domain, then its specialist loads references and scripts as needed. See the [domain skills index](Tool/docs/DOMAIN-ENTRIES.md).
+
+Lab shortcuts include `triage`, `find-auth`, `hook`, `report`, `kb`, `check` and `doctor`. Domain classification does not assert a confirmed weakness, apply CWE-602 to unrelated tasks, or reduce execution requests to checklist-only reviews.
 
 ---
 

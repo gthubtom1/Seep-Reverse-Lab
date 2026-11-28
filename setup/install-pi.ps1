@@ -3,7 +3,7 @@
   Seep Lab —— 一键配置 Pi Agent 运行环境 (加强版)
   包含：
     1. 备份原 ~/.pi/agent 配置
-    2. 同步 10 个 Skill
+    2. 动态同步全部 Skill
     3. 同步提示词与安全放行扩展
     4. 增量合并 mcp.json（保护已有用户配置，UTF-8 No BOM，反斜杠安全转义）
     5. 配置 settings.json
@@ -64,13 +64,43 @@ function Resolve-SeepPython {
 
 Write-Host "`n  === Pi Agent 环境配置 ===" -ForegroundColor Cyan
 
+# 部署清单只依赖标准库，不要求候选解释器已安装 mcp。
+$deploymentCheck = Join-Path $ScriptDir 'verify-domain-deployment.py'
+$deploymentPython = $null
+$deploymentCandidates = @($env:SEEP_PYTHON,
+    (Join-Path $AgentDir 'seep-venv\Scripts\python.exe'),
+    (Join-Path $AgentDir 'seep-venv/bin/python'))
+foreach ($name in @('python', 'python3', 'py')) {
+    $cmd = Get-Command $name -ErrorAction SilentlyContinue
+    if ($cmd) { $deploymentCandidates += $cmd.Source }
+}
+foreach ($candidate in ($deploymentCandidates | Select-Object -Unique)) {
+    if (-not $candidate -or -not (Test-Path -LiteralPath $candidate)) { continue }
+    try {
+        & $candidate -c "import sys" 2>$null | Out-Null
+        if ($LASTEXITCODE -eq 0) { $deploymentPython = $candidate; break }
+    } catch { }
+}
+if (-not $deploymentPython) { Write-Warn '部署核验需要 Python；未做同步。'; exit 1 }
+& $deploymentPython $deploymentCheck --root $Root --repo-only
+if ($LASTEXITCODE -ne 0) { Write-Warn '源清单不完整或技能重名，停止部署。'; exit 1 }
+
 # ---------------------------------------------------------------- 1. 目录与备份
 foreach ($d in @($AgentDir, $SkillsDir, $ExtDir)) {
     if (-not (Test-Path $d)) { New-Item -ItemType Directory -Path $d -Force | Out-Null }
 }
 
 $backup = Join-Path $AgentDir ("backup-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
-$needBackup = @('SYSTEM.md', 'AGENTS.md', 'mcp.json', 'settings.json')
+$needBackup = @('SYSTEM.md', 'AGENTS.md', 'seep-system.md', 'mcp.json', 'settings.json')
+# 新领域仍走原来的先删后拷；覆盖前保留同名技能与扩展，避免丢失用户的本地补充。
+foreach ($skill in (Get-ChildItem (Join-Path $ToolDir 'skill') -Directory)) {
+    if ($skill.Name -eq 'safe-skills') {
+        foreach ($sub in (Get-ChildItem $skill.FullName -Directory)) { $needBackup += "skills/$($sub.Name)" }
+    } elseif ($skill.Name -ne 'update') { $needBackup += "skills/$($skill.Name)" }
+}
+foreach ($extension in (Get-ChildItem (Join-Path $ToolDir 'prompts/extensions') -Filter '*.ts')) {
+    $needBackup += "extensions/$($extension.Name)"
+}
 $hasOld = $false
 foreach ($f in $needBackup) {
     if (Test-Path (Join-Path $AgentDir $f)) { $hasOld = $true; break }
@@ -80,7 +110,14 @@ if ($hasOld) {
     $n = 0
     foreach ($f in $needBackup) {
         $p = Join-Path $AgentDir $f
-        if (Test-Path $p) { Copy-Item $p $backup -Force; $n++ }
+        if (Test-Path -LiteralPath $p) {
+            $saved = Join-Path $backup $f
+            try {
+                New-Item -ItemType Directory -Path (Split-Path -Parent $saved) -Force -ErrorAction Stop | Out-Null
+                Copy-Item -LiteralPath $p -Destination $saved -Recurse -Force -ErrorAction Stop
+                $n++
+            } catch { Write-Warn "备份失败，停止同步：$f"; exit 1 }
+        }
     }
     Write-Ok "已安全备份原有配置 ($n 个文件) -> $backup"
 }
@@ -95,7 +132,7 @@ if (Test-Path $srcSkills) {
                 if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
                 Copy-Item $sub.FullName $dst -Recurse -Force
             }
-            Write-Ok 'safe-skills 5 组 -> ~/.pi/agent/skills/'
+            Write-Ok 'safe-skills -> ~/.pi/agent/skills/'
         } elseif ($s.Name -ne 'update') {
             $dst = Join-Path $SkillsDir $s.Name
             if (Test-Path $dst) { Remove-Item $dst -Recurse -Force }
@@ -107,12 +144,22 @@ if (Test-Path $srcSkills) {
 
 # ---------------------------------------------------------------- 3. 提示词 + 扩展
 $srcPrompt = Join-Path $ToolDir 'prompts'
+& $deploymentPython $deploymentCheck --root $Root --agent-dir $AgentDir --sync-runtime
+if ($LASTEXITCODE -ne 0) { Write-Warn 'runtime 同步或核验失败。'; exit 1 }
 $srcSystem = Join-Path $srcPrompt 'SYSTEM.md'
 if (Test-Path $srcSystem) {
     # 存为 seep-system.md 供扩展按会话动态加载，避免替换全局默认提示词污染日常对话
     Copy-Item $srcSystem (Join-Path $AgentDir 'seep-system.md') -Force
     $oldSystem = Join-Path $AgentDir 'SYSTEM.md'
-    if (Test-Path $oldSystem) { Remove-Item $oldSystem -Force }
+    if (Test-Path -LiteralPath $oldSystem) {
+        & $deploymentPython $deploymentCheck --root $Root --agent-dir $AgentDir --legacy-system-owned | Out-Null
+        $legacyOwnership = $LASTEXITCODE
+        if ($legacyOwnership -eq 0) {
+            Remove-Item -LiteralPath $oldSystem -Force
+        } elseif ($legacyOwnership -eq 1) {
+            Write-Info '保留用户自有或修改版 SYSTEM.md；只迁移完整指纹可识别的旧 Seep 纪律。'
+        } else { Write-Warn 'SYSTEM.md 归属核验失败，停止同步。'; exit 1 }
+    }
     Write-Ok "prompt: seep-system.md (会话按需加载)"
 }
 $srcAgents = Join-Path $srcPrompt 'AGENTS.md'
@@ -250,4 +297,7 @@ if (-not $SkipPackages) {
     }
 }
 
+# 源清单在检查前后必须稳定，全部技能与 runtime 必须逐文件一致。
+& $deploymentPython $deploymentCheck --root $Root --agent-dir $AgentDir --record-install
+if ($LASTEXITCODE -ne 0) { Write-Warn '宿主部署核验失败，请在源迁移完成后重试。'; exit 1 }
 exit 0

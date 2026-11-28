@@ -1,0 +1,92 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "email-security",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/email-security/SKILL.md",
+      "sha256": "2e192379a09d51652aa915b911df253fee7acc6ec0cc19cbd9072c8bae696897",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/email-security/references/_index.md",
+      "sha256": "809d66f02f2c8d1c847b86066674a6856c1d2af092fc95a9aeb90b8aa8e6ff57",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/email-security/references/email-auth-checklist.md",
+      "sha256": "6a48fdb41311ad9caff4d234aba7a89ffcaa4497614d21dba0974b258b742ee5",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/email-security/references/hacktricks-detecting-phishing.md",
+      "sha256": "c0970092384357d560a2c40e7d37dc0e20b3def3be44b592566da0704cc2dfb6",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "examples/sample.eml",
+      "sha256": "c71768a822013850b0befb0b02697117df72d20e3fe6f4d60002637a9cc08f18",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/_index.md",
+      "sha256": "80a6e697f619c810adc134f668550fce49a9dd98197406e84dcabc541e024157",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/authentication-and-forwarding.md",
+      "sha256": "47f20d91e12bcf86ed3faaacf5517d416fc91b63708517bd16690a9293bd51c0",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/email-auth-checklist.md",
+      "sha256": "6a48fdb41311ad9caff4d234aba7a89ffcaa4497614d21dba0974b258b742ee5",
+      "mode": "imported",
+      "source": "Tool/skill/email-security/references/email-auth-checklist.md"
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "bb194b8905a27f1ca9b446ddf54d0f6fb42169df7d5e9017f3a167ee146df781",
+      "mode": "integration",
+      "source": "Tool/skill/email-security/SKILL.md"
+    },
+    {
+      "path": "references/hacktricks-detecting-phishing.md",
+      "sha256": "d2b890b93cba6e25b96a710c0c322848f54dcba891b5668cebcbcee338a2b786",
+      "mode": "adapted",
+      "source": "Tool/skill/email-security/references/hacktricks-detecting-phishing.md"
+    },
+    {
+      "path": "scripts/inspect_eml.py",
+      "sha256": "fa1e16fde8b345bf6045dc9073d6b70bff1567fab8494d17c9d3d4adb71b55ff",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "9d7b4c6bcda71037dc22fe3547b825fba49b9a33ba36e5ee0a0918230cfbb6c7",
+      "mode": "adapted",
+      "source": "Tool/skill/email-security/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "66f64fc1112303d9b4cd58123bb6bd5601a0b9c67726683cfc685a528c32ce9d",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

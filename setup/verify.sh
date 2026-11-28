@@ -1,4 +1,4 @@
-﻿#!/usr/bin/env bash
+#!/usr/bin/env bash
 # ==============================================================================
 # Seep Reverse Lab — Linux / macOS 原生全彩自检与部署核验脚本 (Verifier)
 # 对应 Windows check.ps1 / verify.ps1，输出结构化 ANSI 彩色报告
@@ -9,7 +9,19 @@ ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
 TOOL_DIR="$ROOT/Tool"
 SAFE_DIR="$TOOL_DIR/mcp/Tool/safe"
 KB_DIR="$TOOL_DIR/mcp/Tool/reverselab/kb"
-AGENT_DIR="$HOME/.pi/agent"
+AGENT_DIR="${SEEP_AGENT_DIR:-$HOME/.pi/agent}"
+REPO_ONLY=0
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --root) [ $# -ge 2 ] || { echo '--root 需要路径' >&2; exit 2; }; ROOT="$2"; shift 2 ;;
+        --agent-dir) [ $# -ge 2 ] || { echo '--agent-dir 需要路径' >&2; exit 2; }; AGENT_DIR="$2"; shift 2 ;;
+        --repo-only) REPO_ONLY=1; shift ;;
+        *) echo "未知参数: $1" >&2; exit 2 ;;
+    esac
+done
+TOOL_DIR="$ROOT/Tool"
+SAFE_DIR="$TOOL_DIR/mcp/Tool/safe"
+KB_DIR="$TOOL_DIR/mcp/Tool/reverselab/kb"
 MANUAL_DIR="$ROOT/MANUAL"
 
 GREEN="\033[1;32m"
@@ -50,12 +62,14 @@ check_optn() {
     fi
 }
 
+if [ "$REPO_ONLY" = 0 ]; then
 echo -e "${CYAN}================================================================================${RESET}"
 echo -e "${CYAN}          Seep Reverse Lab — Linux/macOS 部署完备性体检 (Verifier)             ${RESET}"
 echo -e "${CYAN}================================================================================${RESET}"
 echo -e "  工作台物理根目录: $ROOT"
 echo -e "  宿主操作系统内核: $(uname -s) $(uname -r) ($(uname -m))"
 echo -e "  基准核验清单规范: MANUAL/DEPLOYMENT-CHECKLIST.md"
+fi
 
 # 解析一个「真的能执行」的 Python 解释器。
 # 不能只信 `command -v python3`：Windows/Git Bash 上可能只有 py 启动器、没有 python3；
@@ -109,6 +123,12 @@ py_run() {
     fi
     "$PY_BIN" "$@"
 }
+
+if [ "$REPO_ONLY" = 1 ]; then
+    [ -n "$PY_BIN" ] || { echo '[FAIL] 源结构核验需要 Python'; exit 1; }
+    py_run "$SCRIPT_DIR/verify-domain-deployment.py" --root "$ROOT" --repo-only
+    exit $?
+fi
 
 test_python_syntax() {
     [ -n "$PY_BIN" ] || return 0          # 解释器不可用由专门检查项报，不在这里重复罚
@@ -226,35 +246,13 @@ if [ -d "$DSH_HOME_DIR" ]; then
         "运行 python setup/dsh-plugin-setup.py（推荐）" test_dsh_mounted
 fi
 
-# 4. 技能系统
-SKILL_DIRS=$(find "$TOOL_DIR/skill" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l)
-SAFE_SKILL_DIRS=$(find "$TOOL_DIR/skill/safe-skills" -maxdepth 1 -mindepth 1 -type d 2>/dev/null | wc -l)
-SKILL_TOTAL=$((SKILL_DIRS - 1 + SAFE_SKILL_DIRS))
-echo -e "\n${WHITE}[4/10] 🛠️ 逆向工程专业技能库 (Skills - $SKILL_TOTAL 个技能 / $SKILL_DIRS 个目录)${RESET}"
-check_item "Skill" "核心总控调度器 (softseep 包含 10 大专题库)" test -f "$TOOL_DIR/skill/softseep/SKILL.md" -a -d "$TOOL_DIR/skill/softseep/references"
-check_item "Skill" "Windows PE 深水区 (exe-reverse)" test -f "$TOOL_DIR/skill/exe-reverse/SKILL.md" -a -d "$TOOL_DIR/skill/exe-reverse/references" -a -d "$TOOL_DIR/skill/exe-reverse/scripts"
-check_item "Skill" "移动端逆向全链路 (apkseep 包含 45 篇规范与 56 脚本)" test -f "$TOOL_DIR/skill/apkseep/SKILL.md" -a -d "$TOOL_DIR/skill/apkseep/references"
-check_item "Skill" "IDA Pro 自动化联动 (ida-reverse)" test -f "$TOOL_DIR/skill/safe-skills/ida-reverse/SKILL.md"
-check_item "Skill" "通用许可/卡密校验突破规范 (license-bypass)" test -f "$TOOL_DIR/skill/client-license-validation-bypass/SKILL.md"
-check_item "Skill" "Web / 流媒体取证 (webseep)" \
-    test -f "$TOOL_DIR/skill/webseep/SKILL.md" -a -d "$TOOL_DIR/skill/webseep/references"
-check_item "Skill" "独立战术安全技能包 (safe-skills 5组)" test -d "$TOOL_DIR/skill/safe-skills"
-
-# SKILL.md 带 UTF-8 BOM 时，frontmatter 解析器无法识别首行 `---`，技能会被静默跳过（Issue #6）
-test_skill_no_bom() {
-    local f first3
-    while IFS= read -r f; do
-        [ -z "$f" ] && continue
-        first3=$(head -c 3 "$f" 2>/dev/null | od -An -tx1 | tr -d ' \n')
-        [ "$first3" = "efbbbf" ] && return 1
-    done < <(find "$TOOL_DIR/skill" -name 'SKILL.md' 2>/dev/null)
-    return 0
+# 4. 动态检查实际宿主部署，完整清单包含所有 references/scripts。
+echo -e "\n${WHITE}[4/10] 技能、领域 catalog 与 runtime 完整部署清单${RESET}"
+test_domain_deployment() {
+    [ -n "$PY_BIN" ] || return 1
+    py_run "$SCRIPT_DIR/verify-domain-deployment.py" --root "$ROOT" --agent-dir "$AGENT_DIR"
 }
-check_item "Skill" "技能 SKILL.md 无 UTF-8 BOM（否则被 Agent 静默跳过）" test_skill_no_bom
-
-if [ -d "$AGENT_DIR" ]; then
-    check_optn "部署" "Pi Agent 本地技能同步 (~/.pi/agent/skills/softseep)" "可运行 ./setup/install.sh 同步" test -f "$AGENT_DIR/skills/softseep/SKILL.md"
-fi
+check_item "部署" "全部技能及 runtime 与源逐文件哈希一致（动态发现）" test_domain_deployment
 
 # 5. MCP 自动化服务层与底层工具
 echo -e "\n${WHITE}[5/10] 🔌 MCP 服务引擎与物理内置工具箱 (Native Tools)${RESET}"
@@ -271,7 +269,7 @@ test_stdio_smoke() {
     py_run "$smoke" --quick >/dev/null 2>&1
 }
 check_item "MCP" "stdio 子进程不继承 stdin (issue #13 回归防护)" test_stdio_smoke
-check_item "工具箱" "Jadx 反编译引擎 (jadx-1.5.6 完整就绪)" test -f "$SAFE_DIR/jadx/lib/jadx-1.5.6-all.jar"
+check_optn "工具箱" "Jadx 反编译引擎 (jadx-1.5.6 完整就绪)" "按需安装 Jadx" test -f "$SAFE_DIR/jadx/lib/jadx-1.5.6-all.jar"
 # 注意：不能把 `command -v x &>/dev/null || test -f ...` 直接当参数传给 check_item ——
 # 末尾的 `&>/dev/null` 会把 check_item 自己的汇报行一并吞掉（该行曾经完全不显示）。
 test_radare2() {
@@ -279,11 +277,11 @@ test_radare2() {
     [ -f "$SAFE_DIR/radare2/bin/radare2.exe" ] && return 0
     return 1
 }
-check_item "工具箱" "Radare2 二进制套件 (跨平台探测系统/内置 r2)" test_radare2
-check_item "工具箱" "Apktool 资源拆解重构环境 (apktool.jar)" test -f "$SAFE_DIR/apktool/apktool.jar"
+check_optn "工具箱" "Radare2 二进制套件 (跨平台探测系统/内置 r2)" "按需安装 Radare2" test_radare2
+check_optn "工具箱" "Apktool 资源拆解重构环境 (apktool.jar)" "按需安装 Apktool" test -f "$SAFE_DIR/apktool/apktool.jar"
 check_item "工具箱" "Frida/LSPosed 动态插桩模板库 (hook-mcp)" test -d "$SAFE_DIR/hook-mcp/templates"
-check_item "依赖" "Web/JS 逆向调试引擎依赖已解压 (js-reverse-mcp/node_modules)" test -d "$SAFE_DIR/js-reverse-mcp/node_modules" -o -f "$SAFE_DIR/js-reverse-mcp/node_modules.zip"
-check_item "依赖" "Playwright 浏览器自动化依赖已解压 (playwright-mcp/node_modules)" test -d "$SAFE_DIR/playwright-mcp/node_modules" -o -f "$SAFE_DIR/playwright-mcp/node_modules.zip"
+check_optn "依赖" "Web/JS 逆向调试引擎依赖已解压 (js-reverse-mcp/node_modules)" "按需安装 JS 调试依赖" test -d "$SAFE_DIR/js-reverse-mcp/node_modules" -o -f "$SAFE_DIR/js-reverse-mcp/node_modules.zip"
+check_optn "依赖" "Playwright 浏览器自动化依赖已解压 (playwright-mcp/node_modules)" "按需安装浏览器依赖" test -d "$SAFE_DIR/playwright-mcp/node_modules" -o -f "$SAFE_DIR/playwright-mcp/node_modules.zip"
 
 # 5b. 外部能力包可用性（不只看文件在不在，而是这个工具现在能不能真跑）
 #     这些程序不在仓库里（体积 / 平台 / 版本耦合），缺失不阻塞部署：

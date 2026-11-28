@@ -1,0 +1,107 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "diagram-generator",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/diagram-generator/SKILL.md",
+      "sha256": "eb8f98302c484da47714c5f3923c31e7d4a306647275c0234a2b67c103580cf8",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/diagram-generator/references/_index.md",
+      "sha256": "7e8a09002e46a09ea73fd2dc167990cc7df0c437668e99f7d1c29a6654518e49",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/diagram-generator/references/diagram-patterns.md",
+      "sha256": "36b86ecd9fd3f95b5ec46465be6d99939902945cd8075b1cb1512897b75f9bb4",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/diagram-generator/references/mermaid-flowchart.md",
+      "sha256": "4eebfc8fad4182064a3327b62459cb13b746f795f32ecfa2915284b509093614",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/diagram-generator/references/mermaid-sequence.md",
+      "sha256": "e6c6ea91b541c625eb5e37205e1ec38615037987d9c601fc7add53045305d9c4",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/diagram-generator/scripts/create_sample_diagrams.py",
+      "sha256": "22f2165f76e7da82e696ac645c563b06e84a8221b53507eadb1deef98faff37e",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/diagram-generator/scripts/render_diagram.py",
+      "sha256": "f3a2eee8b9f0f811ba0ee1026449ea563333fdd006554271cb9c83338c15c730",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/_index.md",
+      "sha256": "10c0626bf619b93aa33a1443b8cb0d28674015b1bdc0149b3f2e917dcbc9d83e",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/diagram-patterns.md",
+      "sha256": "0f8683b21f9f7b1e8af3de7586376ce075c30317a5abe9b1b0f11254c6a2d8b0",
+      "mode": "adapted",
+      "source": "Tool/skill/diagram-generator/references/diagram-patterns.md"
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "4d840c6ed4b063e15354de74a1a764b60b235c660cb49a8432ad820f6bb2add6",
+      "mode": "integration",
+      "source": "Tool/skill/diagram-generator/SKILL.md"
+    },
+    {
+      "path": "references/mermaid-flowchart.md",
+      "sha256": "87c43d1cca7b700014387ba43740be1822de22521408e1d8252f597c5ce2a8a8",
+      "mode": "adapted",
+      "source": "Tool/skill/diagram-generator/references/mermaid-flowchart.md"
+    },
+    {
+      "path": "references/mermaid-sequence.md",
+      "sha256": "7b8d53133f799c30679508d57585b6b2e64a0b6610d979a484909a8b21757a0f",
+      "mode": "adapted",
+      "source": "Tool/skill/diagram-generator/references/mermaid-sequence.md"
+    },
+    {
+      "path": "scripts/create_sample_diagrams.py",
+      "sha256": "22f2165f76e7da82e696ac645c563b06e84a8221b53507eadb1deef98faff37e",
+      "mode": "imported",
+      "source": "Tool/skill/diagram-generator/scripts/create_sample_diagrams.py"
+    },
+    {
+      "path": "scripts/render_diagram.py",
+      "sha256": "d70b0124b09eedd2e9fe8187efaba33fe57c370b05cbe7e5c8cd46352d0ac205",
+      "mode": "adapted",
+      "source": "Tool/skill/diagram-generator/scripts/render_diagram.py"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "2eb43d0c51c9ccd72365dfdea7e1dedce537877ad030876120dac20bd3786e3d",
+      "mode": "adapted",
+      "source": "Tool/skill/diagram-generator/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "1b5bde4f654e9e338f9b6d77e22e345cfe704dad9b763bf74b87f89519f93862",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

@@ -171,17 +171,13 @@ IDA 要本机装了 IDA、Playwright 走 npx 要联网，且多几十个工具�
 | 行为 | 不开 Lab | 开了 Lab |
 | :--- | :--- | :--- |
 | 注入作战纪律（`Tool/prompts/SYSTEM.md`） | ✗ | ✓ 每一轮都在系统提示词里 |
-| 敏感词替换（破解→白盒鉴权脆弱性测试 等 28 条） | ✗ | ✓ |
-| 补合规前缀（命中审计词时） | ✗ | ✓ |
-| 认 `lab：` / `退出实验` 口令 | ✗（总闸关时） | ✓ |
-| MCP 工具 / 技能 | ✓ 一直可用 | ✓ |
+| 保留原始任务与技术参数 | ✓ | ✓ |
+| 敏感词专业化替换与领域任务前缀 | ✗ | ✓，使用仓库共用运行时 |
+| 快捷口令展开 | ✗ | ✓，保留操作与交付要求 |
+| `lab` 进入与退出命令 | 总闸开启时可用 | ✓ |
+| MCP 工具 / 技能 | ✓ | ✓ |
 
-**替换只发生在「发给模型的那一份消息」上**，聊天界面里永远显示你打的原文 ——
-所以肉眼看不到替换是正常的。要自证：
-
-- 小卡片里「最近一次改写」会显示 原 / 改 两行（改写过的才会出现）
-- `GET /seep-workbench/api` 的 `lab.rewrites` 是累计次数、`lab.lastRewrite` 是最近一次
-- 日志：启动时设 `SEEP_LAB_DEBUG=1`，会打出 `[lab] 改写前 / 改写后`
+领域选择、术语转换和任务前缀共用 `Tool/prompts/runtime/`。报告根据实际发现选择分类，不能把全部领域都归为 CWE-602。API 中 `lab.rewrites`、`lab.lastRewrite` 可用于核对处理结果；完整机制见 [领域迁移与使用](Tool/docs/DOMAIN-MIGRATION.md)。
 
 ### Lab 模式开关（点了就进 / 点了就出）
 
@@ -278,7 +274,7 @@ python Tool/mcp/tool_resolver.py --clear jadx          # 恢复自动查找
 
 DSH 自带 skill 机制 —— `dsh-skill-filesystem`（发现）+ `dsh-tool-skill`（模型侧加载），
 只是 `web` profile 里默认 `disabled: true`。工作台会在补丁里显式打开它，
-把两个技能根挂进去，让 DSH 看到与 pi 相同的 10 个技能：
+把两个技能根挂进去，让 DSH 动态发现与 Pi 相同的完整技能清单：
 
 ```yaml
 - id: skill-filesystem
@@ -293,11 +289,11 @@ DSH 自带 skill 机制 —— `dsh-skill-filesystem`（发现）+ `dsh-tool-ski
 
 | 控制方式 | 命令 | 效果 |
 | :--- | :--- | :--- |
-| 默认（开启） | `install.ps1` / `install.sh` | 10 个技能可被发现 |
+| 默认（开启） | `install.ps1` / `install.sh` | 全部目录中的技能可被发现 |
 | 关闭整层 | `install.ps1 -DshSkills none`<br>`install.sh --no-dsh-skills` | 不写 skill 块，省上下文 |
 | 事后改 | `python setup/generate-configs.py --root . --dsh-skills {all,none}` → 重跑 `dsh-merge.py` | 重写补丁块 |
 
-> **代价**：10 个技能的 `name + description` 会进入每个会话的上下文。
+> **代价**：已发现技能的 `name + description` 会进入每个会话的上下文；正文与参考按需读取。领域增加后描述开销也会增加。
 > `customSkillDirs` 是「扫该目录下的直接子目录」，**无法只挑其中几个** ——
 > 要少挂只能关整层，或在仓库外自建一个只含所需技能的根目录。
 

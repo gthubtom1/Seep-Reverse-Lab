@@ -1,0 +1,7 @@
+From: Example <sender@example.org>
+To: Test <test@example.net>
+Subject: Synthetic fixture only
+MIME-Version: 1.0
+Content-Type: text/plain; charset=utf-8
+
+No authentication is asserted by this fixture.

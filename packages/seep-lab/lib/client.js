@@ -34,10 +34,13 @@ window.__ModuleLoader__.load({
       const res = await fetch(deep ? `${API}?verify=1` : API, {
         method: 'GET',
         credentials: 'same-origin',
+        cache: 'no-store',
       });
       if (!res.ok) throw new Error(`接口返回 ${res.status}`);
       return res.json();
     }
+
+    const labIsOn = (lab) => Boolean(lab && (lab.forced || lab.injecting));
 
     // ---------------------------------------------------------------- 样式
     // 全用内联样式 + DSH 的设计变量：不引入样式表，少一处要跟着前端版本维护的东西。
@@ -310,6 +313,29 @@ window.__ModuleLoader__.load({
           }
         };
 
+        const toggleLab = async () => {
+          if (busy) return;
+          setBusy(true);
+          setNotice('');
+          try {
+            const fresh = await fetchStatus(false);
+            if (!fresh.lab) throw new Error('接口未返回 Lab 状态');
+            setStatus(fresh);
+            setStatusError('');
+            const active = !labIsOn(fresh.lab);
+            const response = await fetch(API, {
+              method: 'POST', credentials: 'same-origin',
+              headers: { 'content-type': 'application/json' },
+              body: JSON.stringify({ action: 'lab', active, enabled: labGate }),
+            });
+            const payload = await response.json();
+            if (!response.ok || !payload.ok) throw new Error(payload.error || `接口返回 ${response.status}`);
+            setStatus((previous) => ({ ...previous, lab: payload.lab }));
+          } catch (error) {
+            setNotice(`切换失败：${error.message || String(error)}`);
+          } finally { setBusy(false); }
+        };
+
         if (!snap) {
           return h('span', { style: { fontSize: 13, color: 'var(--dsw-alias-label-tertiary)' } }, 'Seep Lab');
         }
@@ -390,7 +416,7 @@ window.__ModuleLoader__.load({
             'label',
             { style: { display: 'flex', gap: 8, alignItems: 'center', fontSize: 13 } },
             h('input', { type: 'checkbox', checked: skills, onChange: (e) => setSkills(e.target.checked) }),
-            '在 DSH 里列出 10 个技能',
+            '在 DSH 里列出工作台技能（按目录动态发现）',
           ),
           h(
             'label',
@@ -409,18 +435,16 @@ window.__ModuleLoader__.load({
                 border: '0.5px solid var(--dsw-alias-border-l1)',
               },
             },
-            h('span', { style: { fontSize: 13 } }, '当前：',
-              h('b', null, status && status.lab && status.lab.injecting ? '已在 lab 模式' : '不在 lab 模式')),
+            h('span', { style: { fontSize: 13 } }, '实例 Lab：',
+              h('b', null, labIsOn(status && status.lab) ? '已开启' : '未开启')),
             h('span', { style: { ...S.hint, fontSize: 11.5 } },
-              status && status.lab && status.lab.injecting
-                ? '这一轮开始注入作战纪律'
-                : '普通对话，不注入任何作战纪律'),
+              '文字口令只切换当前会话；按钮切换整个 DSH 实例，手动进入后新会话也继承'),
             h('span', { style: { marginLeft: 'auto' } }),
             h('button', {
-              style: status && status.lab && status.lab.injecting ? S.btnSmall : S.btnSmallPrimary,
+              style: labIsOn(status && status.lab) ? S.btnSmall : S.btnSmallPrimary,
               disabled: busy || !(status && status.lab) || !labGate,
-              onClick: () => void toggleLab(!(status && status.lab && status.lab.injecting)),
-            }, status && status.lab && status.lab.injecting ? '退出 lab' : '进入 lab'),
+              onClick: () => void toggleLab(),
+            }, labIsOn(status && status.lab) ? '退出 lab' : '进入 lab'),
           ),
           status && status.repoGit && status.repoGit.ok
             ? h(
@@ -726,7 +750,7 @@ window.__ModuleLoader__.load({
                 wordBreak: 'break-all',
               },
             },
-            'python setup/verify-dsh.py\npython Tool/mcp/tool_resolver.py --verify',
+            'python setup/verify-dsh.py\npython Tool/scripts/domain-doctor.py\npython Tool/mcp/tool_resolver.py --verify',
           ),
         );
 
@@ -746,7 +770,7 @@ window.__ModuleLoader__.load({
      * 那就把那一件事直接做成按钮本身：
      *   灰 = 未进入，点一下进；绿 = 已进入，再点退出。
      *
-     * 只在内存里生效（会话级），不动磁盘、不重启。
+     * 只在内存里生效（DSH 实例手动开关），不动磁盘、不重启。
      */
     function makeLabToggle() {
       return function LabToggle() {
@@ -763,14 +787,17 @@ window.__ModuleLoader__.load({
           return () => { alive = false; };
         }, []);
 
-        const on = Boolean(lab && lab.injecting);
+        const on = labIsOn(lab);
 
         const toggle = async () => {
           if (busy) return;
           setBusy(true);
           setErr('');
-          const next = !on;
           try {
+            const fresh = await fetchStatus(false);
+            if (!fresh.lab) throw new Error('接口未返回 Lab 状态');
+            setLab(fresh.lab);
+            const next = !labIsOn(fresh.lab);
             const res = await fetch(API, {
               method: 'POST',
               headers: { 'content-type': 'application/json' },
@@ -778,8 +805,8 @@ window.__ModuleLoader__.load({
               body: JSON.stringify({ action: 'lab', active: next, enabled: true }),
             });
             const payload = await res.json();
-            if (!payload.ok) {
-              setErr(payload.error || '切换失败');
+            if (!res.ok || !payload.ok) {
+              setErr(payload.error || `接口返回 ${res.status}`);
             } else {
               setLab(payload.lab);
             }
@@ -793,8 +820,8 @@ window.__ModuleLoader__.load({
         const title = err
           ? `切换失败：${err}`
           : on
-            ? 'Lab 模式进行中，点一下退出（只影响当前会话）'
-            : '点一下进入 Lab 模式：注入作战纪律 + 敏感词改写（只影响当前会话）';
+            ? '本 DSH 实例已有 Lab 状态，点一下全部退出；手动进入后新会话也继承，文字口令只影响当前会话'
+            : '点一下为整个 DSH 实例进入 Lab，新会话也继承；文字口令只影响当前会话';
 
         return h(
           'button',

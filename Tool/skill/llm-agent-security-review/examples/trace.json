@@ -1,0 +1,14 @@
+{
+  "tenant": "synthetic-A",
+  "allowed_tools": [
+    "read_fixture"
+  ],
+  "budget": 2,
+  "calls": [
+    {
+      "tenant": "synthetic-A",
+      "tool": "read_fixture",
+      "side_effect": false
+    }
+  ]
+}

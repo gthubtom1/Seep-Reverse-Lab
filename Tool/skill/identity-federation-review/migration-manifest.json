@@ -1,0 +1,85 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "identity-federation",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/identity-federation/SKILL.md",
+      "sha256": "cc595bdea46f77be42515ff133b5128d778ab38fd723403091711607fce5081d",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/identity-federation/references/_index.md",
+      "sha256": "9f06bb8466037b52425c6d1b461c25f0e9167a3146cf28928f273c546b9d1e97",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/identity-federation/references/hackskills-oauth-oidc-misconfiguration.md",
+      "sha256": "0b2754debc32fdc932ae028e783a08b10ad2404c589a5fb2fdc3994b664ca519",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/identity-federation/references/hackskills-saml-sso-assertion-attacks.md",
+      "sha256": "d85a8abed39b45ae51017bf419ec48196872b4b1b54237a4085870b285cf3929",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/identity-federation/references/sso-flow-checklist.md",
+      "sha256": "33c61fe6b7bde7aae5ab60c11b2132d71dd5dcaec060ea0111b3f121a7542b73",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/_index.md",
+      "sha256": "b13468dcd0184b603c9faee708a5f706065d8be667142e3e2696810988ee88ca",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "3681a45571010cf601d6724fd4d1dc5800a4a745eae9c47d6d4fdd96fe78cd14",
+      "mode": "integration",
+      "source": "Tool/skill/identity-federation/SKILL.md"
+    },
+    {
+      "path": "references/hackskills-oauth-oidc-misconfiguration.md",
+      "sha256": "2c5172e46d9000e744f361b905885e90394fa11d021e679e81ea56be8564982c",
+      "mode": "adapted",
+      "source": "Tool/skill/identity-federation/references/hackskills-oauth-oidc-misconfiguration.md"
+    },
+    {
+      "path": "references/hackskills-saml-sso-assertion-attacks.md",
+      "sha256": "63f6c8793ff214abeed671a77f6506945b1dc28ae2e9ea6bce413abd6526ad5f",
+      "mode": "adapted",
+      "source": "Tool/skill/identity-federation/references/hackskills-saml-sso-assertion-attacks.md"
+    },
+    {
+      "path": "references/sso-flow-checklist.md",
+      "sha256": "33c61fe6b7bde7aae5ab60c11b2132d71dd5dcaec060ea0111b3f121a7542b73",
+      "mode": "imported",
+      "source": "Tool/skill/identity-federation/references/sso-flow-checklist.md"
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "86d3877c329f214da44d283c9931f605801cab9f36ff1a03f001494e76d3bbab",
+      "mode": "adapted",
+      "source": "Tool/skill/identity-federation/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "14f8a77818912ef2d8a88dea4128c1d007c762d1d30530f7e8cb8341f0215297",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

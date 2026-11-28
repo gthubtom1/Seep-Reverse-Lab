@@ -1,0 +1,24 @@
+{
+  "status": "PASS",
+  "counts": {
+    "hashed_target_files": 205,
+    "verified_source_records": 136,
+    "files": 229,
+    "json_parsed": 28,
+    "markdown": 186,
+    "relative_links": 652,
+    "python_ast": 12,
+    "absent_legacy_indices": 1,
+    "domains": 24
+  },
+  "file_modes": {
+    "new": 71,
+    "imported": 43,
+    "integration": 24,
+    "adapted": 67
+  },
+  "issues": [],
+  "scope": "Only the 24 assigned domain directories were written by this migration; concurrent main-agent work outside them is not part of this report.",
+  "limits": "Local links and immutable git/target SHA verified; external URLs, licenses beyond local evidence and actual MCP/security-tool integrations not exercised.",
+  "self_exclusion": "This integrity result is excluded from manifests to avoid checksum cycles."
+}

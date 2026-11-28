@@ -1,0 +1,91 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "browser-automation",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/browser-automation/SKILL.md",
+      "sha256": "5bf687bc24014f929625cacb9b23ad1b5ebd2332a92ab4516e5817be5e70e0c3",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/browser-automation/references/_index.md",
+      "sha256": "a7de575ebd29ca3a522c1d6782b0a79b14f32f9123f4d1cf3527a6a9b0c0e57b",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/browser-automation/references/distilled-captcha-evidence.md",
+      "sha256": "129e249c6ca1ce45aa72b161c6e2356445082df1c687657f2b996ac48de504df",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/browser-automation/references/distilled-challenge-session-state.md",
+      "sha256": "fd52c6b366603dff79c6f53ed913250edc1dd05c4f4c52b9dbec4a959d6ce1b6",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/browser-automation/references/playwright-cheatsheet.md",
+      "sha256": "b4d94649b4e18b54a9cbc3d89e59fe412ac1acc039e8070a7b47e4f8e1209163",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/_index.md",
+      "sha256": "80f88f5d81aeeeed2e6ba6a8ca954f1588ae3aacf2ddae0d6706315e76fe0148",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/distilled-captcha-evidence.md",
+      "sha256": "34299507aaefe2aa930ee3581bdfde96db14bde235106dd93f59ff87215c4457",
+      "mode": "adapted",
+      "source": "Tool/skill/browser-automation/references/distilled-captcha-evidence.md"
+    },
+    {
+      "path": "references/distilled-challenge-session-state.md",
+      "sha256": "aa9df7e6aa1b9aa9a0960ef11fd6bebd5bf43444958ddeed9ad2246d01a8071b",
+      "mode": "adapted",
+      "source": "Tool/skill/browser-automation/references/distilled-challenge-session-state.md"
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "5cfee7de272f850e756690b4ba9b63036d7a4afe9126f7d4b6dc2881fa4fccac",
+      "mode": "integration",
+      "source": "Tool/skill/browser-automation/SKILL.md"
+    },
+    {
+      "path": "references/playwright-cheatsheet.md",
+      "sha256": "c0fef20a554f3fe88a475f9e412c3e86c324fed77aa98dba9578045eb7716163",
+      "mode": "adapted",
+      "source": "Tool/skill/browser-automation/references/playwright-cheatsheet.md"
+    },
+    {
+      "path": "scripts/fixture_qa.cjs",
+      "sha256": "91b9e22028d987b1c79c09b0625aaea2d4be41eb356ce89bf2bf50926481443e",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "aa6ff1111f0b850d560b461821856d685b5c032abdecf5aadd6eb005d3852e62",
+      "mode": "adapted",
+      "source": "Tool/skill/browser-automation/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "b24cfef7dd679fa1bd2d0de7582ccc67bbf613c7fe48a6dc96dae04e9657b1b2",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}

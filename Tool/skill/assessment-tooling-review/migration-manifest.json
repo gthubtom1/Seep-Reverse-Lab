@@ -1,0 +1,91 @@
+{
+  "source_root": "D:/Project/SEEP-Workbench",
+  "source_commit": "2d84c02d1387d78cbd735d53fa1395757539bd23",
+  "source_skill": "pentest-tools",
+  "license": {
+    "path": "LICENSE",
+    "sha256": "129a6bd71b26d1a0d089c6fd6e1b6a16ba0e3c27b17d0f8a3e97b0eed21b7956",
+    "evidence": "local git blob; GPL Version 3 text; per-file exceptions preserved"
+  },
+  "sources": [
+    {
+      "path": "Tool/skill/pentest-tools/SKILL.md",
+      "sha256": "ff7f3ab8981d63de9ab1f2befe76e878e62c622675bd8e8057f44fc247072c7a",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/pentest-tools/references/_index.md",
+      "sha256": "e6b48adbdb2fbf666a6dde21397e4d3d74968ea6f5cb077a36eb9d48e55d6c10",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/pentest-tools/references/automation-loop-pattern.md",
+      "sha256": "256f99caa7b65efb6246e5286ccc2425e957e4bfd323fb59c4b30b114dc4283e",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/pentest-tools/references/burpsuite-mcp-guide.md",
+      "sha256": "7657929cf5eaa93fa7277de690dd390a3e1b243a61fbd2d55eb4f8299020db30",
+      "role": "consulted_or_adapted"
+    },
+    {
+      "path": "Tool/skill/pentest-tools/references/nuclei-guide-2026.md",
+      "sha256": "479d866711e880dd66460369f010baeee0a8caaceb71d18fcb7f2ebff171c333",
+      "role": "consulted_or_adapted"
+    }
+  ],
+  "files": [
+    {
+      "path": "references/_index.md",
+      "sha256": "40c83bb1fda192fef8ee2b146389fa53196f31f4b6af6fb0ddf1868f41f552d6",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "references/automation-loop-pattern.md",
+      "sha256": "3d21d7f615748fc234eeffa3673952ad45a317825292a5961bf35cd63e35dde5",
+      "mode": "adapted",
+      "source": "Tool/skill/pentest-tools/references/automation-loop-pattern.md"
+    },
+    {
+      "path": "references/burpsuite-mcp-guide.md",
+      "sha256": "69a4f35955e50c33ee7a0626a1a07822e9232d5937d2c3ddd4708e4d88a85d5a",
+      "mode": "adapted",
+      "source": "Tool/skill/pentest-tools/references/burpsuite-mcp-guide.md"
+    },
+    {
+      "path": "references/execution.md",
+      "sha256": "fa8309e9beec0e983f7944a8a12c80599ed078e3d99c72e592eb44886deb7e77",
+      "mode": "integration",
+      "source": "Tool/skill/pentest-tools/SKILL.md"
+    },
+    {
+      "path": "references/nuclei-guide-2026.md",
+      "sha256": "c08019e4b08afe696cef8ffe6db98d89d6004c8dbd54fa3d902ffc0e2d6e7657",
+      "mode": "adapted",
+      "source": "Tool/skill/pentest-tools/references/nuclei-guide-2026.md"
+    },
+    {
+      "path": "references/tool-adapters.md",
+      "sha256": "d2bcc6653dcd4b4678b2d6519b87d1d52bb2e7c4e32fccd38b8192ab30635e8f",
+      "mode": "new",
+      "source": null
+    },
+    {
+      "path": "SKILL.md",
+      "sha256": "cf592f1a991326aa1141741690fd96bb639e2fb56cdfc99f1f00b4fe88c1ce04",
+      "mode": "adapted",
+      "source": "Tool/skill/pentest-tools/SKILL.md"
+    },
+    {
+      "path": "PROVENANCE.md",
+      "sha256": "1f133e7c7bd5aa8db0c16e560f7a67dd1f0b503de17a80401b8ff6589f5e1e76",
+      "mode": "new",
+      "source": null
+    }
+  ],
+  "excluded": [
+    "migration-manifest.json",
+    "evidence/integrity-results.json"
+  ]
+}
