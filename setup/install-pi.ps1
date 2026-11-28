@@ -84,6 +84,8 @@ foreach ($candidate in ($deploymentCandidates | Select-Object -Unique)) {
 if (-not $deploymentPython) { Write-Warn '部署核验需要 Python；未做同步。'; exit 1 }
 & $deploymentPython $deploymentCheck --root $Root --repo-only
 if ($LASTEXITCODE -ne 0) { Write-Warn '源清单不完整或技能重名，停止部署。'; exit 1 }
+& $deploymentPython $deploymentCheck --root $Root --agent-dir $AgentDir --check-install
+if ($LASTEXITCODE -ne 0) { Write-Warn '发现无效配置或本地修改，保留原位置并停止同步。'; exit 1 }
 
 # ---------------------------------------------------------------- 1. 目录与备份
 foreach ($d in @($AgentDir, $SkillsDir, $ExtDir)) {
@@ -92,7 +94,7 @@ foreach ($d in @($AgentDir, $SkillsDir, $ExtDir)) {
 
 $backup = Join-Path $AgentDir ("backup-" + (Get-Date -Format 'yyyyMMdd-HHmmss'))
 $needBackup = @('SYSTEM.md', 'AGENTS.md', 'seep-system.md', 'mcp.json', 'settings.json')
-# 新领域仍走原来的先删后拷；覆盖前保留同名技能与扩展，避免丢失用户的本地补充。
+# 已通过归属核验；覆盖前仍备份，保留旧的 Seep 版本。
 foreach ($skill in (Get-ChildItem (Join-Path $ToolDir 'skill') -Directory)) {
     if ($skill.Name -eq 'safe-skills') {
         foreach ($sub in (Get-ChildItem $skill.FullName -Directory)) { $needBackup += "skills/$($sub.Name)" }
@@ -121,6 +123,10 @@ if ($hasOld) {
     }
     Write-Ok "已安全备份原有配置 ($n 个文件) -> $backup"
 }
+
+# 备份期间若有本地改动，仍在覆盖前停止。
+& $deploymentPython $deploymentCheck --root $Root --agent-dir $AgentDir --check-install
+if ($LASTEXITCODE -ne 0) { Write-Warn '目标内容发生变化，保留原位置并停止同步。'; exit 1 }
 
 # ---------------------------------------------------------------- 2. Skill 同步
 $srcSkills = Join-Path $ToolDir 'skill'
@@ -181,15 +187,15 @@ $existingConfig = [PSCustomObject]@{ mcpServers = [PSCustomObject]@{} }
 
 if (Test-Path $dstMcp) {
     try {
-        $rawMcp = [System.IO.File]::ReadAllText($dstMcp, [System.Text.Encoding]::UTF8)
+        $rawMcp = [System.IO.File]::ReadAllText($dstMcp, (New-Object System.Text.UTF8Encoding($false, $true)))
         # 注意：不能用 $rawMcp.StartsWith([char]0xFEFF)。
         # .NET 默认 StartsWith 使用文化敏感比较，而 U+FEFF（BOM）是可忽略字符，
         # 等价于空字符串，会导致任何字符串都“以 BOM 开头”，从而误删首字符并破坏 JSON。
         if ($rawMcp.Length -gt 0 -and [int]$rawMcp[0] -eq 0xFEFF) { $rawMcp = $rawMcp.Substring(1) }
         $existingConfig = $rawMcp | ConvertFrom-Json
     } catch {
-        Write-Warn "现有 mcp.json 语法异常，正在安全初始化..."
-        $existingConfig = [PSCustomObject]@{ mcpServers = [PSCustomObject]@{} }
+        Write-Warn '现有 mcp.json 无法读取或解析，保留原文件并停止同步。'
+        exit 1
     }
 }
 
@@ -266,11 +272,14 @@ $packages = @(
 $settings = [PSCustomObject]@{}
 if (Test-Path $dstSettings) {
     try {
-        $rawSet = [System.IO.File]::ReadAllText($dstSettings, [System.Text.Encoding]::UTF8)
+        $rawSet = [System.IO.File]::ReadAllText($dstSettings, (New-Object System.Text.UTF8Encoding($false, $true)))
         # 同上：必须用序数/字符比较，避免文化敏感比较误判 BOM
         if ($rawSet.Length -gt 0 -and [int]$rawSet[0] -eq 0xFEFF) { $rawSet = $rawSet.Substring(1) }
         $settings = $rawSet | ConvertFrom-Json
-    } catch { $settings = [PSCustomObject]@{} }
+    } catch {
+        Write-Warn '现有 settings.json 无法读取或解析，保留原文件并停止同步。'
+        exit 1
+    }
 }
 
 $currentPackages = @()

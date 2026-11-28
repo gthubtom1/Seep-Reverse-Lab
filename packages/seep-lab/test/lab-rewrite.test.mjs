@@ -66,9 +66,10 @@ function nativeDriver() {
   const history = [];
   let turn = 0;
   return { ...h, history,
-    async propose(input, { next, afterAssembly, signal = new AbortController().signal } = {}) {
+    async propose(input, { next, beforeAssembly, afterAssembly, signal = new AbortController().signal } = {}) {
       const messages = deepFreeze(structuredClone(input));
       for (const message of messages) h.handlers.get('agent/inbox/claimed')({ agent: h.agent, message, turn: turn + 1 });
+      beforeAssembly?.();
       const sectionText = h.sections.get('seep:lab-discipline').text();
       try {
         afterAssembly?.(sectionText);
@@ -112,6 +113,127 @@ test('official construction fixture: first enter and first exit use the right pr
   assert.equal(last.request.sectionText, '', 'first exit request already omits discipline');
   assert.equal(h.gate.snapshot().activeSessions, 0);
   assert.equal(enter.content[0].text, 'lab: hook Kubernetes', 'frozen input is untouched');
+});
+
+test('native assembled Lab step is rejected after master-off; later disabled input still enters', async () => {
+  const h = nativeDriver();
+  const enter = nativeUser('lab: hook Kubernetes');
+  let switched;
+  const stale = await h.propose([enter], { afterAssembly: (sectionText) => {
+    assert.equal(sectionText, 'discipline');
+    switched = h.gate.setEnabled(false);
+  } });
+  assert.equal(stale.sectionText, 'discipline');
+  assert.equal(stale.decision.kind, 'reject');
+  assert.equal(stale.request, null);
+  assert.equal(h.history.length, 0);
+  assert.deepEqual(h.gate.snapshot(), switched, 'the old claim cannot undo master-off');
+  assert.deepEqual(h.gate.state.get(h.agent), { active: false, since: 0, domains: [], contextDomains: [] });
+
+  const ordinary = nativeUser('hook Kubernetes');
+  const fresh = await h.propose([ordinary]);
+  assert.equal(fresh.decision.kind, 'enter');
+  assert.equal(fresh.request.sectionText, '');
+  assert.deepEqual(fresh.decision.messages, [ordinary]);
+  assert.deepEqual(h.gate.snapshot(), switched);
+
+  const disabledCommand = await h.propose([enter]);
+  assert.equal(disabledCommand.decision.kind, 'enter');
+  assert.equal(disabledCommand.request.sectionText, '');
+  assert.deepEqual(disabledCommand.decision.messages, [enter]);
+  assert.deepEqual(h.gate.snapshot(), switched);
+
+  h.gate.setEnabled(true);
+  assert.equal((await h.propose([enter])).request.sectionText, 'discipline', 'rejection did not consume the command');
+});
+
+for (const timing of ['afterAssembly', 'next']) {
+  test(`native empty continuation rejects master-off during ${timing} and admits later disabled input`, async () => {
+    const h = nativeDriver();
+    await h.propose([nativeUser('lab: hook Kubernetes')]);
+    const history = [...h.history];
+    let switched;
+    const switchOff = () => { switched = h.gate.setEnabled(false); };
+    const stale = await h.propose([], timing === 'afterAssembly'
+      ? { afterAssembly: switchOff }
+      : { next: async (messages) => { switchOff(); return { kind: 'enter', messages }; } });
+    assert.equal(stale.sectionText, 'discipline');
+    assert.equal(stale.decision.kind, 'reject');
+    assert.equal(stale.request, null);
+    assert.deepEqual(h.history, history);
+    assert.deepEqual(h.gate.snapshot(), switched);
+    assert.deepEqual(h.gate.state.get(h.agent), { active: false, since: 0, domains: [], contextDomains: [] });
+
+    for (const text of ['hook Kubernetes', 'lab: hook Kubernetes']) {
+      const message = nativeUser(text);
+      const fresh = await h.propose([message]);
+      assert.equal(fresh.decision.kind, 'enter');
+      assert.equal(fresh.request.sectionText, '');
+      assert.deepEqual(fresh.decision.messages, [message]);
+      assert.deepEqual(h.gate.snapshot(), switched);
+    }
+    assert.equal((await h.propose([])).request.sectionText, '');
+  });
+}
+
+test('native empty continuations cannot undo manual off or off/on switches', async () => {
+  for (const timing of ['afterAssembly', 'next']) {
+    for (const action of ['active-off', 'active-reopen', 'master-reopen']) {
+      const h = nativeDriver();
+      await h.propose([nativeUser('lab: hook Kubernetes')]);
+      const history = [...h.history];
+      let switched;
+      const switchMode = () => {
+        if (action === 'master-reopen') {
+          h.gate.setEnabled(false);
+          h.gate.setEnabled(true);
+        } else {
+          h.gate.setActive(false);
+          if (action === 'active-reopen') h.gate.setActive(true);
+        }
+        switched = h.gate.snapshot();
+      };
+      const stale = await h.propose([], timing === 'afterAssembly'
+        ? { afterAssembly: switchMode }
+        : { next: async (messages) => { switchMode(); return { kind: 'enter', messages }; } });
+      const label = `${timing}: ${action}`;
+      assert.equal(stale.sectionText, 'discipline', label);
+      assert.equal(stale.decision.kind, 'reject', label);
+      assert.equal(stale.request, null, label);
+      assert.deepEqual(h.history, history, label);
+      assert.deepEqual(h.gate.snapshot(), switched, label);
+      assert.equal((await h.propose([])).request.sectionText, action === 'active-reopen' ? 'discipline' : '', label);
+    }
+  }
+});
+
+test('native claims cannot survive manual revisions before assembly or pre-step', async () => {
+  for (const timing of ['beforeAssembly', 'afterAssembly']) {
+    for (const action of ['master-off', 'master-reopen', 'active-off', 'active-reopen']) {
+      const h = nativeDriver();
+      const enter = nativeUser('lab: hook Kubernetes');
+      let switched;
+      const stale = await h.propose([enter], { [timing]: () => {
+        if (action.startsWith('master-')) {
+          h.gate.setEnabled(false);
+          if (action === 'master-reopen') h.gate.setEnabled(true);
+        } else {
+          h.gate.setActive(false);
+          if (action === 'active-reopen') h.gate.setActive(true);
+        }
+        switched = h.gate.snapshot();
+      } });
+      const label = `${timing}: ${action}`;
+      assert.equal(stale.sectionText, timing === 'afterAssembly' || action === 'active-reopen' ? 'discipline' : '', label);
+      assert.equal(stale.decision.kind, 'reject', label);
+      assert.equal(stale.request, null, label);
+      assert.equal(h.history.length, 0, label);
+      assert.deepEqual(h.gate.snapshot(), switched, label);
+      const fresh = await h.propose([nativeUser('hook Kubernetes')]);
+      assert.equal(fresh.decision.kind, 'enter', label);
+      assert.equal(fresh.request.sectionText, action === 'active-reopen' ? 'discipline' : '', label);
+    }
+  }
 });
 
 test('official native ids survive raw/normalized deep-clone replay; new same-text ids still switch', async () => {

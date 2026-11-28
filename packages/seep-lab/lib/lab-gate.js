@@ -63,6 +63,7 @@ export function installLabGate(ctx, { discipline = '', enabled = true, repoRoot 
   const fibers = new Map();
   const previews = new Map();
   const claims = new Map();
+  const assemblies = new Map();
   // 官方契约审阅：deepseek-ai/deepseek-harness
   // commit 4b399c39a6d1479cd84ca591b4d7c88e24d38a96（测试记录 API 路径）。
   // llm/src/message.ts: 原生 UserMessage 必带稳定 id；source.kind 只是来源。
@@ -91,7 +92,11 @@ export function installLabGate(ctx, { discipline = '', enabled = true, repoRoot 
       scope.systemPrompt.section({
         name: 'seep:lab-discipline',
         order: DISCIPLINE_SECTION_ORDER,
-        text: () => (isActive(agent) ? discipline : ''),
+        text: () => {
+          const active = isActive(agent);
+          assemblies.set(agent, { active, revision: manualRevision });
+          return active ? discipline : '';
+        },
       });
     });
     fibers.set(agent, fiber);
@@ -146,34 +151,40 @@ export function installLabGate(ctx, { discipline = '', enabled = true, repoRoot 
     if (status === 'idle') {
       claims.delete(agent);
       previews.delete(agent);
+      assemblies.delete(agent);
     }
   });
 
   // 候选状态供组装和下游读取纪律；只有接受后的实际消息才能提交状态和历史。
-  ctx.on('agent/pre-step', async ({ agent, messages, signal }, next) => {
+  ctx.on('agent/pre-step', async ({ agent, messages, signal, turn }, next) => {
     const batch = claims.get(agent);
     claims.delete(agent);
+    // 原生 pre-step 的 turn 标识实际步骤；脱离步骤的 text() 状态查询不代表组装。
+    const assembled = turn !== undefined || batch ? assemblies.get(agent) : undefined;
+    assemblies.delete(agent);
     const current = state.get(agent);
-    if (!current || !masterEnabled) return next();
+    if (!current || (!masterEnabled && !batch && !assembled)) return next();
     const history = histories.get(agent);
-    const revision = batch?.revision ?? manualRevision;
-    const assembledActive = (previews.get(agent) ?? current).active;
+    const revision = batch?.revision ?? assembled?.revision ?? manualRevision;
+    const assembledActive = assembled?.active ?? (previews.get(agent) ?? current).active;
     const initial = { active: current.active, domains: current.domains, contextDomains: current.contextDomains };
-    const normalized = normalize(messages, initial, history);
-    if (revision === manualRevision) previews.set(agent, normalized);
+    const normalized = masterEnabled ? normalize(messages, initial, history) : null;
+    if (normalized && revision === manualRevision) previews.set(agent, normalized);
     let decision;
     try {
       decision = await next();
     } finally {
       previews.delete(agent);
+      assemblies.delete(agent);
     }
     if (!decision || decision.kind === 'reject') return decision;
     if (signal?.aborted) return { kind: 'reject' };
-    if (revision !== manualRevision || state.get(agent) !== current) return batch ? { kind: 'reject' } : decision;
+    if (revision !== manualRevision || state.get(agent) !== current) return batch || assembled ? { kind: 'reject' } : decision;
+    if (!normalized) return decision;
     const outgoing = decision.messages ?? messages;
     const actual = outgoing === messages ? normalized : normalize(outgoing, initial, history);
     // section 已被宿主固定：不能让下游改变口令后发送与纪律相反的请求。
-    if (batch && actual.active !== assembledActive) return { kind: 'reject' };
+    if ((batch || assembled) && actual.active !== assembledActive) return { kind: 'reject' };
     if (actual.active !== current.active) current.since = actual.active ? Date.now() : 0;
     // 新的退出口令也要撤销新会话继承，即使本会话此前已经退出。
     if (!actual.active && classify([...actual.accepted.values()].map((record) => record.original)) === 'exit') forced = false;
@@ -200,6 +211,7 @@ export function installLabGate(ctx, { discipline = '', enabled = true, repoRoot 
     state.delete(agent);
     previews.delete(agent);
     claims.delete(agent);
+    assemblies.delete(agent);
     histories.delete(agent);
     const fiber = fibers.get(agent);
     fibers.delete(agent);

@@ -322,6 +322,68 @@ class DeploymentTests(unittest.TestCase):
                 self.assertNotIn("完备就绪", result.stdout)
         self.assertFalse((self.root / deployment.MANIFEST).exists())
 
+    def test_install_preflight_is_readonly_and_allows_clean_content_without_receipt(self):
+        put(self.agent / "skills/personal-only/note.txt", "personal data")
+        before = {p.relative_to(self.agent): (p.read_bytes(), p.stat().st_mtime_ns)
+                  for p in self.agent.rglob("*") if p.is_file()}
+        code, result = self.cli("--check-install")
+        self.assertEqual(code, 0, result)
+        self.assertEqual(result["mode"], "install preflight")
+        self.assertEqual(before, {p.relative_to(self.agent): (p.read_bytes(), p.stat().st_mtime_ns)
+                                  for p in self.agent.rglob("*") if p.is_file()})
+        fresh = self.agent.parent / "new agent"
+        self.assertEqual(deployment.check_install(self.root, fresh), [])
+        self.assertFalse(fresh.exists())
+
+    def test_install_preflight_receipts_allow_unchanged_previous_versions(self):
+        deployment.sync_runtime(self.root, self.agent)
+        self.assertEqual(deployment.record_install(self.root, self.agent)[1], [])
+        for rel in ("Tool/skill/new-domain/SKILL.md", "Tool/prompts/AGENTS.md",
+                    "Tool/prompts/extensions/security-audit-interceptor.ts",
+                    "Tool/prompts/runtime/task-normalizer.cjs"):
+            source = self.root / rel
+            source.write_bytes(source.read_bytes() + b"\nupdated upstream content\n")
+        old_entry = (self.agent / "skills/new-domain/SKILL.md").read_bytes()
+        code, result = self.cli("--check-install")
+        self.assertEqual(code, 0, result)
+        self.assertEqual((self.agent / "skills/new-domain/SKILL.md").read_bytes(), old_entry)
+
+    def test_install_preflight_collects_local_changes_without_writing(self):
+        deployment.sync_runtime(self.root, self.agent)
+        self.assertEqual(deployment.record_install(self.root, self.agent)[1], [])
+        put(self.agent / "skills/new-domain/private-note.md", "personal addition")
+        for rel in ("AGENTS.md", "extensions/security-audit-interceptor.ts", "runtime/task-normalizer.cjs"):
+            target = self.agent / rel
+            target.write_bytes(target.read_bytes() + b"\npersonal change\n")
+        put(self.root / "Tool/prompts/extensions/load-system-prompt.ts", "canonical loader")
+        put(self.agent / "extensions/load-system-prompt.ts", "personal loader")
+        before = {p.relative_to(self.agent): (p.read_bytes(), p.stat().st_mtime_ns)
+                  for p in self.agent.rglob("*") if p.is_file()}
+        code, result = self.cli("--check-install")
+        self.assertEqual(code, 1, result)
+        for rel in ("skills/new-domain", "AGENTS.md", "extensions/security-audit-interceptor.ts",
+                    "extensions/load-system-prompt.ts", "runtime/task-normalizer.cjs"):
+            self.assertTrue(any(error.startswith(rel + ":") for error in result["errors"]), result)
+        self.assertEqual(before, {p.relative_to(self.agent): (p.read_bytes(), p.stat().st_mtime_ns)
+                                  for p in self.agent.rglob("*") if p.is_file()})
+
+    def test_install_preflight_rejects_invalid_configuration_without_writing(self):
+        for rel, contents in (("mcp.json", b'{"mcpServers":'), ("settings.json", b'{"packages":'),
+                              ("mcp.json", b'[]'), ("settings.json", b'null'),
+                              ("mcp.json", b'{"mcpServers":[]}'), ("settings.json", b'{"packages":{}}'),
+                              ("mcp.json", b'{"mcpServers":{},"x":"\xff"}')):
+            with self.subTest(path=rel, contents=contents):
+                target = self.agent / rel
+                target.write_bytes(contents)
+                before = {p.relative_to(self.agent): (p.read_bytes(), p.stat().st_mtime_ns)
+                          for p in self.agent.rglob("*") if p.is_file()}
+                code, result = self.cli("--check-install")
+                self.assertEqual(code, 1, result)
+                self.assertTrue(any(error.startswith(rel + ":") for error in result["errors"]), result)
+                self.assertEqual(before, {p.relative_to(self.agent): (p.read_bytes(), p.stat().st_mtime_ns)
+                                          for p in self.agent.rglob("*") if p.is_file()})
+                target.unlink()
+
     def test_dsh_registration_remains_dynamic_and_runtime_is_required(self):
         spec = importlib.util.spec_from_file_location("verify_dsh_fixture", HERE / "verify-dsh.py")
         dsh = importlib.util.module_from_spec(spec)

@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Run the real installers in synthetic, offline repositories and agent profiles."""
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -51,28 +52,47 @@ class InstallerPreservationTests(unittest.TestCase):
             (self.root / 'Tool/mcp/Tool/safe' / module / 'node_modules').mkdir(parents=True)
         put(self.agent / 'skills/source-code-audit/SKILL.md',
             '---\nname: source-code-audit\ndescription: previous local copy\n---\nold entry\n')
-        put(self.agent / 'skills/source-code-audit/private-note.md', 'retain my local additions\n')
+        put(self.agent / 'skills/source-code-audit/old-managed-reference.md', 'previous managed reference\n')
         put(self.agent / 'skills/personal-only/SKILL.md',
             '---\nname: personal-only\ndescription: user skill\n---\nuntouched\n')
         put(self.agent / 'extensions/security-audit-interceptor.ts', '// previous extension\n')
-        put(self.agent / 'AGENTS.md', 'previous user instructions\n')
+        put(self.agent / 'AGENTS.md', 'previous managed instructions\n')
         put(self.agent / 'seep-system.md', 'previous lab discipline\n')
         put(self.agent / 'SYSTEM.md', 'personal global instructions\n')
         put(self.agent / 'tools.json', '{"tools":{"personal":{"path":"synthetic"}}}\n')
+        put(self.agent / 'runtime/task-normalizer.cjs', '// previous managed runtime\n')
         put(self.agent / 'runtime/personal-note.txt', 'personal runtime data\n')
+        # Only the old Seep files belong in receipts; personal additions stay unowned.
+        digest = lambda rel: hashlib.sha256((self.agent / rel).read_bytes()).hexdigest()
+        put(self.agent / '.seep-install-manifest.json', json.dumps({
+            'schema': 1,
+            'skills': {'source-code-audit': {
+                rel: digest('skills/source-code-audit/' + rel)
+                for rel in ('SKILL.md', 'old-managed-reference.md')}},
+            'entry_files': {rel: digest(rel) for rel in (
+                'extensions/security-audit-interceptor.ts', 'seep-system.md', 'AGENTS.md')},
+        }))
+        put(self.agent / '.seep-runtime-manifest.json', json.dumps({
+            'schema': 1, 'files': {'task-normalizer.cjs': digest('runtime/task-normalizer.cjs')},
+        }))
         put(self.agent / 'mcp.json', json.dumps({'mcpServers': {'personal': {'command': 'echo', 'args': ['retained']}}}))
         put(self.agent / 'settings.json', json.dumps({'packages': ['npm:personal-package']}))
         self.env = dict(os.environ, SEEP_AGENT_DIR=str(self.agent), PI_CODING_AGENT_DIR=str(self.agent),
                         SEEP_PYTHON=sys.executable, DSH_HOME=str(self.base / 'absent dsh'))
 
-    def install(self, platform, fail_backup=False):
+    def profile_snapshot(self):
+        return {p.relative_to(self.agent).as_posix(): (p.read_bytes(), p.stat().st_mtime_ns)
+                for p in self.agent.rglob('*') if p.is_file()}
+
+    def install(self, platform, fail_backup=False, rejected_paths=()):
+        before = self.profile_snapshot() if fail_backup or rejected_paths else None
         if platform == 'powershell':
             if fail_backup:
                 entry = str(self.root / 'setup/install-pi.ps1').replace("'", "''")
                 script = """function Copy-Item {
   [CmdletBinding()] param([Parameter(Position=0)]$Path, [Parameter(Position=1)]$Destination,
     $LiteralPath, [switch]$Recurse, [switch]$Force)
-  if ($Destination -like '*backup-*') { throw 'synthetic backup failure' }
+  if ($Destination -like '*backup-*') { Write-Host 'synthetic backup failure'; throw 'synthetic backup failure' }
   Microsoft.PowerShell.Management\\Copy-Item @PSBoundParameters
 }
 & '""" + entry + "' -SkipPackages"
@@ -87,19 +107,28 @@ class InstallerPreservationTests(unittest.TestCase):
             self.env['DSH_HOME'] = shell_path(self.base / 'absent dsh')
             if fail_backup:
                 injection = self.base / 'fail-backup.sh'
-                put(injection, 'cp() { case "$*" in *backup-install-*) return 75;; esac; command cp "$@"; }\n')
+                put(injection, 'cp() { case "$*" in *backup-install-*) echo "synthetic backup failure" >&2; return 75;; esac; command cp "$@"; }\n')
                 self.env['BASH_ENV'] = shell_path(injection)
             command = [BASH, shell_path(self.root / 'setup/install.sh'), '--skip-python',
                        '--skip-capabilities', '--skip-dsh', '--non-interactive']
         result = subprocess.run(command, env=self.env, capture_output=True, encoding='utf-8',
                                 errors='replace', timeout=45)
+        if rejected_paths:
+            self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
+            output = (result.stdout + result.stderr).replace('\\', '/')
+            for relative in rejected_paths:
+                self.assertIn(relative + ':', output)
+            self.assertEqual(self.profile_snapshot(), before,
+                             'rejected installation changed profile files, bytes or mtimes')
+            return
         if fail_backup:
             self.assertNotEqual(result.returncode, 0, result.stdout + result.stderr)
-            self.assertIn('old entry', (self.agent / 'skills/source-code-audit/SKILL.md').read_text(encoding='utf-8'))
-            self.assertEqual((self.agent / 'skills/source-code-audit/private-note.md').read_text(encoding='utf-8'),
-                             'retain my local additions\n')
-            self.assertEqual((self.agent / 'AGENTS.md').read_text(encoding='utf-8'), 'previous user instructions\n')
-            self.assertFalse((self.agent / '.seep-install-manifest.json').exists())
+            self.assertIn('synthetic backup failure', result.stdout + result.stderr)
+            after = self.profile_snapshot()
+            # Backups and the Bash MCP merge may precede the injected copy failure.
+            for relative, value in before.items():
+                if relative != 'mcp.json':
+                    self.assertEqual(after.get(relative), value, relative)
             return
         self.assertEqual(result.returncode, 0, result.stdout + '\n' + result.stderr)
         verify = subprocess.run([sys.executable, str(self.root / 'setup/verify-domain-deployment.py'),
@@ -119,13 +148,15 @@ class InstallerPreservationTests(unittest.TestCase):
 
     def assert_preserved(self, legacy=False):
         for relative, old in [
-            ('skills/source-code-audit/private-note.md', 'retain my local additions\n'),
+            ('skills/source-code-audit/old-managed-reference.md', 'previous managed reference\n'),
             ('extensions/security-audit-interceptor.ts', '// previous extension\n'),
-            ('AGENTS.md', 'previous user instructions\n'),
+            ('AGENTS.md', 'previous managed instructions\n'),
             ('seep-system.md', 'previous lab discipline\n'),
+            ('runtime/task-normalizer.cjs', '// previous managed runtime\n'),
         ]:
             saved = list(self.agent.glob('backup-*/' + relative))
             self.assertTrue(any(p.read_text(encoding='utf-8') == old for p in saved), relative)
+        self.assertFalse((self.agent / 'skills/source-code-audit/old-managed-reference.md').exists())
         self.assertEqual((self.agent / 'skills/personal-only/SKILL.md').read_text(encoding='utf-8').splitlines()[-1], 'untouched')
         self.assertEqual((self.agent / 'runtime/personal-note.txt').read_text(encoding='utf-8'), 'personal runtime data\n')
         self.assertEqual((self.agent / 'tools.json').read_text(encoding='utf-8'), '{"tools":{"personal":{"path":"synthetic"}}}\n')
@@ -137,6 +168,54 @@ class InstallerPreservationTests(unittest.TestCase):
             self.assertTrue(list(self.agent.glob('backup-*/SYSTEM.md')))
         else:
             self.assertEqual((self.agent / 'SYSTEM.md').read_text(encoding='utf-8'), 'personal global instructions\n')
+
+    def assert_local_conflicts_rejected(self, platform):
+        conflicts = {
+            'skills/source-code-audit/private-note.md': 'retain my local additions\n',
+            'skills/source-code-audit/SKILL.md': 'locally edited skill entry\n',
+            'AGENTS.md': 'personal agent instructions\n',
+            'seep-system.md': 'personal discipline additions\n',
+            'extensions/security-audit-interceptor.ts': '// locally edited extension\n',
+            'runtime/task-normalizer.cjs': '// locally edited runtime\n',
+            # This extension has no ownership receipt and differs from source.
+            'extensions/load-system-prompt.ts': '// personal same-name extension\n',
+        }
+        for relative, text in conflicts.items():
+            put(self.agent / relative, text)
+        self.install(platform, rejected_paths=(
+            'skills/source-code-audit', 'AGENTS.md', 'seep-system.md',
+            'extensions/security-audit-interceptor.ts', 'runtime/task-normalizer.cjs',
+            'extensions/load-system-prompt.ts'))
+
+    def assert_invalid_configs_rejected(self, platform):
+        for relative, field, wrong_type in (
+                ('mcp.json', 'mcpServers', []), ('settings.json', 'packages', {})):
+            path = self.agent / relative
+            original = path.read_bytes()
+            for label, text in (
+                    ('bad-json', '{"unfinished":'),
+                    ('root-shape', '[]'),
+                    ('field-shape', json.dumps({field: wrong_type}))):
+                with self.subTest(platform=platform, config=relative, invalid=label):
+                    put(path, text)
+                    self.install(platform, rejected_paths=(relative,))
+            path.write_bytes(original)
+
+    @unittest.skipUnless(POWERSHELL, 'PowerShell not available')
+    def test_powershell_rejects_local_conflicts_in_place(self):
+        self.assert_local_conflicts_rejected('powershell')
+
+    @unittest.skipUnless(BASH, 'Bash not available')
+    def test_bash_rejects_local_conflicts_in_place(self):
+        self.assert_local_conflicts_rejected('bash')
+
+    @unittest.skipUnless(POWERSHELL, 'PowerShell not available')
+    def test_powershell_rejects_invalid_configs_in_place(self):
+        self.assert_invalid_configs_rejected('powershell')
+
+    @unittest.skipUnless(BASH, 'Bash not available')
+    def test_bash_rejects_invalid_configs_in_place(self):
+        self.assert_invalid_configs_rejected('bash')
 
     @unittest.skipUnless(POWERSHELL, 'PowerShell not available')
     def test_powershell_retains_user_additions_even_with_old_seep_markers(self):

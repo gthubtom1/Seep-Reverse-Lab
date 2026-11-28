@@ -138,6 +138,10 @@ if [ "$SKIP_PI" = 0 ]; then
         err "源部署清单不完整，停止 Pi 安装"
         exit 1
     fi
+    if ! "$PY_BIN" "$SCRIPT_DIR/verify-domain-deployment.py" --root "$ROOT" --agent-dir "$AGENT_DIR" --check-install; then
+        err "发现无效配置或本地修改，保留原位置并停止同步"
+        exit 1
+    fi
 fi
 
 # ---------------------------------------------------------------- 2. 解压
@@ -188,7 +192,7 @@ if [ "$SKIP_PI" = 0 ]; then
         else
             warn "mcp.json 合并失败："
             echo "$MERGE_JSON" | sed 's/^/        /'
-            FAILED+=("mcp-merge")
+            exit 1
         fi
     else
         warn "缺少 setup/mcp-merge.py，无法安全合并；跳过（未覆盖你现有的 mcp.json）"
@@ -203,7 +207,7 @@ if [ "$SKIP_PI" = 0 ]; then
     step "5/7  同步技能 / 提示词 / 扩展"
     mkdir -p "$AGENT_DIR/skills" "$AGENT_DIR/extensions"
 
-    # 保留原来的先删后拷，但所有将覆盖的技能/入口必须先成功备份。
+    # 已通过归属核验；覆盖前仍备份，保留旧的 Seep 版本。
     for s in "$TOOL_DIR/skill/"*; do
         [ -d "$s" ] || continue
         sname="$(basename "$s")"
@@ -224,6 +228,12 @@ if [ "$SKIP_PI" = 0 ]; then
         [ -f "$f" ] || continue
         backup_pi_item "extensions/$(basename "$f")" || { err "扩展备份失败，停止同步"; exit 1; }
     done
+
+    # 备份期间若有本地改动，仍在覆盖前停止。
+    if ! "$PY_BIN" "$SCRIPT_DIR/verify-domain-deployment.py" --root "$ROOT" --agent-dir "$AGENT_DIR" --check-install; then
+        err "目标内容发生变化，保留原位置并停止同步"
+        exit 1
+    fi
 
     for s in "$TOOL_DIR/skill/"*; do
         [ -d "$s" ] || continue

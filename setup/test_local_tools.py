@@ -358,6 +358,112 @@ class LocalToolsTests(unittest.TestCase):
         self.assertEqual((entry['control'], entry['controlStatus']), ('unknown', 'declared'))
         self.assertEqual(Path(entry['root']), old.parent)
 
+    def test_deep_unknown_fields_survive_list_and_management(self):
+        tool = self.file('deep/entry.py')
+        deep = {'leaf': [None, True, False, 23, 1.25, '合成 \\" { [ ] }', [], {}]}
+        for _ in range(16):
+            deep = {'future': [deep]}
+        self.store({'entry': {'path': str(tool), 'future': deep}})
+        table = json.loads(self.inventory.read_text(encoding='utf-8'))
+        table['custom'] = deep
+        self.inventory.write_text(json.dumps(table, ensure_ascii=False), encoding='utf-8')
+        before = self.snapshot()
+        listed = self.report('-List', wrapper=True)
+        self.assertEqual(listed['custom'], deep)
+        self.assertEqual(listed['tools']['entry']['future'], deep)
+        self.assertEqual(self.snapshot(), before)
+        for args in (('-Add', 'entry', '-Path', tool), ('-Prune',), ('-ScanRoot', tool.parent)):
+            with self.subTest(args=args):
+                result = self.report(*args)
+                saved = json.loads(self.inventory.read_text(encoding='utf-8'))
+                self.assertEqual(saved, result)
+                self.assertEqual(saved['custom'], deep)
+                self.assertEqual(saved['tools']['entry']['future'], deep)
+
+    def test_json_depth_boundary_preserves_structure(self):
+        tool = self.file('boundary/entry.py')
+        # Root object + 99 containers in custom = 100 supported levels.
+        deep = 'leaf with escaped quote \\" and brackets { [ ] }'
+        for index in range(99):
+            deep = {'next': deep} if index % 2 else [deep]
+        self.store({'entry': {'path': str(tool)}})
+        table = json.loads(self.inventory.read_text(encoding='utf-8'))
+        table['custom'] = deep
+        self.inventory.write_text(json.dumps(table), encoding='utf-8')
+        before = self.snapshot()
+        self.assertEqual(self.report('-List')['custom'], deep)
+        self.assertEqual(self.snapshot(), before)
+        result = self.report('-Add', 'entry', '-Path', tool, wrapper=True)
+        self.assertEqual(result['custom'], deep)
+        self.assertEqual(json.loads(self.inventory.read_text(encoding='utf-8')), result)
+
+    def test_unsupported_json_depth_fails_without_output_or_rewrite(self):
+        tool = self.file('too-deep/entry.py')
+        self.agent.mkdir()
+        for levels in (101, 150):
+            deep = {'leaf': 'synthetic'}
+            for _ in range(levels - 2):
+                deep = {'next': deep}
+            table = {'tools': {'entry': {'path': str(tool)}}, 'custom': deep}
+            raw = b'\xef\xbb\xbf' + json.dumps(table, indent=2).replace('\n', '\r\n').encode('utf-8')
+            self.inventory.write_bytes(raw)
+            before = self.snapshot()
+            for args in (('-List',), ('-Add', 'entry', '-Path', tool),
+                         ('-Prune',), ('-ScanRoot', tool.parent)):
+                with self.subTest(levels=levels, args=args):
+                    proc = self.run_ps(*args, '-Json', wrapper=True, success=False)
+                    self.assertEqual(proc.stdout.strip(), '')
+                    # PowerShell 7 decorates and wraps stderr; check stable fragments.
+                    self.assertIn('JSON exceeds', proc.stderr)
+                    self.assertIn('100', proc.stderr)
+                    self.assertEqual(self.snapshot(), before)
+
+    def test_add_same_entry_preserves_manual_evidence_and_unknown_fields(self):
+        tool = self.file('same/entry.py')
+        self.store({'entry': {'path': str(tool), 'control': 'mcp',
+                             'controlStatus': 'documented', 'controlEvidence': 'synthetic docs',
+                             'notes': 'retain', 'private': {'keep': [1, '合成']}}})
+        original = json.loads(self.inventory.read_text(encoding='utf-8'))['tools']['entry']
+        entry = self.report('-Add', 'ENTRY', '-Path', tool, wrapper=True)['tools']['entry']
+        for field in ('control', 'controlStatus', 'controlEvidence', 'notes', 'private'):
+            self.assertEqual(entry[field], original[field])
+
+    def test_add_case_only_path_comparison_follows_platform(self):
+        old = self.file('case/Entry.py')
+        new = old.with_name('entry.py')
+        if os.name != 'nt':
+            self.file('case/entry.py')
+        self.store({'entry': {'path': str(old), 'control': 'gui',
+                             'controlStatus': 'help_checked', 'controlEvidence': 'synthetic old help',
+                             'notes': 'retain', 'private': 17}})
+        entry = self.report('-Add', 'entry', '-Path', new, wrapper=True)['tools']['entry']
+        self.assertEqual(entry['path'], str(new))
+        expected = ('gui', 'help_checked', 'synthetic old help') if os.name == 'nt' else (
+            'unknown', 'unverified', 'not_assessed')
+        self.assertEqual(tuple(entry[field] for field in ('control', 'controlStatus', 'controlEvidence')),
+                         expected)
+        self.assertEqual(entry['notes'], 'retain')
+        self.assertEqual(entry['private'], 17)
+
+    def test_scan_case_only_path_comparison_follows_platform(self):
+        actual = self.file('scan-case/entry.py')
+        stored = actual.with_name('Entry.py')
+        # On Unix Entry.py is a different entry, deliberately outside this scan's candidates.
+        self.store({'entry': {'path': str(stored), 'control': 'mcp',
+                             'controlStatus': 'documented', 'controlEvidence': 'synthetic docs',
+                             'lastSeen': 'synthetic-before', 'also': [], 'notes': 'retain'}})
+        entry = self.report('-ScanRoot', actual.parent, wrapper=True)['tools']['entry']
+        self.assertEqual(entry['path'], str(stored))
+        self.assertEqual((entry['control'], entry['controlStatus'], entry['controlEvidence']),
+                         ('mcp', 'documented', 'synthetic docs'))
+        self.assertEqual(entry['notes'], 'retain')
+        if os.name == 'nt':
+            self.assertNotEqual(entry['lastSeen'], 'synthetic-before')
+            self.assertEqual(entry['also'], [])
+        else:
+            self.assertEqual(entry['lastSeen'], 'synthetic-before')
+            self.assertEqual(entry['also'], [str(actual)])
+
     def test_metadata_validation_cannot_change_inventory(self):
         tool = self.file('validation/tool.py')
         cases = [('-Control', 'cli'), ('-Notes', 'no add'),

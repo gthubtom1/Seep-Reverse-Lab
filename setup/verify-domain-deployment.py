@@ -324,6 +324,53 @@ def runtime_selection(agent, preserved):
     return selected
 
 
+def check_install(root, agent):
+    """Read-only guard: stop before replacing malformed or locally changed data."""
+    inventory = source_inventory(root)
+    receipt = read_install_manifest(agent)
+    errors = []
+    for rel, field, kind in (("mcp.json", "mcpServers", dict), ("settings.json", "packages", list)):
+        path = safe_install_path(agent, rel)
+        if not path.exists():
+            continue
+        try:
+            data = json.loads(read_stable(path)[0].decode("utf-8-sig"))
+            if not isinstance(data, dict) or (field in data and not isinstance(data[field], kind)):
+                raise DeploymentError(f"invalid {rel} structure")
+        except (OSError, ValueError) as exc:
+            errors.append(f"{rel}: invalid configuration; kept in place: {exc}")
+    for skill in inventory["skills"].values():
+        rel = f"skills/{skill['directory']}"
+        try:
+            target = safe_install_path(agent, rel)
+            if not target.exists():
+                continue
+            actual = hashes(tree_files(target))
+            previous = receipt["skills"].get(skill["directory"]) if receipt else None
+            if actual != hashes(skill["files"]) and actual != previous:
+                errors.append(f"{rel}: modified or unknown content; kept in place")
+        except (OSError, ValueError) as exc:
+            errors.append(f"{rel}: kept in place: {exc}")
+    entries = dict(inventory["entry_files"])
+    for source in (root / "Tool/prompts/extensions").glob("*.ts"):
+        entries[f"extensions/{source.name}"] = (hashlib.sha256(read_stable(source)[0]).hexdigest(), None)
+    runtime = read_manifest(agent)
+    previous_entries = receipt["entry_files"] if receipt else {}
+    for rel, value in {**entries, **{f"runtime/{p}": v for p, v in inventory["runtime"].items()}}.items():
+        try:
+            target = safe_install_path(agent, rel)
+            if not target.exists():
+                continue
+            previous = (runtime.get(rel.removeprefix("runtime/")) if rel.startswith("runtime/")
+                        else previous_entries.get(rel))
+            if not file_matches(target, value[0]) and not (previous and file_matches(target, previous)):
+                errors.append(f"{rel}: modified or unknown content; kept in place")
+        except (OSError, ValueError) as exc:
+            errors.append(f"{rel}: kept in place: {exc}")
+    assert_source_unchanged(root, inventory)
+    return errors
+
+
 def uninstall_plan(root, agent, keep_skills=False, keep_prompts=False):
     receipt = read_install_manifest(agent)
     preserved = []
@@ -519,6 +566,7 @@ def main(argv=None):
     ap.add_argument("--agent-dir", type=Path, default=Path(os.environ.get("SEEP_AGENT_DIR") or Path.home() / ".pi/agent"))
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--repo-only", action="store_true", help="source structure only; NOT host deployment verification")
+    mode.add_argument("--check-install", action="store_true", help="read-only installer guard: reject invalid config or locally changed targets")
     mode.add_argument("--sync-runtime", action="store_true", help="installer: copy runtime and record ownership")
     mode.add_argument("--uninstall-runtime", action="store_true", help="uninstaller: back up and remove only recorded runtime files")
     mode.add_argument("--legacy-system-owned", action="store_true", help="predicate: 0=complete known Seep SYSTEM.md, 1=preserve, 2=error")
@@ -544,6 +592,9 @@ def main(argv=None):
         if args.legacy_system_owned:
             owned, reason = legacy_system_owned(root, agent)
             result = {"ok": owned, "owned": owned, "mode": label, "reason": reason}
+        elif args.check_install:
+            errors = check_install(root, agent)
+            result = {"ok": not errors, "mode": "install preflight", "errors": errors}
         elif args.sync_runtime:
             count = sync_runtime(root, agent, preserved)
             result = {"ok": True, "mode": "runtime sync", "files": count, "preserved": preserved}

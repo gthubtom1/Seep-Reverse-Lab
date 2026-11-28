@@ -148,12 +148,38 @@ function New-EmptyTable {
     }
 }
 
+# 保守限制为 100 层 JSON 容器（含根），确保 Depth 100 不会截断未知字段。
+# 先去掉 JSON 字符串，避免把文本或转义字符中的括号算作结构。
+function Assert-JsonDepth([string]$Text) {
+    $structure = [regex]::Replace($Text, '"(?:[^"\\]|\\.)*"', '""')
+    $depth = 0
+    foreach ($character in $structure.ToCharArray()) {
+        if ($character -eq '{' -or $character -eq '[') {
+            $depth++
+            if ($depth -gt 100) { throw 'JSON exceeds the supported limit of 100 container levels; inventory was preserved.' }
+        } elseif ($character -eq '}' -or $character -eq ']') { $depth-- }
+    }
+}
+
+function ConvertTo-ToolsJson($Value) {
+    $warnings = @()
+    $text = ConvertTo-Json -InputObject $Value -Depth 100 -WarningVariable warnings -WarningAction SilentlyContinue
+    if ($warnings.Count -gt 0) { throw 'Cannot serialize inventory completely; inventory was preserved.' }
+    return $text
+}
+
+function Test-SameToolPath([string]$Left, [string]$Right) {
+    $comparison = if ($OnWindows) { [StringComparison]::OrdinalIgnoreCase } else { [StringComparison]::Ordinal }
+    return [string]::Equals($Left, $Right, $comparison)
+}
+
 function Read-ToolsTable([switch]$ForLookup) {
     if (-not $ForLookup -and -not (Test-Path -LiteralPath $ToolsJson)) { return (New-EmptyTable) }
     try {
         $utf8 = New-Object System.Text.UTF8Encoding($false, $true)
         $raw = $utf8.GetString([System.IO.File]::ReadAllBytes($ToolsJson))
         if ($raw.Length -gt 0 -and [int]$raw[0] -eq 0xFEFF) { $raw = $raw.Substring(1) }
+        Assert-JsonDepth $raw
         $obj = ConvertFrom-Json -InputObject $raw -ErrorAction Stop
         if ($obj -isnot [PSCustomObject] -or $obj.tools -isnot [PSCustomObject]) {
             throw 'Invalid tools.json: expected an object with a tools map.'
@@ -165,7 +191,7 @@ function Read-ToolsTable([switch]$ForLookup) {
         return $obj
     } catch {
         if ($ForLookup) { throw }
-        throw "Cannot read tools.json; existing inventory was preserved: $ToolsJson"
+        throw "Cannot read tools.json; existing inventory was preserved: $ToolsJson. $($_.Exception.Message)"
     }
 }
 
@@ -174,10 +200,10 @@ function Save-ToolsTable($table) {
         Write-Info "[DRY RUN] 不写入 $ToolsJson"
         return
     }
+    $table | Add-Member -NotePropertyName 'updatedAt' -NotePropertyValue ((Get-Date).ToString('s')) -Force
+    $json = ConvertTo-ToolsJson $table
     $dir = Split-Path -Parent $ToolsJson
     if (-not (Test-Path -LiteralPath $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-    $table | Add-Member -NotePropertyName 'updatedAt' -NotePropertyValue ((Get-Date).ToString('s')) -Force
-    $json = $table | ConvertTo-Json -Depth 8
     [System.IO.File]::WriteAllText($ToolsJson, $json, (New-Object System.Text.UTF8Encoding $false))
     Write-Ok "已写入 $ToolsJson"
 }
@@ -312,7 +338,7 @@ function Invoke-Scan([string[]]$roots, $table) {
             }
             else {
                 $entry = $existing.Value
-                if ($entry.path -eq $f.FullName) {
+                if (Test-SameToolPath $entry.path $f.FullName) {
                     Initialize-Control $entry -Hint
                     $entry | Add-Member -NotePropertyName 'lastSeen' -NotePropertyValue ((Get-Date).ToString('s')) -Force
                     $entry | Add-Member -NotePropertyName 'state' -NotePropertyValue 'ok' -Force
@@ -497,7 +523,7 @@ function Find-ToolByName([string]$Name) {
 # ---------------------------------------------------------------- 主流程
 if ($PSCmdlet.ParameterSetName -eq 'Lookup') {
     $result = Find-ToolByName $Lookup
-    if ($Json) { $result | ConvertTo-Json -Depth 8 }
+    if ($Json) { ConvertTo-ToolsJson $result }
     else {
         Write-Host ('[{0}] {1} ({2})' -f $result.status, $result.name, $result.reason)
         if ($null -ne $result.path) { Write-Host "  路径: $($result.path)" }
@@ -548,7 +574,7 @@ if (-not [string]::IsNullOrWhiteSpace($Add)) {
             $existing = $table.tools.PSObject.Properties[$id]
             $now = (Get-Date).ToString('s')
             if ($existing) {
-                $pathChanged = $existing.Value.path -ne $resolved
+                $pathChanged = -not (Test-SameToolPath $existing.Value.path $resolved)
                 $existing.Value | Add-Member -NotePropertyName 'path' -NotePropertyValue $resolved -Force
                 $existing.Value | Add-Member -NotePropertyName 'ext' -NotePropertyValue ([IO.Path]::GetExtension($resolved).ToLowerInvariant()) -Force
                 Initialize-Control $existing.Value -Reset:$pathChanged -Hint
@@ -596,7 +622,7 @@ foreach ($item in (Get-ToolEntries $table)) { Initialize-Control $item.Value }
 if ($didSomething) { Save-ToolsTable $table }
 
 if ($Json) {
-    $table | ConvertTo-Json -Depth 8
+    ConvertTo-ToolsJson $table
     exit 0
 }
 
